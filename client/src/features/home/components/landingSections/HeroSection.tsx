@@ -101,7 +101,7 @@ export default function HeroSection() {
                 </div>
                 <div>
                   <h4 className="text-xs font-bold text-foreground">SUV Pro Polish</h4>
-                  <p className="text-[10px] text-muted-foreground">Estimated: $45.00</p>
+                  <p className="text-[10px] text-muted-foreground">Estimated: 150</p>
                 </div>
               </div>
               <button

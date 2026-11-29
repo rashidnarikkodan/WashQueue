@@ -26,13 +26,13 @@ export default function BookingHistoryCard({ bookings }: BookingHistoryCardProps
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div className="border border-border bg-[#111726]/60 backdrop-blur-md rounded-2xl p-4.5 shadow-md flex flex-col justify-between">
+        <div className="border border-border bg-card/60 backdrop-blur-md rounded-2xl p-4.5 shadow-md flex flex-col justify-between">
           <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-2">
             Total Bookings
           </p>
           <p className="text-2xl font-black text-foreground">{bookings.length}</p>
         </div>
-        <div className="border border-border bg-[#111726]/60 backdrop-blur-md rounded-2xl p-4.5 shadow-md flex flex-col justify-between">
+        <div className="border border-border bg-card/60 backdrop-blur-md rounded-2xl p-4.5 shadow-md flex flex-col justify-between">
           <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-2">
             Completed
           </p>
@@ -40,7 +40,7 @@ export default function BookingHistoryCard({ bookings }: BookingHistoryCardProps
             {bookings.filter((b) => b.status === "COMPLETED").length}
           </p>
         </div>
-        <div className="border border-border bg-[#111726]/60 backdrop-blur-md rounded-2xl p-4.5 shadow-md flex flex-col justify-between">
+        <div className="border border-border bg-card/60 backdrop-blur-md rounded-2xl p-4.5 shadow-md flex flex-col justify-between">
           <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-2">
             Cancelled
           </p>
@@ -48,7 +48,7 @@ export default function BookingHistoryCard({ bookings }: BookingHistoryCardProps
             {bookings.filter((b) => b.status === "CANCELLED").length}
           </p>
         </div>
-        <div className="border border-border bg-[#111726]/60 backdrop-blur-md rounded-2xl p-4.5 shadow-md flex flex-col justify-between">
+        <div className="border border-border bg-card/60 backdrop-blur-md rounded-2xl p-4.5 shadow-md flex flex-col justify-between">
           <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-2">
             Pending
           </p>
@@ -58,29 +58,30 @@ export default function BookingHistoryCard({ bookings }: BookingHistoryCardProps
         </div>
       </div>
 
-      <div className="border border-border bg-[#111726]/60 backdrop-blur-md rounded-3xl p-5 xl:p-6 shadow-xl space-y-4">
-        <div className="flex justify-between items-center">
-          <div className="flex items-center gap-2">
-            <Clock size={16} className="text-[#ADC6FF]" />
-            <h2 className="text-base font-black uppercase text-foreground tracking-widest">
+      <div className="border border-border bg-card rounded-3xl p-5 xl:p-6 shadow-xl space-y-4">
+        <div className="flex flex-wrap sm:flex-nowrap justify-between items-center gap-3">
+          <div className="flex items-center gap-2 min-w-0">
+            <Clock size={16} className="text-primary shrink-0" />
+            <h2 className="text-base font-black uppercase text-foreground tracking-widest truncate">
               Recent Booking History
             </h2>
           </div>
 
-          <SelectInput
-            value={statusFilter}
-            onChange={(val) => {
-              setStatusFilter(val)
-              setCurrentPage(1)
-            }}
-            options={[
-              { label: "All Status", value: "ALL" },
-              { label: "Completed", value: "COMPLETED" },
-              { label: "Cancelled", value: "CANCELLED" },
-              { label: "Pending", value: "PENDING" },
-            ]}
-            className="w-32"
-          />
+          <div className="w-40 shrink-0">
+            <SelectInput
+              value={statusFilter}
+              onChange={(val) => {
+                setStatusFilter(val)
+                setCurrentPage(1)
+              }}
+              options={[
+                { label: "All Status", value: "ALL" },
+                { label: "Completed", value: "COMPLETED" },
+                { label: "Cancelled", value: "CANCELLED" },
+                { label: "Pending", value: "PENDING" },
+              ]}
+            />
+          </div>
         </div>
 
         <div className="mt-4">
@@ -90,7 +91,7 @@ export default function BookingHistoryCard({ bookings }: BookingHistoryCardProps
               {
                 id: "id",
                 header: "Booking ID",
-                cell: (b: Booking) => <span className="font-bold text-[#ADC6FF]">{b.id}</span>,
+                cell: (b: Booking) => <span className="font-bold text-primary">{b.id}</span>,
               },
               {
                 id: "station",

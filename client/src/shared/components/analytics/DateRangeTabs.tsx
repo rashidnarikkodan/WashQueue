@@ -18,6 +18,7 @@ export interface DateRangeTabsProps {
   endDate?: string
   onEndDateChange?: (date: string) => void
   allowCustom?: boolean
+  extraSelectFilters?: SelectFilter[]
   variant?: "pills" | "toolbar"
   className?: string
 }
@@ -57,6 +58,7 @@ export default function DateRangeTabs({
   endDate = "",
   onEndDateChange,
   allowCustom = false,
+  extraSelectFilters = [],
   variant,
   className = "",
 }: DateRangeTabsProps) {
@@ -217,12 +219,14 @@ export default function DateRangeTabs({
     )
   }
 
+  const mergedSelectFilters = [...selectFilters, ...extraSelectFilters]
+
   return (
     <DataTableToolbar
       tabs={tabs}
       activeTab={activeRange}
       onTabChange={(tabId) => onRangeChange(tabId as DateRangeFilter)}
-      selectFilters={selectFilters.length > 0 ? selectFilters : undefined}
+      selectFilters={mergedSelectFilters.length > 0 ? mergedSelectFilters : undefined}
       extraFilters={extraFilters}
       className={className}
     />

@@ -7,10 +7,10 @@ interface RegisteredVehiclesCardProps {
 
 export default function RegisteredVehiclesCard({ vehicles }: RegisteredVehiclesCardProps) {
   return (
-    <div className="border border-border bg-[#111726]/60 backdrop-blur-md rounded-3xl p-5 xl:p-6 shadow-xl space-y-4">
+    <div className="border border-border bg-card backdrop-blur-md rounded-3xl p-5 xl:p-6 shadow-xl space-y-4">
       <div className="flex justify-between items-center">
         <div className="flex items-center gap-2">
-          <Car size={16} className="text-[#ADC6FF]" />
+          <Car size={16} className="text-primary" />
           <h2 className="text-base font-black uppercase text-foreground tracking-widest">
             Registered Vehicles
           </h2>

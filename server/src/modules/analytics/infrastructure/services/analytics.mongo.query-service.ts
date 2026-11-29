@@ -460,7 +460,7 @@ export class AnalyticsMongoQueryService implements IAnalyticsQueryService {
       city: t.station?.address?.city || undefined,
       totalBookings: t.totalBookings || 0,
       totalRevenue: t.totalRevenue || 0,
-      rating: t.station?.rating || 5.0,
+      rating: t.station?.rating || 0.0,
     }))
 
     // 5. Recent Bookings
@@ -570,10 +570,10 @@ export class AnalyticsMongoQueryService implements IAnalyticsQueryService {
       totalStations > 0
         ? Number(
             (
-              targetStations.reduce((sum: number, s) => sum + (s.rating || 5.0), 0) / totalStations
+              targetStations.reduce((sum: number, s) => sum + (s.rating || 0.0), 0) / totalStations
             ).toFixed(1)
           )
-        : 5.0
+        : 0.0
 
     // 3. Build Booking Match Filter
     const ownerBookingMatch: Record<string, unknown>[] = []
@@ -686,7 +686,7 @@ export class AnalyticsMongoQueryService implements IAnalyticsQueryService {
         name: s.name || "Station",
         revenue: stats.revenue,
         bookingsCount: stats.bookingsCount,
-        rating: s.rating || 5.0,
+        rating: s.rating || 0.0,
       }
     })
 
@@ -747,7 +747,7 @@ export class AnalyticsMongoQueryService implements IAnalyticsQueryService {
         activeBays: Math.max(1, s.slotConfig?.bays || 1),
         todayBookings: todayMap.get(sId) || 0,
         totalRevenue: comp?.revenue || 0,
-        rating: s.rating || 5.0,
+        rating: s.rating || 0.0,
         isActive: s.status === "APPROVED" && s.isActive !== false,
         assignedManagerName: assignedAssignment?.managerUserId?.name || undefined,
       }
@@ -1056,7 +1056,7 @@ export class AnalyticsMongoQueryService implements IAnalyticsQueryService {
         address: station.address?.street || undefined,
         city: station.address?.city || undefined,
         totalBays,
-        rating: station.rating || 5.0,
+        rating: station.rating || 0.0,
         totalReviews: station.reviewCount || 0,
         status: station.status || "APPROVED",
       },

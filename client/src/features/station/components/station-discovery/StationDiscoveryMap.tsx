@@ -122,7 +122,7 @@ export default function StationDiscoveryMap({
           <div class="absolute -inset-1.5 bg-blue-500/40 rounded-full blur-sm animate-pulse"></div>
           <div class="px-2.5 py-1 rounded-full bg-slate-900/90 border border-blue-500/50 shadow-xl flex items-center gap-1.5 text-xs font-bold text-white transform transition-transform group-hover:scale-110">
             <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-            <span>★ ${station.rating ? station.rating.toFixed(1) : "4.8"}</span>
+            <span>★ ${station.rating ? station.rating.toFixed(1) : "N/A"}</span>
           </div>
         </div>
       `
@@ -303,7 +303,7 @@ export default function StationDiscoveryMap({
                     {selectedStation.name}
                   </h4>
                   <span className="text-xs font-bold text-amber-400 shrink-0 ml-1">
-                    ★ {selectedStation.rating?.toFixed(1) || "4.8"}
+                    ★ {selectedStation.rating?.toFixed(1) || "0.0"}
                   </span>
                 </div>
 
