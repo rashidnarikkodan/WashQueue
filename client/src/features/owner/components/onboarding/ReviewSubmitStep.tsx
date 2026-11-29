@@ -11,6 +11,7 @@ interface ReviewSubmitStepProps {
   bankProofFile: File | null
   businessLicenseFile: File | null
   gstCertificateFile: File | null
+  isEditMode?: boolean
   onEditStep: (step: number) => void
   onBack: () => void
   isLoading: boolean
@@ -24,6 +25,7 @@ export default function ReviewSubmitStep({
   bankProofFile,
   businessLicenseFile,
   gstCertificateFile,
+  isEditMode = false,
   onEditStep,
   onBack,
   isLoading,
@@ -110,7 +112,7 @@ export default function ReviewSubmitStep({
           ) : (
             <>
               <Send size={13} />
-              <span>Submit Application</span>
+              <span>{isEditMode ? "Save Changes" : "Submit Application"}</span>
             </>
           )}
         </button>

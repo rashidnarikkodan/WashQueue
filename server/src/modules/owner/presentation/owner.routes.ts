@@ -5,8 +5,11 @@ import { authenticate } from "@/shared/infrastructure/http/middleware/authentica
 import { authorize } from "@/shared/infrastructure/http/middleware/authorize"
 import { validateRequest } from "@/shared/infrastructure/http/middleware/validation.middleware"
 import { onboardingUpload } from "@/shared/infrastructure/multer/multer.middleware"
-import { submitOnboardingSchema } from "./schema/save-onboarding-step.schema"
-import { createOwnerSchema, updateOwnerSchema } from "./schema/owner.schema"
+import {
+  submitOnboardingSchema,
+  updateOwnerDetailsSchema,
+} from "./schema/save-onboarding-step.schema"
+import { createOwnerSchema } from "./schema/owner.schema"
 import { approveOwnerSchema } from "./schema/approve-owner.schema"
 import { API_ROUTES } from "@/shared/constants/route.constants"
 import { ROLE } from "@/shared/constants/role.constants"
@@ -35,7 +38,8 @@ export const createOwnerRouter = (ownerController: OwnerController): Router => {
 
   router.patch(
     API_ROUTES.OWNER.UPDATE_PROFILE,
-    validateRequest(updateOwnerSchema),
+    onboardingUpload,
+    validateRequest(updateOwnerDetailsSchema),
     asyncHandler(ownerController.updateOwnerProfile)
   )
 

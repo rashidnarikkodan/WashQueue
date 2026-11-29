@@ -9,6 +9,7 @@ import ReviewSubmitStep from "./ReviewSubmitStep"
 interface OnboardingFormProps {
   step: number
   savedDetails: OnboardingDetails
+  isEditMode?: boolean
   onStepChange: (step: number) => void
   onSubmit: (formData: FormData) => void
   onCancel: () => void
@@ -40,6 +41,7 @@ function buildFormData(
 export default function OnboardingForm({
   step,
   savedDetails,
+  isEditMode = false,
   onStepChange,
   onSubmit,
   onCancel,
@@ -73,14 +75,16 @@ export default function OnboardingForm({
     ifscCode: savedDetails.ifscCode ?? "",
   })
 
-  // Hydrate from localStorage draft if present, otherwise from savedDetails
+  // Hydrate from localStorage draft (create mode only) if present, otherwise from savedDetails
   useEffect(() => {
     let draft: { step?: number; formData?: Partial<typeof formData> } | null = null
-    try {
-      const raw = localStorage.getItem(draftStorageKey)
-      if (raw) draft = JSON.parse(raw)
-    } catch {
-      // Ignore malformed draft
+    if (!isEditMode) {
+      try {
+        const raw = localStorage.getItem(draftStorageKey)
+        if (raw) draft = JSON.parse(raw)
+      } catch {
+        // Ignore malformed draft
+      }
     }
 
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -97,14 +101,15 @@ export default function OnboardingForm({
       ifscCode: draft?.formData?.ifscCode ?? savedDetails.ifscCode ?? "",
     })
 
-    if (draft?.step && draft.step >= 1 && draft.step <= 3) {
+    if (!isEditMode && draft?.step && draft.step >= 1 && draft.step <= 3) {
       setLocalStep(draft.step)
       onStepChange(draft.step)
     }
-  }, [savedDetails, draftStorageKey, onStepChange])
+  }, [isEditMode, savedDetails, draftStorageKey, onStepChange])
 
-  // Persist form progress locally on client
+  // Persist form progress locally on client (create mode only)
   useEffect(() => {
+    if (isEditMode) return
     const hasAnyValue = Object.values(formData).some((v) => String(v).trim() !== "")
     if (!hasAnyValue) return
     try {
@@ -112,7 +117,7 @@ export default function OnboardingForm({
     } catch {
       // Ignore storage quota errors
     }
-  }, [draftStorageKey, localStep, formData])
+  }, [isEditMode, draftStorageKey, localStep, formData])
 
   const [idProofFile, setIdProofFile] = useState<File | null>(null)
   const [businessLicenseFile, setBusinessLicenseFile] = useState<File | null>(null)
@@ -287,6 +292,7 @@ export default function OnboardingForm({
           bankProofFile={bankProofFile}
           businessLicenseFile={businessLicenseFile}
           gstCertificateFile={gstCertificateFile}
+          isEditMode={isEditMode}
           onEditStep={(stepNum: number) => goToStep(stepNum)}
           onBack={() => goToStep(2)}
           isLoading={isLoading}

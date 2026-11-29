@@ -51,4 +51,6 @@ export const submitOnboardingSchema = z.object({
   ...step2Fields,
 })
 
+export const updateOwnerDetailsSchema = submitOnboardingSchema.partial()
+
 export type SubmitOnboardingInput = z.infer<typeof submitOnboardingSchema>

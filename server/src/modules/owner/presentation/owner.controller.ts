@@ -17,7 +17,7 @@ import {
   IUpdateOwnerUseCase,
   IApproveOwnerUseCase,
 } from "../application/interfaces/owner-usecases.interfaces"
-import { createOwnerSchema, updateOwnerSchema } from "./schema/owner.schema"
+import { createOwnerSchema } from "./schema/owner.schema"
 import { OnboardingStepRequestMapper } from "../application/mappers/onboarding-step.mapper"
 import { OwnerDTOMapper } from "../application/mappers/owner-dto.mapper"
 
@@ -102,10 +102,24 @@ export class OwnerController {
       throw new AppError(ERROR_MESSAGES.USER_ID_REQUIRED, HTTP_STATUS.BAD_REQUEST)
     }
 
-    const data = await this.updateOwnerUseCase.execute(
-      userId,
-      req.body as z.infer<typeof updateOwnerSchema>
-    )
+    const { details } = await this.onboardingStepMapper.mapToOnboardingDetails(req)
+    const data = await this.updateOwnerUseCase.execute(userId, {
+      legalFullName: details.fullName,
+      phone: details.phone,
+      whatsapp: details.whatsapp,
+      businessName: details.businessName,
+      gstNumber: details.gstNumber,
+      businessEmail: details.businessEmail,
+      idProofType: details.idProofType,
+      idProofUrl: details.idProofUrl,
+      businessLicenseUrl: details.businessLicenseUrl,
+      gstCertificateUrl: details.gstCertificateUrl,
+      accountHolderName: details.accountHolderName,
+      bankName: details.bankName,
+      accountNumber: details.accountNumber,
+      ifscCode: details.ifscCode,
+      bankProofUrl: details.bankProofUrl,
+    })
 
     if (!data) {
       throw new NotFoundError(ERROR_MESSAGES.OWNER_NOT_FOUND)

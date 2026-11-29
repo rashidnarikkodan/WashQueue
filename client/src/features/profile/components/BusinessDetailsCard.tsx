@@ -7,6 +7,7 @@ import {
   ExternalLink,
   ShieldCheck,
   CalendarCheck,
+  Pencil,
 } from "lucide-react"
 
 interface BusinessDetailsCardProps {
@@ -30,6 +31,7 @@ interface BusinessDetailsCardProps {
   ifscCode?: string
   bankProofUrl?: string
   payoutLinked?: boolean
+  onEditClick?: () => void
 }
 
 export default function BusinessDetailsCard({
@@ -53,6 +55,7 @@ export default function BusinessDetailsCard({
   ifscCode,
   bankProofUrl,
   payoutLinked,
+  onEditClick,
 }: BusinessDetailsCardProps) {
   const maskedAccount = accountNumber ? `•••• ${accountNumber.slice(-4)}` : null
   const formattedVerifiedAt = verifiedAt
@@ -98,6 +101,17 @@ export default function BusinessDetailsCard({
             <CheckCircle2 className="w-3.5 h-3.5" />
             {isVerified ? "Verified Partner" : "Pending Verification"}
           </span>
+
+          {onEditClick && (
+            <button
+              type="button"
+              onClick={onEditClick}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-muted/40 hover:bg-muted text-xs font-bold text-foreground transition-colors cursor-pointer"
+            >
+              <Pencil className="w-3.5 h-3.5 text-primary" />
+              <span>Edit Details</span>
+            </button>
+          )}
         </div>
       </div>
 

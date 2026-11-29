@@ -36,7 +36,18 @@ export const ownerApi = {
       headers: { "Content-Type": "multipart/form-data" },
       skipToast: true,
     })
-    invalidateCache("owner:onboarding-status")
+    invalidateCache("owner:")
+    invalidateCache("users:me:profile")
+    return response.data.data
+  },
+
+  updateOwnerProfile: async (formData: FormData): Promise<OwnerProfile> => {
+    const response = await api.patch<{ data: OwnerProfile }>(API_ROUTES.OWNER.ME, formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+      skipToast: true,
+    })
+    invalidateCache("owner:")
+    invalidateCache("users:me:profile")
     return response.data.data
   },
 
