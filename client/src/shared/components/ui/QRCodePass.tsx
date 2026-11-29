@@ -1,6 +1,5 @@
 import { useState, useRef } from "react"
 import { QRCodeSVG } from "qrcode.react"
-import { toPng } from "html-to-image"
 import {
   Copy,
   Check,
@@ -69,6 +68,7 @@ export default function QRCodePass({
 
     setIsDownloading(true)
     try {
+      const { toPng } = await import("html-to-image")
       const dataUrl = await toPng(passRef.current, { cacheBust: true, pixelRatio: 2 })
       const link = document.createElement("a")
       link.download = `WashQueue-Pass-${bookingNumber}.png`

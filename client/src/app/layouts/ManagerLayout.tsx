@@ -2,13 +2,20 @@ import { Suspense } from "react"
 import { Outlet, Navigate } from "react-router-dom"
 import Header from "../../shared/components/layouts/Header"
 import { ROLE } from "../../shared/constants/role.const"
+import { useShallow } from "zustand/react/shallow"
 import { useAuthStore } from "../../features/auth/store/auth.store"
 import Loading from "../../shared/components/ui/Loading"
 import { managerSideBarItems } from "@/shared/config/sidebar.config"
 import Sidebar from "@/shared/components/layouts/Sidebar"
 
 const ManagerLayout = () => {
-  const { isAuthenticated, user, isLoading } = useAuthStore()
+  const { isAuthenticated, user, isLoading } = useAuthStore(
+    useShallow((s) => ({
+      isAuthenticated: s.isAuthenticated,
+      user: s.user,
+      isLoading: s.isLoading,
+    }))
+  )
 
   if (isLoading) {
     return <Loading fullScreen text="Loading Manager Dashboard..." />

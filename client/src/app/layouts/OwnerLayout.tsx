@@ -4,12 +4,20 @@ import Sidebar from "../../shared/components/layouts/Sidebar"
 import Header from "../../shared/components/layouts/Header"
 import { ownerSideBarItems } from "../../shared/config/sidebar.config"
 import { ROLE, VIEW_MODE } from "../../shared/constants/role.const"
+import { useShallow } from "zustand/react/shallow"
 import { useAuthStore } from "../../features/auth/store/auth.store"
 import Loading from "../../shared/components/ui/Loading"
 import Banner from "../../shared/components/ui/Banner"
 
 const OwnerLayout = () => {
-  const { isAuthenticated, user, isLoading, setActiveViewMode } = useAuthStore()
+  const { isAuthenticated, user, isLoading, setActiveViewMode } = useAuthStore(
+    useShallow((s) => ({
+      isAuthenticated: s.isAuthenticated,
+      user: s.user,
+      isLoading: s.isLoading,
+      setActiveViewMode: s.setActiveViewMode,
+    }))
+  )
 
   const location = useLocation()
   const isOnboarding = location.pathname === "/owner/onboarding"

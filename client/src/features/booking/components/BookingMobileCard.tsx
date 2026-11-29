@@ -9,7 +9,7 @@ interface BookingMobileCardProps {
   showCustomerInfo?: boolean
 }
 
-export const BookingMobileCard: React.FC<BookingMobileCardProps> = ({
+const BookingMobileCardBase: React.FC<BookingMobileCardProps> = ({
   booking,
   onNavigate,
   showCustomerInfo = false,
@@ -105,5 +105,7 @@ export const BookingMobileCard: React.FC<BookingMobileCardProps> = ({
     </div>
   )
 }
+
+export const BookingMobileCard = React.memo(BookingMobileCardBase)
 
 export default BookingMobileCard

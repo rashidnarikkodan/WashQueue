@@ -1,13 +1,13 @@
 import { Settings, Lock, Smartphone, Calendar, Clock } from "lucide-react"
-import type { UserProfile } from "../types"
 
 interface AccountDetailsCardProps {
-  profile: UserProfile
+  authProvider?: string
+  createdAt?: string
 }
 
-export default function AccountDetailsCard({ profile }: AccountDetailsCardProps) {
-  const formattedMemberSince = profile.createdAt
-    ? new Date(profile.createdAt).toLocaleDateString("en-US", {
+export default function AccountDetailsCard({ authProvider, createdAt }: AccountDetailsCardProps) {
+  const formattedMemberSince = createdAt
+    ? new Date(createdAt).toLocaleDateString("en-US", {
         month: "short",
         day: "2-digit",
         year: "numeric",
@@ -21,7 +21,7 @@ export default function AccountDetailsCard({ profile }: AccountDetailsCardProps)
       return {
         label: "Google Managed Account",
         badge: "Google SSO",
-        badgeColor: "bg-blue-500/10 text-blue-400 border-blue-500/20",
+        badgeColor: "bg-primary/10 text-primary border-primary/20",
         description: "Authenticated via Google OAuth 2.0 Single Sign-On",
         icon: (
           <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24">
@@ -50,9 +50,9 @@ export default function AccountDetailsCard({ profile }: AccountDetailsCardProps)
       return {
         label: "Phone & OTP Verified",
         badge: "SMS OTP",
-        badgeColor: "bg-emerald-500/10 text-emerald-500 border-emerald-500/20",
+        badgeColor: "bg-success/10 text-success border-success/20",
         description: "Authenticated via Mobile Phone SMS Verification Code",
-        icon: <Smartphone className="w-5 h-5 text-emerald-500 shrink-0" />,
+        icon: <Smartphone className="w-5 h-5 text-success shrink-0" />,
       }
     }
 
@@ -65,7 +65,7 @@ export default function AccountDetailsCard({ profile }: AccountDetailsCardProps)
     }
   }
 
-  const authDetails = getAuthProviderDetails(profile.authProvider)
+  const authDetails = getAuthProviderDetails(authProvider)
 
   return (
     <div className="bg-card border border-border rounded-xl sm:rounded-2xl p-4 sm:p-8 space-y-4 sm:space-y-6 shadow-xs sm:shadow-xl text-card-foreground">

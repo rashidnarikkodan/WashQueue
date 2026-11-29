@@ -8,7 +8,7 @@ import { AIRainEffect } from "./AIRainEffect"
 export const AIFloatingTrigger: React.FC = () => {
   const location = useLocation()
   const navigate = useNavigate()
-  const { isAuthenticated } = useAuthStore()
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false)
   const [isHovered, setIsHovered] = useState(false)
 

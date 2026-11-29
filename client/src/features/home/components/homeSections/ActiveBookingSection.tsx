@@ -8,7 +8,7 @@ import { BookingStatusTracker } from "@/features/booking/components"
 
 export default function ActiveBookingSection() {
   const navigate = useNavigate()
-  const { isAuthenticated } = useAuthStore()
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
 
   const [activeBooking, setActiveBooking] = useState<BookingResponse | null>(null)
   const [queueInfo, setQueueInfo] = useState<{

@@ -1,16 +1,33 @@
 import { Briefcase, CheckCircle2, Building, Landmark, MessageSquare } from "lucide-react"
-import type { UserProfile } from "../types"
 
 interface BusinessDetailsCardProps {
-  profile: UserProfile
+  isVerified: boolean
+  businessName?: string
+  taxId?: string
+  businessEmail?: string
+  email: string
+  whatsapp?: string
+  phone?: string
+  headquarters?: string
+  payoutAccount?: string
 }
 
-export default function BusinessDetailsCard({ profile }: BusinessDetailsCardProps) {
+export default function BusinessDetailsCard({
+  isVerified,
+  businessName,
+  taxId,
+  businessEmail,
+  email,
+  whatsapp,
+  phone,
+  headquarters,
+  payoutAccount,
+}: BusinessDetailsCardProps) {
   return (
     <div className="bg-card border border-border rounded-xl sm:rounded-2xl p-4 sm:p-8 space-y-4 sm:space-y-6 shadow-xs sm:shadow-xl text-card-foreground">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div className="flex items-center gap-3 sm:gap-4">
-          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-500 shrink-0">
+          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
             <Briefcase className="w-4 h-4 sm:w-5 sm:h-5" />
           </div>
           <h2 className="text-lg sm:text-2xl font-bold text-foreground">
@@ -18,18 +35,24 @@ export default function BusinessDetailsCard({ profile }: BusinessDetailsCardProp
           </h2>
         </div>
 
-        <span className="flex items-center gap-1.5 px-3 py-1 sm:px-4 sm:py-2 rounded-full text-[11px] sm:text-xs font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 w-fit">
+        <span
+          className={`flex items-center gap-1.5 px-3 py-1 sm:px-4 sm:py-2 rounded-full text-[11px] sm:text-xs font-bold uppercase tracking-wider border w-fit ${
+            isVerified
+              ? "bg-success/10 text-success border-success/20"
+              : "bg-warning/10 text-warning border-warning/20"
+          }`}
+        >
           <CheckCircle2 className="w-3.5 h-3.5" />
-          {profile.isVerified ? "Verified Partner" : "Pending Verification"}
+          {isVerified ? "Verified Partner" : "Pending Verification"}
         </span>
       </div>
 
-      <div className="bg-amber-500/5 border border-amber-500/20 p-4 sm:p-6 rounded-lg sm:rounded-xl space-y-0.5 sm:space-y-1">
-        <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-amber-500 block">
+      <div className="bg-primary/5 border border-primary/20 p-4 sm:p-6 rounded-lg sm:rounded-xl space-y-0.5 sm:space-y-1">
+        <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-primary block">
           REGISTERED BUSINESS BRAND
         </span>
         <p className="text-xl sm:text-3xl font-black text-foreground tracking-tight">
-          {profile.businessName || "WashQueue Partner Operations"}
+          {businessName || "WashQueue Partner Operations"}
         </p>
       </div>
 
@@ -39,7 +62,7 @@ export default function BusinessDetailsCard({ profile }: BusinessDetailsCardProp
             TAX / REGISTRATION ID
           </span>
           <p className="text-sm sm:text-base font-semibold text-foreground">
-            {profile.taxId || "US-TAX-8849201"}
+            {taxId || "US-TAX-8849201"}
           </p>
         </div>
 
@@ -48,7 +71,7 @@ export default function BusinessDetailsCard({ profile }: BusinessDetailsCardProp
             BUSINESS EMAIL
           </span>
           <p className="text-sm sm:text-base font-semibold text-foreground truncate">
-            {profile.businessEmail || profile.email || "N/A"}
+            {businessEmail || email || "N/A"}
           </p>
         </div>
 
@@ -57,9 +80,9 @@ export default function BusinessDetailsCard({ profile }: BusinessDetailsCardProp
             WHATSAPP SUPPORT HOTLINE
           </span>
           <div className="flex items-center gap-2">
-            <MessageSquare className="w-4 h-4 text-emerald-500" />
+            <MessageSquare className="w-4 h-4 text-success" />
             <p className="text-sm sm:text-base font-semibold text-foreground">
-              {profile.whatsapp || profile.phone || "N/A"}
+              {whatsapp || phone || "N/A"}
             </p>
           </div>
         </div>
@@ -73,7 +96,7 @@ export default function BusinessDetailsCard({ profile }: BusinessDetailsCardProp
           <div className="flex items-center gap-2">
             <Building className="w-4 h-4 text-muted-foreground" />
             <p className="text-sm sm:text-base font-semibold text-foreground">
-              {profile.headquarters || "100 Grand Avenue, Suite 400, NY"}
+              {headquarters || "100 Grand Avenue, Suite 400, NY"}
             </p>
           </div>
         </div>
@@ -85,7 +108,7 @@ export default function BusinessDetailsCard({ profile }: BusinessDetailsCardProp
           <div className="flex items-center gap-2">
             <Landmark className="w-4 h-4 text-primary" />
             <p className="text-sm sm:text-base font-semibold text-foreground">
-              {profile.payoutAccount || "Chase Bank •••• 4829 (Verified)"}
+              {payoutAccount || "Chase Bank •••• 4829 (Verified)"}
             </p>
           </div>
         </div>

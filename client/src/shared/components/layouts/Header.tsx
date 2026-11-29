@@ -11,7 +11,7 @@ export default function Header({ role }: { role?: string }) {
   const location = useLocation()
   const pathname = location.pathname
   const navigate = useNavigate()
-  const { isAuthenticated } = useAuthStore()
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
 
   const currentRole =
     (role?.toLowerCase() as "admin" | "manager" | "owner" | "customer") || "customer"
@@ -115,7 +115,7 @@ export default function Header({ role }: { role?: string }) {
           ) : (
             <button
               onClick={() => navigate(APP_ROUTES.AUTH.LOGIN)}
-              className="flex items-center justify-center px-4 sm:px-5 py-2 sm:py-2.5 bg-gradient-to-r from-[#60A5FA] to-blue-600 hover:from-sky-400 hover:to-blue-500 text-foreground font-bold rounded-full transition-all duration-200 cursor-pointer shadow-md text-xs"
+              className="flex items-center justify-center px-4 sm:px-5 py-2 sm:py-2.5 bg-primary text-background font-bold rounded-full transition-all duration-200 cursor-pointer shadow-md text-xs"
             >
               Login
             </button>

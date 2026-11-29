@@ -9,16 +9,36 @@ import {
   CheckCircle,
   Clock,
 } from "lucide-react"
-import type { ProfileStats, UserProfile } from "../types"
+import type { UserProfile } from "../types"
 
 interface ProfileActivityStatsProps {
-  stats: ProfileStats
   role?: UserProfile["role"]
+  totalBookings?: number
+  favoriteStations?: number
+  vehiclesAdded?: number
+  activeStations?: number
+  totalRevenueProcessed?: string
+  activeStaff?: number
+  todayQueuesHandled?: number
+  inspectionsCompleted?: number
+  systemUsersCount?: number
+  platformStationsCount?: number
+  openTicketsCount?: number
 }
 
 export default function ProfileActivityStats({
-  stats,
   role = "customer",
+  totalBookings = 0,
+  favoriteStations = 0,
+  vehiclesAdded = 0,
+  activeStations,
+  totalRevenueProcessed,
+  activeStaff,
+  todayQueuesHandled,
+  inspectionsCompleted,
+  systemUsersCount,
+  platformStationsCount,
+  openTicketsCount,
 }: ProfileActivityStatsProps) {
   if (role === "owner") {
     return (
@@ -29,9 +49,9 @@ export default function ProfileActivityStats({
           </span>
           <div className="flex items-end justify-between">
             <span className="text-2xl sm:text-4xl md:text-5xl font-black text-foreground">
-              {stats.activeStations ?? 3}
+              {activeStations ?? 3}
             </span>
-            <Fuel className="w-5 h-5 sm:w-8 sm:h-8 text-amber-500 opacity-60 mb-0.5 sm:mb-1 shrink-0" />
+            <Fuel className="w-5 h-5 sm:w-8 sm:h-8 text-primary opacity-60 mb-0.5 sm:mb-1 shrink-0" />
           </div>
         </div>
 
@@ -40,10 +60,10 @@ export default function ProfileActivityStats({
             TOTAL REVENUE
           </span>
           <div className="flex items-end justify-between">
-            <span className="text-xl sm:text-3xl md:text-4xl font-black text-emerald-500 truncate">
-              {stats.totalRevenueProcessed ?? "$24,850"}
+            <span className="text-xl sm:text-3xl md:text-4xl font-black text-success truncate">
+              {totalRevenueProcessed ?? "$24,850"}
             </span>
-            <DollarSign className="w-5 h-5 sm:w-8 sm:h-8 text-emerald-500 opacity-60 mb-0.5 sm:mb-1 shrink-0" />
+            <DollarSign className="w-5 h-5 sm:w-8 sm:h-8 text-success opacity-60 mb-0.5 sm:mb-1 shrink-0" />
           </div>
         </div>
 
@@ -53,7 +73,7 @@ export default function ProfileActivityStats({
           </span>
           <div className="flex items-end justify-between">
             <span className="text-2xl sm:text-4xl md:text-5xl font-black text-foreground">
-              {stats.activeStaff ?? 8}
+              {activeStaff ?? 8}
             </span>
             <Users className="w-5 h-5 sm:w-8 sm:h-8 text-primary opacity-60 mb-0.5 sm:mb-1 shrink-0" />
           </div>
@@ -70,10 +90,10 @@ export default function ProfileActivityStats({
             QUEUES TODAY
           </span>
           <div className="flex items-end justify-between">
-            <span className="text-2xl sm:text-4xl md:text-5xl font-black text-blue-500">
-              {stats.todayQueuesHandled ?? 28}
+            <span className="text-2xl sm:text-4xl md:text-5xl font-black text-primary">
+              {todayQueuesHandled ?? 28}
             </span>
-            <Clock className="w-5 h-5 sm:w-8 sm:h-8 text-blue-500 opacity-60 mb-0.5 sm:mb-1 shrink-0" />
+            <Clock className="w-5 h-5 sm:w-8 sm:h-8 text-primary opacity-60 mb-0.5 sm:mb-1 shrink-0" />
           </div>
         </div>
 
@@ -82,10 +102,10 @@ export default function ProfileActivityStats({
             INSPECTIONS
           </span>
           <div className="flex items-end justify-between">
-            <span className="text-2xl sm:text-4xl md:text-5xl font-black text-emerald-500">
-              {stats.inspectionsCompleted ?? 42}
+            <span className="text-2xl sm:text-4xl md:text-5xl font-black text-success">
+              {inspectionsCompleted ?? 42}
             </span>
-            <CheckCircle className="w-5 h-5 sm:w-8 sm:h-8 text-emerald-500 opacity-60 mb-0.5 sm:mb-1 shrink-0" />
+            <CheckCircle className="w-5 h-5 sm:w-8 sm:h-8 text-success opacity-60 mb-0.5 sm:mb-1 shrink-0" />
           </div>
         </div>
 
@@ -95,7 +115,7 @@ export default function ProfileActivityStats({
           </span>
           <div className="flex items-end justify-between">
             <span className="text-2xl sm:text-4xl md:text-5xl font-black text-foreground">
-              {stats.totalBookings ?? 154}
+              {totalBookings ?? 154}
             </span>
             <CalendarCheck className="w-5 h-5 sm:w-8 sm:h-8 text-primary opacity-60 mb-0.5 sm:mb-1 shrink-0" />
           </div>
@@ -112,10 +132,10 @@ export default function ProfileActivityStats({
             SYSTEM USERS
           </span>
           <div className="flex items-end justify-between">
-            <span className="text-2xl sm:text-4xl md:text-5xl font-black text-purple-500">
-              {(stats.systemUsersCount ?? 1240).toLocaleString()}
+            <span className="text-2xl sm:text-4xl md:text-5xl font-black text-primary">
+              {(systemUsersCount ?? 1240).toLocaleString()}
             </span>
-            <Users className="w-5 h-5 sm:w-8 sm:h-8 text-purple-500 opacity-60 mb-0.5 sm:mb-1 shrink-0" />
+            <Users className="w-5 h-5 sm:w-8 sm:h-8 text-primary opacity-60 mb-0.5 sm:mb-1 shrink-0" />
           </div>
         </div>
 
@@ -125,7 +145,7 @@ export default function ProfileActivityStats({
           </span>
           <div className="flex items-end justify-between">
             <span className="text-2xl sm:text-4xl md:text-5xl font-black text-foreground">
-              {stats.platformStationsCount ?? 48}
+              {platformStationsCount ?? 48}
             </span>
             <Fuel className="w-5 h-5 sm:w-8 sm:h-8 text-primary opacity-60 mb-0.5 sm:mb-1 shrink-0" />
           </div>
@@ -136,10 +156,10 @@ export default function ProfileActivityStats({
             OPEN TICKETS & ISSUES
           </span>
           <div className="flex items-end justify-between">
-            <span className="text-2xl sm:text-4xl md:text-5xl font-black text-rose-500">
-              {stats.openTicketsCount ?? 3}
+            <span className="text-2xl sm:text-4xl md:text-5xl font-black text-destructive">
+              {openTicketsCount ?? 3}
             </span>
-            <ShieldAlert className="w-5 h-5 sm:w-8 sm:h-8 text-rose-500 opacity-60 mb-0.5 sm:mb-1 shrink-0" />
+            <ShieldAlert className="w-5 h-5 sm:w-8 sm:h-8 text-destructive opacity-60 mb-0.5 sm:mb-1 shrink-0" />
           </div>
         </div>
       </div>
@@ -155,7 +175,7 @@ export default function ProfileActivityStats({
         </span>
         <div className="flex items-end justify-between">
           <span className="text-2xl sm:text-4xl md:text-5xl font-black text-foreground">
-            {stats.totalBookings.toLocaleString()}
+            {totalBookings.toLocaleString()}
           </span>
           <CalendarCheck className="w-5 h-5 sm:w-8 sm:h-8 text-primary opacity-50 mb-0.5 sm:mb-1 shrink-0" />
         </div>
@@ -167,7 +187,7 @@ export default function ProfileActivityStats({
         </span>
         <div className="flex items-end justify-between">
           <span className="text-2xl sm:text-4xl md:text-5xl font-black text-foreground">
-            {stats.favoriteStations < 10 ? `0${stats.favoriteStations}` : stats.favoriteStations}
+            {favoriteStations < 10 ? `0${favoriteStations}` : favoriteStations}
           </span>
           <MapPin className="w-5 h-5 sm:w-8 sm:h-8 text-primary opacity-50 mb-0.5 sm:mb-1 shrink-0" />
         </div>
@@ -179,7 +199,7 @@ export default function ProfileActivityStats({
         </span>
         <div className="flex items-end justify-between">
           <span className="text-2xl sm:text-4xl md:text-5xl font-black text-foreground">
-            {stats.vehiclesAdded < 10 ? `0${stats.vehiclesAdded}` : stats.vehiclesAdded}
+            {vehiclesAdded < 10 ? `0${vehiclesAdded}` : vehiclesAdded}
           </span>
           <Car className="w-5 h-5 sm:w-8 sm:h-8 text-primary opacity-50 mb-0.5 sm:mb-1 shrink-0" />
         </div>

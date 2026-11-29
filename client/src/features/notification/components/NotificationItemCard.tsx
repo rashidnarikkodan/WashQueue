@@ -9,7 +9,7 @@ interface NotificationItemCardProps {
   onMarkAsRead?: (e: React.MouseEvent, id: string) => void
 }
 
-export function NotificationItemCard({
+export const NotificationItemCard = React.memo(function NotificationItemCard({
   notification: n,
   onClick,
   onActionClick,
@@ -129,7 +129,13 @@ export function NotificationItemCard({
 
           {imageUrl && (
             <div className="mt-2 rounded-xl overflow-hidden h-24 sm:h-28 w-full border border-border/60">
-              <img src={imageUrl} alt={n.title} className="w-full h-full object-cover" />
+              <img
+                src={imageUrl}
+                alt={n.title}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full object-cover"
+              />
             </div>
           )}
 
@@ -148,4 +154,4 @@ export function NotificationItemCard({
       </div>
     </div>
   )
-}
+})

@@ -1,11 +1,20 @@
 import { User as UserIcon, PhoneCall, Info } from "lucide-react"
-import type { UserProfile } from "../types"
 
 interface PersonalDetailsCardProps {
-  profile: UserProfile
+  name: string
+  email: string
+  phone?: string
+  emergencyContact?: string
+  bio?: string
 }
 
-export default function PersonalDetailsCard({ profile }: PersonalDetailsCardProps) {
+export default function PersonalDetailsCard({
+  name,
+  email,
+  phone,
+  emergencyContact,
+  bio,
+}: PersonalDetailsCardProps) {
   return (
     <div className="bg-card border border-border rounded-xl sm:rounded-2xl p-4 sm:p-8 space-y-4 sm:space-y-6 shadow-xs sm:shadow-xl h-full flex flex-col justify-between text-card-foreground">
       <div className="flex items-center gap-3 sm:gap-4">
@@ -21,9 +30,7 @@ export default function PersonalDetailsCard({ profile }: PersonalDetailsCardProp
             <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-muted-foreground block">
               FULL NAME
             </span>
-            <p className="text-sm sm:text-lg font-semibold text-foreground">
-              {profile.name || "N/A"}
-            </p>
+            <p className="text-sm sm:text-lg font-semibold text-foreground">{name || "N/A"}</p>
           </div>
 
           <div className="space-y-0.5 sm:space-y-1 overflow-hidden">
@@ -31,7 +38,7 @@ export default function PersonalDetailsCard({ profile }: PersonalDetailsCardProp
               EMAIL
             </span>
             <p className="text-sm sm:text-lg font-semibold text-foreground truncate">
-              {profile.email || "N/A"}
+              {email || "N/A"}
             </p>
           </div>
         </div>
@@ -41,9 +48,7 @@ export default function PersonalDetailsCard({ profile }: PersonalDetailsCardProp
             <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-muted-foreground block">
               PRIMARY PHONE
             </span>
-            <p className="text-sm sm:text-lg font-semibold text-foreground">
-              {profile.phone || "N/A"}
-            </p>
+            <p className="text-sm sm:text-lg font-semibold text-foreground">{phone || "N/A"}</p>
           </div>
 
           <div className="space-y-0.5 sm:space-y-1">
@@ -53,13 +58,13 @@ export default function PersonalDetailsCard({ profile }: PersonalDetailsCardProp
             <div className="flex items-center gap-1.5 sm:gap-2">
               <PhoneCall className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-muted-foreground" />
               <p className="text-sm sm:text-base font-semibold text-foreground">
-                {profile.emergencyContact || "Not configured"}
+                {emergencyContact || "Not configured"}
               </p>
             </div>
           </div>
         </div>
 
-        {profile.bio && (
+        {bio && (
           <div className="space-y-1 bg-muted/40 p-3 sm:p-4 rounded-lg sm:rounded-xl border border-border/60">
             <div className="flex items-center gap-2 text-muted-foreground mb-1">
               <Info className="w-3.5 h-3.5" />
@@ -67,9 +72,7 @@ export default function PersonalDetailsCard({ profile }: PersonalDetailsCardProp
                 ABOUT / BIO
               </span>
             </div>
-            <p className="text-xs sm:text-sm font-normal text-foreground leading-relaxed">
-              {profile.bio}
-            </p>
+            <p className="text-xs sm:text-sm font-normal text-foreground leading-relaxed">{bio}</p>
           </div>
         )}
       </div>

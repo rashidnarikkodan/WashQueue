@@ -11,18 +11,25 @@ import {
   Moon,
 } from "lucide-react"
 import { useTheme } from "next-themes"
+import { useShallow } from "zustand/react/shallow"
 import { useAuthStore } from "../../../features/auth/store/auth.store"
-import { ROLE, VIEW_MODE } from "../../constants/role.const"
+import { ROLE, VIEW_MODE, type RoleType } from "../../constants/role.const"
 
 interface ProfileDropdownProps {
-  currentRole: "admin" | "manager" | "owner" | "customer"
+  currentRole: RoleType
 }
 
 export default function ProfileDropdown({ currentRole }: ProfileDropdownProps) {
   const [isOpen, setIsOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
   const navigate = useNavigate()
-  const { user, logout, setActiveViewMode } = useAuthStore()
+  const { user, logout, setActiveViewMode } = useAuthStore(
+    useShallow((s) => ({
+      user: s.user,
+      logout: s.logout,
+      setActiveViewMode: s.setActiveViewMode,
+    }))
+  )
   const { setTheme, resolvedTheme } = useTheme()
 
   useEffect(() => {
@@ -236,25 +243,26 @@ export default function ProfileDropdown({ currentRole }: ProfileDropdownProps) {
                   <span className="capitalize">{resolvedTheme}</span>
                 </div>
               </button>
-
-              <Link
-                to={currentRole === "customer" ? "/bookings" : `/${currentRole}/bookings`}
-                onClick={() => setIsOpen(false)}
-                className="flex items-center justify-between p-2.5 sm:p-3 rounded-xl sm:rounded-2xl hover:bg-muted/60 transition-colors group cursor-pointer"
-              >
-                <div className="flex items-center gap-2.5 sm:gap-3">
-                  <div className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-lg sm:rounded-xl bg-muted text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary transition-colors shrink-0">
-                    <Calendar className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
+              {currentRole !== ROLE.ADMIN && (
+                <Link
+                  to={currentRole === "customer" ? "/bookings" : `/${currentRole}/bookings`}
+                  onClick={() => setIsOpen(false)}
+                  className="flex items-center justify-between p-2.5 sm:p-3 rounded-xl sm:rounded-2xl hover:bg-muted/60 transition-colors group cursor-pointer"
+                >
+                  <div className="flex items-center gap-2.5 sm:gap-3">
+                    <div className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-lg sm:rounded-xl bg-muted text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary transition-colors shrink-0">
+                      <Calendar className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
+                    </div>
+                    <div>
+                      <span className="block text-xs font-bold text-foreground">My Bookings</span>
+                      <span className="block text-[10px] sm:text-[11px] text-muted-foreground">
+                        Track wash history & queue
+                      </span>
+                    </div>
                   </div>
-                  <div>
-                    <span className="block text-xs font-bold text-foreground">My Bookings</span>
-                    <span className="block text-[10px] sm:text-[11px] text-muted-foreground">
-                      Track wash history & queue
-                    </span>
-                  </div>
-                </div>
-                <ChevronRight className="h-4 w-4 text-muted-foreground/50 group-hover:text-foreground group-hover:translate-x-0.5 transition-all shrink-0" />
-              </Link>
+                  <ChevronRight className="h-4 w-4 text-muted-foreground/50 group-hover:text-foreground group-hover:translate-x-0.5 transition-all shrink-0" />
+                </Link>
+              )}
 
               <Link
                 to="/wallet"

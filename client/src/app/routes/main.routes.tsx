@@ -27,7 +27,10 @@ const AIAssistantPage = lazy(
 const ProtectedRoute = lazy(() => import("./ProtectedRoute"))
 
 const RootPathResolver = () => {
-  const { isAuthenticated, user, isLoading, activeViewMode } = useAuthStore()
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+  const user = useAuthStore((s) => s.user)
+  const isLoading = useAuthStore((s) => s.isLoading)
+  const activeViewMode = useAuthStore((s) => s.activeViewMode)
 
   if (isLoading) {
     return null
