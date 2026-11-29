@@ -1,4 +1,13 @@
-import { Info, Clock, DollarSign, Sparkles, CheckCircle2, AlertCircle, Edit2 } from "lucide-react"
+import {
+  ArrowLeft,
+  Info,
+  Clock,
+  DollarSign,
+  Sparkles,
+  CheckCircle2,
+  AlertCircle,
+  Edit2,
+} from "lucide-react"
 import { useVehicleCatelogStore } from "@/features/vehicle-catelog/store/catelog.store"
 import type { StationDetailsFormData, AvailabilityFormData } from "../../schemas/station.schema"
 import type { PricingItem } from "./PricingConfigurationForm"
@@ -363,9 +372,10 @@ export default function ReviewSubmit({
           <button
             type="button"
             onClick={onBack}
-            className="px-6 py-2.5 rounded-xl border border-border text-muted-foreground hover:text-foreground hover:bg-muted text-sm font-bold transition-all cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-border text-muted-foreground hover:text-foreground hover:bg-muted text-sm font-bold transition-all cursor-pointer"
           >
-            Back
+            <ArrowLeft size={16} />
+            <span>Back to Extras</span>
           </button>
           {onCancel && (
             <button

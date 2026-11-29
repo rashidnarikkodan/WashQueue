@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react"
 import {
   Plus,
+  ArrowLeft,
   ArrowRight,
   Car,
   Bike,
@@ -12,6 +13,7 @@ import {
   Sparkles,
 } from "lucide-react"
 import FormInput from "@/shared/components/form/FormInput"
+import FormSwitch from "@/shared/components/form/FormSwitch"
 import { useVehicleCatelogStore } from "@/features/vehicle-catelog/store/catelog.store"
 import type { ExtraServiceInput } from "../../types"
 
@@ -179,16 +181,68 @@ export default function ExtraServicesForm({
     })
   }
 
+  const [samePriceByService, setSamePriceByService] = useState<Record<number, boolean>>({})
+
+  const activeClassIdsList = useMemo(() => {
+    const ids: string[] = []
+    for (const category of categories) {
+      for (const cls of classes) {
+        if (cls.categoryId !== category.id) continue
+        if (activeClassIds && !activeClassIds.has(cls.id)) continue
+        ids.push(cls.id)
+      }
+    }
+    return ids
+  }, [categories, classes, activeClassIds])
+
+  const parsePriceValue = (rawValue: string): number => {
+    const parsed = rawValue === "" ? ("" as unknown as number) : parseFloat(rawValue)
+    return typeof parsed === "number" && !isNaN(parsed) && parsed >= 0
+      ? parsed
+      : ("" as unknown as number)
+  }
+
+  const applyPriceToAllClasses = (serviceIndex: number, val: number) => {
+    setExtraServices((prev) => {
+      const next = [...prev]
+      const service = { ...next[serviceIndex] }
+      const targetIds =
+        activeClassIdsList.length > 0
+          ? activeClassIdsList
+          : (service.pricing || []).map((p) => p.vehicleClassId)
+
+      service.pricing = targetIds.map((id) => ({ vehicleClassId: id, price: val }))
+      next[serviceIndex] = service
+      return next
+    })
+  }
+
+  const handleToggleSamePriceForAll = (serviceIndex: number, checked: boolean) => {
+    setSamePriceByService((prev) => ({ ...prev, [serviceIndex]: checked }))
+    if (!checked) return
+
+    const service = extraServices[serviceIndex]
+    const firstClassId = activeClassIdsList[0]
+    const firstPriceEntry = firstClassId
+      ? (service?.pricing || []).find((p) => p.vehicleClassId === firstClassId)
+      : (service?.pricing || [])[0]
+    const firstVal = firstPriceEntry?.price
+    if (typeof firstVal === "number" && !isNaN(firstVal) && firstVal >= 0) {
+      applyPriceToAllClasses(serviceIndex, firstVal)
+    }
+  }
+
   const handleServicePriceChange = (serviceIndex: number, classId: string, rawValue: string) => {
+    const val = parsePriceValue(rawValue)
+    if (samePriceByService[serviceIndex] && classId === activeClassIdsList[0]) {
+      applyPriceToAllClasses(serviceIndex, val)
+      return
+    }
+
     setExtraServices((prev) => {
       const next = [...prev]
       const service = { ...next[serviceIndex] }
       const pricingList = [...(service.pricing || [])]
-      const parsed = rawValue === "" ? ("" as unknown as number) : parseFloat(rawValue)
-      const val =
-        typeof parsed === "number" && !isNaN(parsed) && parsed >= 0
-          ? parsed
-          : ("" as unknown as number)
 
       const idx = pricingList.findIndex((p) => p.vehicleClassId === classId)
       if (idx >= 0) {
@@ -369,9 +423,18 @@ export default function ExtraServicesForm({
                 />
 
                 <div className="space-y-4 pt-4 border-t border-border">
-                  <span className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase block">
-                    PRICING PER ACTIVE VEHICLE CLASS (₹)
-                  </span>
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <span className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase block">
+                      PRICING PER ACTIVE VEHICLE CLASS (₹)
+                    </span>
+                    <FormSwitch
+                      id={`same-price-${originalIndex}`}
+                      label="Same price for all"
+                      checked={Boolean(samePriceByService[originalIndex])}
+                      onChange={(checked) => handleToggleSamePriceForAll(originalIndex, checked)}
+                      className="w-auto"
+                    />
+                  </div>
 
                   <div className="space-y-4">
                     {categories.map((category) => {
@@ -399,6 +462,8 @@ export default function ExtraServicesForm({
                                 typeof rawPrice === "number" && !isNaN(rawPrice) && rawPrice > 0
                                   ? rawPrice
                                   : ""
+                              const isSameForAll = Boolean(samePriceByService[originalIndex])
+                              const isFirstClass = cls.id === activeClassIdsList[0]
 
                               return (
                                 <div
@@ -414,6 +479,7 @@ export default function ExtraServicesForm({
                                       placeholder="50"
                                       prefix="₹"
                                       value={displayPrice}
+                                      disabled={isSameForAll && !isFirstClass}
                                       onChange={(e) =>
                                         handleServicePriceChange(
                                           originalIndex,
@@ -526,9 +592,10 @@ export default function ExtraServicesForm({
           <button
             type="button"
             onClick={onBack}
-            className="px-6 py-2.5 rounded-xl border border-border text-muted-foreground hover:text-foreground hover:bg-muted text-sm font-bold transition-all cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-border text-muted-foreground hover:text-foreground hover:bg-muted text-sm font-bold transition-all cursor-pointer"
           >
-            Back
+            <ArrowLeft size={16} />
+            <span>Back to Pricing</span>
           </button>
           {onCancel && (
             <button
