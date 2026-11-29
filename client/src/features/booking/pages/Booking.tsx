@@ -78,7 +78,7 @@ export default function Booking() {
   } = useBookingFlow(stationId)
 
   return (
-    <div className="pt-24 pb-20 min-h-screen text-left w-full max-w-[1600px] mx-auto px-4 sm:px-8 lg:px-12 text-foreground animate-in fade-in duration-300">
+    <div className="pb-20 min-h-screen text-left w-full max-w-[1600px] mx-auto px-4 sm:px-8 lg:px-12 text-foreground animate-in fade-in duration-300">
       <div className="flex items-center justify-between py-4 mb-4">
         <button
           type="button"
