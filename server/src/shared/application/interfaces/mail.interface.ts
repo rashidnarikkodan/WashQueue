@@ -1,13 +1,38 @@
-import {
-  BookingConfirmationEmailParams,
-  PaymentReceiptEmailParams,
-  BookingCancellationEmailParams,
-} from "../templates"
+export interface BookingConfirmationEmailParams {
+  customerName: string
+  bookingNumber: string
+  stationName: string
+  serviceType: string
+  scheduledDate: string
+  scheduledTime: string
+  totalAmount: number
+  paymentMethod: string
+  paymentStatus: string
+  bookingUrl?: string
+}
 
-export type {
-  BookingConfirmationEmailParams,
-  PaymentReceiptEmailParams,
-  BookingCancellationEmailParams,
+export interface PaymentReceiptEmailParams {
+  customerName: string
+  transactionId: string
+  amount: number
+  paymentMethod: string
+  paymentStatus?: string
+  date: string
+  description: string
+  bookingNumber?: string
+  stationName?: string
+  receiptUrl?: string
+}
+
+export interface BookingCancellationEmailParams {
+  customerName: string
+  bookingNumber: string
+  stationName: string
+  serviceType?: string
+  scheduledDate?: string
+  reason?: string
+  refundAmount?: number
+  refundMethod?: string
 }
 
 export interface IMailService {

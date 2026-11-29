@@ -1,13 +1,6 @@
-export interface BookingCancellationEmailParams {
-  customerName: string
-  bookingNumber: string
-  stationName: string
-  serviceType?: string
-  scheduledDate?: string
-  reason?: string
-  refundAmount?: number
-  refundMethod?: string
-}
+import type { BookingCancellationEmailParams } from "@/shared/application/interfaces/mail.interface"
+
+export type { BookingCancellationEmailParams }
 
 export const getBookingCancellationEmailHtml = (params: BookingCancellationEmailParams): string => {
   const {

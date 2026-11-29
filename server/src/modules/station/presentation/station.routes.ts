@@ -1,7 +1,10 @@
 import { Router } from "express"
 import { StationController } from "./station.controller"
 import asyncHandler from "@/shared/utils/async-handler"
-import { authenticate, optionalAuthenticate } from "@/shared/infrastructure/http/middleware/authenticate"
+import {
+  authenticate,
+  optionalAuthenticate,
+} from "@/shared/infrastructure/http/middleware/authenticate"
 import { validateRequest } from "@/shared/infrastructure/http/middleware/validation.middleware"
 import { createStationSchema, getStationsQuery, patchStationSchema } from "./schema/station.schema"
 import { authorize } from "@/shared/infrastructure/http/middleware/authorize"

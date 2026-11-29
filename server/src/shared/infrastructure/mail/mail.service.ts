@@ -6,7 +6,7 @@ import {
   BookingConfirmationEmailParams,
   PaymentReceiptEmailParams,
   BookingCancellationEmailParams,
-} from "../interfaces/mail.interface"
+} from "@/shared/application/interfaces/mail.interface"
 import transporter from "@/shared/config/nodemailer.config"
 import {
   getVerificationEmailHtml,
@@ -17,7 +17,7 @@ import {
   getBookingConfirmationEmailHtml,
   getPaymentReceiptEmailHtml,
   getBookingCancellationEmailHtml,
-} from "../templates"
+} from "./templates"
 
 export class MailService implements IMailService {
   private transporter: nodemailer.Transporter | null = null
