@@ -1,4 +1,5 @@
 import { useAIChat } from "../hooks/useAIChat"
+import { QynAiLogo } from "../components/QynAiLogo"
 import { AIEmptyHero } from "../components/AIEmptyHero"
 import { AIPromptInput } from "../components/AIPromptInput"
 import { AISuggestionChips } from "../components/AISuggestionChips"
@@ -24,12 +25,7 @@ export function AIAssistantPage() {
         <div className="max-w-3xl sm:max-w-4xl mx-auto w-full px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
           {/* Left: Branding & Status */}
           <div className="flex items-center gap-3">
-            <img
-              src="/QynAi.png"
-              alt="Qyn"
-              className="w-9 h-9 sm:w-10 sm:h-10 object-contain shrink-0"
-              draggable={false}
-            />
+            <QynAiLogo size="md" />
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-sm sm:text-base font-bold tracking-tight text-foreground">
