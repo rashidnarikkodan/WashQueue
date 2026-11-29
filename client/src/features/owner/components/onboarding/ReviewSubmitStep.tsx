@@ -11,6 +11,7 @@ interface ReviewSubmitStepProps {
   bankProofFile: File | null
   businessLicenseFile: File | null
   gstCertificateFile: File | null
+  isEditMode?: boolean
   onEditStep: (step: number) => void
   onBack: () => void
   isLoading: boolean
@@ -24,6 +25,7 @@ export default function ReviewSubmitStep({
   bankProofFile,
   businessLicenseFile,
   gstCertificateFile,
+  isEditMode = false,
   onEditStep,
   onBack,
   isLoading,
@@ -36,25 +38,25 @@ export default function ReviewSubmitStep({
         <span className="text-[10px] sm:text-xs font-bold text-primary tracking-widest uppercase block">
           STEP 3 OF 3
         </span>
-        <h2 className="text-2xl sm:text-3xl font-black text-slate-100 tracking-tight">
+        <h2 className="text-2xl sm:text-3xl font-black text-foreground tracking-tight">
           Review &amp; Submit
         </h2>
-        <p className="text-xs sm:text-sm text-slate-400 font-medium">
+        <p className="text-xs sm:text-sm text-muted-foreground font-medium">
           Please review all details carefully before submitting your owner application.
         </p>
       </div>
 
-      <div className="h-[1px] bg-slate-800/60" />
+      <div className="border-t border-border" />
 
-      <div className="flex items-center gap-4 p-4 border border-blue-500/20 bg-blue-500/10 rounded-2xl">
-        <div className="w-7 h-7 rounded-full bg-blue-500 flex items-center justify-center text-white shrink-0">
+      <div className="flex items-center gap-4 p-4 border border-primary/20 bg-primary/10 rounded-2xl">
+        <div className="w-7 h-7 rounded-full bg-primary flex items-center justify-center text-primary-foreground shrink-0">
           <Check size={14} strokeWidth={3} />
         </div>
         <div className="space-y-0.5 text-left">
-          <h4 className="text-xs font-bold text-blue-100">
+          <h4 className="text-xs font-bold text-foreground">
             Once submitted, your application will be reviewed within 1–2 business days.
           </h4>
-          <p className="text-[10px] text-blue-300 font-medium opacity-80">
+          <p className="text-[10px] text-muted-foreground font-medium">
             We will notify you via email and in-app updates.
           </p>
         </div>
@@ -70,49 +72,47 @@ export default function ReviewSubmitStep({
         onEditStep={onEditStep}
       />
 
-      <div className="h-[1px] bg-slate-800/40" />
+      <div className="border-t border-border/60" />
 
-      <div className="flex items-center justify-between p-4 border border-emerald-500/15 bg-emerald-500/5 rounded-2xl">
+      <div className="flex items-center justify-between p-4 border border-success/20 bg-success/5 rounded-2xl">
         <div className="flex items-center gap-4">
-          <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-lg bg-success/10 text-success flex items-center justify-center shrink-0">
             <ShieldCheck size={16} />
           </div>
           <div className="space-y-0.5 text-left text-xs">
-            <h4 className="font-bold text-slate-200">Your information is secure and encrypted.</h4>
-            <p className="text-[10px] text-slate-500">
+            <h4 className="font-bold text-foreground">Your information is secure and encrypted.</h4>
+            <p className="text-[10px] text-muted-foreground">
               WashQueue never shares your personal or banking details publicly.
             </p>
           </div>
         </div>
-        <div className="hidden sm:inline-flex items-center gap-1.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-3 py-1 rounded-full text-[9px] font-black tracking-wider uppercase">
+        <div className="hidden sm:inline-flex items-center gap-1.5 bg-success/10 text-success border border-success/20 px-3 py-1 rounded-full text-[9px] font-black tracking-wider uppercase">
           Bank-grade security
         </div>
       </div>
 
-      <div className="h-[1px] bg-slate-800/60" />
-
-      <div className="flex justify-between items-center pt-2 select-none">
+      <div className="border-t border-border pt-6 flex justify-between items-center select-none">
         <button
           type="button"
           disabled={isLoading}
           onClick={onBack}
-          className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-xl border border-slate-800 hover:bg-slate-900/60 text-slate-400 hover:text-white text-xs font-extrabold tracking-wider transition-all cursor-pointer disabled:opacity-50"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-border hover:bg-muted text-muted-foreground hover:text-foreground text-sm font-bold transition-all cursor-pointer disabled:opacity-50"
         >
-          <ArrowLeft size={14} />
-          <span>Back</span>
+          <ArrowLeft size={16} />
+          <span>Back to Payout</span>
         </button>
 
         <button
           type="submit"
           disabled={isLoading}
-          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-emerald-500 text-slate-950 hover:bg-emerald-400 font-extrabold text-xs tracking-wider transition-all cursor-pointer shadow-lg shadow-emerald-500/10 disabled:opacity-50"
+          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary text-primary-foreground hover:bg-primary/95 font-extrabold text-xs tracking-wider transition-all cursor-pointer shadow-lg shadow-primary/10 disabled:opacity-50"
         >
           {isLoading ? (
             <Loading size="sm" />
           ) : (
             <>
               <Send size={13} />
-              <span>Submit Application</span>
+              <span>{isEditMode ? "Save Changes" : "Submit Application"}</span>
             </>
           )}
         </button>

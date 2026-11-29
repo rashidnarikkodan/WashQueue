@@ -18,7 +18,6 @@ import { StationRequestMapper } from "./application/mappers/station-request.mapp
 import { ReviewStationUseCase } from "./application/use-cases/review-station.usecase"
 import { StorageFactory } from "@/shared/infrastructure/storage/storage.factory"
 import { MediaUploadService } from "@/shared/application/services/media-upload.service"
-import { StationStepParserFactory } from "./application/mappers/station-step.parser"
 import { ConfigureSlotConfigUseCase } from "./application/use-cases/configure-slot-config.usecase"
 import { GetSlotConfigUseCase } from "./application/use-cases/get-slot-config.usecase"
 import { GenerateTimeWindowsUseCase } from "./application/use-cases/generate-time-windows.usecase"
@@ -46,8 +45,7 @@ const timeWindowGenerationService = new TimeWindowGenerationService()
 const mediaStorage = StorageFactory.getStorageService()
 const mediaUploadService = new MediaUploadService(mediaStorage)
 
-const stationStepParserFactory = new StationStepParserFactory()
-const stationRequestMapper = new StationRequestMapper(stationStepParserFactory)
+const stationRequestMapper = new StationRequestMapper()
 const managerAssignmentRepository = new MongoManagerAssignmentRepository()
 
 const ensureBookingHorizonService = new EnsureBookingHorizonService(
@@ -85,12 +83,19 @@ const getAvailableTimeWindowsUseCase = new GetAvailableTimeWindowsUseCase(
   ensureBookingHorizonService
 )
 
+const transactionRunner = new MongooseTransactionRunner()
+
 const createStationUseCase = new CreateStationUseCase(
   stationRepository,
   ownerRepository,
-  mediaUploadService
+  mediaUploadService,
+  stationPricingRepository,
+  extraServiceRepository,
+  slotConfigRepository,
+  generateTimeWindowsUseCase,
+  notificationDispatcherService,
+  transactionRunner
 )
-const transactionRunner = new MongooseTransactionRunner()
 
 const updateStationUseCase = new UpdateStationUseCase(
   stationRepository,
@@ -102,7 +107,8 @@ const updateStationUseCase = new UpdateStationUseCase(
   managerAssignmentRepository,
   slotConfigRepository,
   generateTimeWindowsUseCase,
-  transactionRunner
+  transactionRunner,
+  notificationDispatcherService
 )
 const getStationUseCase = new GetStationUseCase(
   stationRepository,

@@ -4,6 +4,8 @@ import { CreateNotificationDto } from "../dtos/create-notification.dto"
 import { NotificationResponseDto } from "../dtos/notification-response.dto"
 import { ICreateNotificationUseCase } from "../interfaces/notification-usecases.interface"
 import { NotificationDTOMapper } from "../mappers/notification-dto.mapper"
+import { SocketServerService } from "@/shared/infrastructure/websocket/socket-server.service"
+import { SOCKET_EVENTS } from "@/shared/constants/socket-events.constants"
 
 export class CreateNotificationUseCase implements ICreateNotificationUseCase {
   constructor(private readonly notificationRepository: INotificationRepository) {}
@@ -17,9 +19,11 @@ export class CreateNotificationUseCase implements ICreateNotificationUseCase {
       ? new Date(dto.expiresAt)
       : new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000)
 
+    const recipientId = dto.recipientId || dto.userId || ""
+
     const notification = new Notification({
       id: "",
-      recipientId: dto.recipientId || dto.userId || "",
+      recipientId,
       senderId: dto.senderId,
       type: dto.type,
       title: dto.title,
@@ -34,6 +38,20 @@ export class CreateNotificationUseCase implements ICreateNotificationUseCase {
     })
 
     const saved = await this.notificationRepository.save(notification)
-    return NotificationDTOMapper.toDTO(saved)
+    const responseDto = NotificationDTOMapper.toDTO(saved)
+
+    if (recipientId) {
+      try {
+        SocketServerService.getInstance().emitToUser(
+          recipientId,
+          SOCKET_EVENTS.NOTIFICATION_RECEIVED,
+          responseDto
+        )
+      } catch {
+        // Socket server may not be initialized in unit tests
+      }
+    }
+
+    return responseDto
   }
 }

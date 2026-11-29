@@ -48,6 +48,7 @@ export class StationDTOMapper {
       address: {
         street: props.address?.street || "",
         city: props.address?.city || "",
+        district: props.address?.district || "",
         state: props.address?.state || "",
         country: props.address?.country || "",
         pincode: props.address?.pincode || "",

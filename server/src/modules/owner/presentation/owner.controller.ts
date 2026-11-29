@@ -10,7 +10,6 @@ import { NotFoundError } from "@/shared/domain/errors/not-found-error"
 import { AppError } from "@/shared/domain/errors/app-error"
 import { UnauthorizedError } from "@/shared/domain/errors/unauthorized-error"
 import {
-  ISaveOnboardingStepUseCase,
   IGetOnboardingStatusUseCase,
   ISubmitOnboardingUseCase,
   ICreateOwnerUseCase,
@@ -18,13 +17,12 @@ import {
   IUpdateOwnerUseCase,
   IApproveOwnerUseCase,
 } from "../application/interfaces/owner-usecases.interfaces"
-import { createOwnerSchema, updateOwnerSchema } from "./schema/owner.schema"
+import { createOwnerSchema } from "./schema/owner.schema"
 import { OnboardingStepRequestMapper } from "../application/mappers/onboarding-step.mapper"
 import { OwnerDTOMapper } from "../application/mappers/owner-dto.mapper"
 
 export class OwnerController {
   constructor(
-    private readonly saveOnboardingStepUseCase: ISaveOnboardingStepUseCase,
     private readonly getOnboardingStatusUseCase: IGetOnboardingStatusUseCase,
     private readonly submitOnboardingUseCase: ISubmitOnboardingUseCase,
     private readonly createOwnerUseCase: ICreateOwnerUseCase,
@@ -44,32 +42,14 @@ export class OwnerController {
     success(res, result, HTTP_STATUS.OK, "Onboarding status retrieved successfully")
   }
 
-  saveOnboardingStep = async (req: AuthenticatedRequest, res: Response) => {
-    const userId = req.user?.userId
-    if (!userId) {
-      throw new UnauthorizedError(ERROR_MESSAGES.UNAUTHORIZED)
-    }
-
-    const { step, details } = await this.onboardingStepMapper.mapToOnboardingDetails(req)
-    const result = await this.saveOnboardingStepUseCase.execute(userId, step, details)
-
-    if (result.tokens) {
-      setAuthCookies(res, result.tokens.accessToken, result.tokens.refreshToken)
-    }
-
-    const rest = { ...result }
-    delete (rest as Record<string, unknown>).tokens
-
-    success(res, rest, HTTP_STATUS.OK, "Onboarding step saved successfully")
-  }
-
   submitOnboarding = async (req: AuthenticatedRequest, res: Response) => {
     const userId = req.user?.userId
     if (!userId) {
       throw new UnauthorizedError(ERROR_MESSAGES.UNAUTHORIZED)
     }
 
-    const result = await this.submitOnboardingUseCase.execute(userId)
+    const { details } = await this.onboardingStepMapper.mapToOnboardingDetails(req)
+    const result = await this.submitOnboardingUseCase.execute(userId, details)
     setAuthCookies(res, result.tokens.accessToken, result.tokens.refreshToken)
 
     const rest = { ...result }
@@ -122,10 +102,24 @@ export class OwnerController {
       throw new AppError(ERROR_MESSAGES.USER_ID_REQUIRED, HTTP_STATUS.BAD_REQUEST)
     }
 
-    const data = await this.updateOwnerUseCase.execute(
-      userId,
-      req.body as z.infer<typeof updateOwnerSchema>
-    )
+    const { details } = await this.onboardingStepMapper.mapToOnboardingDetails(req)
+    const data = await this.updateOwnerUseCase.execute(userId, {
+      legalFullName: details.fullName,
+      phone: details.phone,
+      whatsapp: details.whatsapp,
+      businessName: details.businessName,
+      gstNumber: details.gstNumber,
+      businessEmail: details.businessEmail,
+      idProofType: details.idProofType,
+      idProofUrl: details.idProofUrl,
+      businessLicenseUrl: details.businessLicenseUrl,
+      gstCertificateUrl: details.gstCertificateUrl,
+      accountHolderName: details.accountHolderName,
+      bankName: details.bankName,
+      accountNumber: details.accountNumber,
+      ifscCode: details.ifscCode,
+      bankProofUrl: details.bankProofUrl,
+    })
 
     if (!data) {
       throw new NotFoundError(ERROR_MESSAGES.OWNER_NOT_FOUND)

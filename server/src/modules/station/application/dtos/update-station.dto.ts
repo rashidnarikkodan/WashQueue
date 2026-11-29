@@ -58,8 +58,21 @@ export interface UpdateAmenitiesInput {
   extraServices?: ExtraServiceInput[]
 }
 
-export type UpdateStationInput =
-  | ({ step: 1 } & UpdateBasicInfoInput)
-  | ({ step: 2 } & UpdateAvailabilityInput)
-  | ({ step: 3 } & UpsertPricingInput)
-  | ({ step: 4 } & UpdateAmenitiesInput)
+export interface UpdateStationInput {
+  name?: string
+  description?: string
+  contact?: StationContact
+  location?: StationLocation
+  address?: StationAddress
+  images?: StationImage[]
+  newFiles?: Express.Multer.File[]
+  deletedImagePublicIds?: string[]
+  status?: StationStatus
+  operatingHours?: OperatingHour[]
+  holidays?: Holiday[]
+  slotConfig?: SlotConfiguration
+  pricing?: PricingEntryInput[]
+  amenities?: string[]
+  extraServices?: ExtraServiceInput[]
+  submitForReview?: boolean
+}

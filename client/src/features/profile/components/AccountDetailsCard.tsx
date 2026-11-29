@@ -3,16 +3,25 @@ import { Settings, Lock, Smartphone, Calendar, Clock } from "lucide-react"
 interface AccountDetailsCardProps {
   authProvider?: string
   createdAt?: string
+  lastLoginAt?: string
 }
 
-export default function AccountDetailsCard({ authProvider, createdAt }: AccountDetailsCardProps) {
-  const formattedMemberSince = createdAt
-    ? new Date(createdAt).toLocaleDateString("en-US", {
-        month: "short",
-        day: "2-digit",
-        year: "numeric",
-      })
-    : "Jan 04, 2026"
+export default function AccountDetailsCard({
+  authProvider,
+  createdAt,
+  lastLoginAt,
+}: AccountDetailsCardProps) {
+  const formatDate = (iso?: string) =>
+    iso
+      ? new Date(iso).toLocaleDateString("en-US", {
+          month: "short",
+          day: "2-digit",
+          year: "numeric",
+        })
+      : "N/A"
+
+  const formattedMemberSince = formatDate(createdAt)
+  const formattedLastLogin = formatDate(lastLoginAt)
 
   const getAuthProviderDetails = (provider?: string) => {
     const p = (provider || "local").toLowerCase()
@@ -112,16 +121,10 @@ export default function AccountDetailsCard({ authProvider, createdAt }: AccountD
           <div className="flex items-center gap-1.5 sm:gap-2 text-muted-foreground mb-1">
             <Clock className="w-3.5 h-3.5" />
             <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider">
-              LAST UPDATED
+              LAST LOGIN
             </span>
           </div>
-          <p className="text-sm sm:text-lg font-semibold text-foreground">
-            {new Date().toLocaleDateString("en-US", {
-              month: "short",
-              day: "2-digit",
-              year: "numeric",
-            })}
-          </p>
+          <p className="text-sm sm:text-lg font-semibold text-foreground">{formattedLastLogin}</p>
         </div>
 
         <div className="bg-muted/50 border border-border/80 p-3.5 sm:p-5 rounded-lg sm:rounded-xl space-y-0.5 sm:space-y-1">

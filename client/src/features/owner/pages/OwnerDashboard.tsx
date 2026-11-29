@@ -143,7 +143,7 @@ export default function OwnerDashboard() {
     {
       id: "rating",
       label: "Portfolio Rating",
-      value: `★ ${(kpis?.averageRating || 5.0).toFixed(1)}`,
+      value: `★ ${(kpis?.averageRating || 0.0).toFixed(1)}`,
       variant: "amber",
       icon: Star,
       description: "Average customer review score",

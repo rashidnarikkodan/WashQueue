@@ -9,13 +9,9 @@ import ReviewSubmitStep from "./ReviewSubmitStep"
 interface OnboardingFormProps {
   step: number
   savedDetails: OnboardingDetails
-  onSaveStep: (
-    currentStep: number,
-    formData: FormData,
-    nextStep: number,
-    setStep: (s: number) => void
-  ) => Promise<void>
-  onSubmit: () => void
+  isEditMode?: boolean
+  onStepChange: (step: number) => void
+  onSubmit: (formData: FormData) => void
   onCancel: () => void
   isLoading?: boolean
 }
@@ -45,14 +41,21 @@ function buildFormData(
 export default function OnboardingForm({
   step,
   savedDetails,
-  onSaveStep,
+  isEditMode = false,
+  onStepChange,
   onSubmit,
   onCancel,
   isLoading = false,
 }: OnboardingFormProps) {
   const { user } = useAuthStore()
+  const draftStorageKey = `washqueue:owner-onboarding-draft:${user?.id || "anon"}`
 
   const [localStep, setLocalStep] = useState(step)
+
+  const goToStep = (nextStep: number) => {
+    setLocalStep(nextStep)
+    onStepChange(nextStep)
+  }
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -72,21 +75,49 @@ export default function OnboardingForm({
     ifscCode: savedDetails.ifscCode ?? "",
   })
 
+  // Hydrate from localStorage draft (create mode only) if present, otherwise from savedDetails
   useEffect(() => {
+    let draft: { step?: number; formData?: Partial<typeof formData> } | null = null
+    if (!isEditMode) {
+      try {
+        const raw = localStorage.getItem(draftStorageKey)
+        if (raw) draft = JSON.parse(raw)
+      } catch {
+        // Ignore malformed draft
+      }
+    }
+
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setFormData({
-      fullName: savedDetails.fullName ?? "",
-      phone: savedDetails.phone ?? "",
-      whatsapp: savedDetails.whatsapp ?? "",
-      businessName: savedDetails.businessName ?? "",
-      gstNumber: savedDetails.gstNumber ?? "",
-      idProofType: savedDetails.idProofType ?? "",
-      accountHolderName: savedDetails.accountHolderName ?? "",
-      bankName: savedDetails.bankName ?? "",
-      accountNumber: savedDetails.accountNumber ?? "",
-      ifscCode: savedDetails.ifscCode ?? "",
+      fullName: draft?.formData?.fullName ?? savedDetails.fullName ?? "",
+      phone: draft?.formData?.phone ?? savedDetails.phone ?? "",
+      whatsapp: draft?.formData?.whatsapp ?? savedDetails.whatsapp ?? "",
+      businessName: draft?.formData?.businessName ?? savedDetails.businessName ?? "",
+      gstNumber: draft?.formData?.gstNumber ?? savedDetails.gstNumber ?? "",
+      idProofType: draft?.formData?.idProofType ?? savedDetails.idProofType ?? "",
+      accountHolderName: draft?.formData?.accountHolderName ?? savedDetails.accountHolderName ?? "",
+      bankName: draft?.formData?.bankName ?? savedDetails.bankName ?? "",
+      accountNumber: draft?.formData?.accountNumber ?? savedDetails.accountNumber ?? "",
+      ifscCode: draft?.formData?.ifscCode ?? savedDetails.ifscCode ?? "",
     })
-  }, [savedDetails])
+
+    if (!isEditMode && draft?.step && draft.step >= 1 && draft.step <= 3) {
+      setLocalStep(draft.step)
+      onStepChange(draft.step)
+    }
+  }, [isEditMode, savedDetails, draftStorageKey, onStepChange])
+
+  // Persist form progress locally on client (create mode only)
+  useEffect(() => {
+    if (isEditMode) return
+    const hasAnyValue = Object.values(formData).some((v) => String(v).trim() !== "")
+    if (!hasAnyValue) return
+    try {
+      localStorage.setItem(draftStorageKey, JSON.stringify({ step: localStep, formData }))
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [isEditMode, draftStorageKey, localStep, formData])
 
   const [idProofFile, setIdProofFile] = useState<File | null>(null)
   const [businessLicenseFile, setBusinessLicenseFile] = useState<File | null>(null)
@@ -159,23 +190,7 @@ export default function OnboardingForm({
     }
 
     setFieldErrors({})
-
-    const fd = buildFormData(
-      {
-        fullName: formData.fullName,
-        phone: formData.phone,
-        whatsapp: formData.whatsapp,
-        businessName: formData.businessName,
-        gstNumber: formData.gstNumber,
-        idProofType: formData.idProofType,
-      },
-      {
-        idProofFile,
-        businessLicenseFile,
-        gstCertificateFile,
-      }
-    )
-    onSaveStep(1, fd, 2, setLocalStep)
+    goToStep(2)
   }
 
   const handleContinueToStep3 = () => {
@@ -206,22 +221,30 @@ export default function OnboardingForm({
     }
 
     setFieldErrors({})
-
-    const fd = buildFormData(
-      {
-        accountHolderName: formData.accountHolderName,
-        bankName: formData.bankName,
-        accountNumber: formData.accountNumber,
-        ifscCode: formData.ifscCode,
-      },
-      { bankProofFile }
-    )
-    onSaveStep(2, fd, 3, setLocalStep)
+    goToStep(3)
   }
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    onSubmit()
+
+    if (!idProofFile && !savedDetails.idProofUrl) {
+      setFieldErrors({ idProofFile: "Identity verification document is required" })
+      goToStep(1)
+      return
+    }
+    if (!bankProofFile && !savedDetails.bankProofUrl) {
+      setFieldErrors({ bankProofFile: "Bank verification proof document is required" })
+      goToStep(2)
+      return
+    }
+
+    const fd = buildFormData(formData, {
+      idProofFile,
+      businessLicenseFile,
+      gstCertificateFile,
+      bankProofFile,
+    })
+    onSubmit(fd)
   }
 
   const activeStep = localStep
@@ -254,7 +277,7 @@ export default function OnboardingForm({
           bankProofFile={bankProofFile}
           onBankProofChange={handleBankProofChange}
           savedDetails={savedDetails}
-          onBack={() => setLocalStep(1)}
+          onBack={() => goToStep(1)}
           onContinue={handleContinueToStep3}
           isLoading={isLoading}
         />
@@ -269,8 +292,9 @@ export default function OnboardingForm({
           bankProofFile={bankProofFile}
           businessLicenseFile={businessLicenseFile}
           gstCertificateFile={gstCertificateFile}
-          onEditStep={(stepNum: number) => setLocalStep(stepNum)}
-          onBack={() => setLocalStep(2)}
+          isEditMode={isEditMode}
+          onEditStep={(stepNum: number) => goToStep(stepNum)}
+          onBack={() => goToStep(2)}
           isLoading={isLoading}
         />
       )}

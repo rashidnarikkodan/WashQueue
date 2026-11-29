@@ -17,7 +17,7 @@ export default function DesktopStepper({
         <div className="space-y-10">
           <div className="space-y-4">
             {heading && (
-              <h1 className="text-3xl lg:text-4xl font-extrabold text-white tracking-tight leading-tight">
+              <h1 className="text-3xl lg:text-4xl font-extrabold text-forground tracking-tight leading-tight">
                 {heading}
               </h1>
             )}

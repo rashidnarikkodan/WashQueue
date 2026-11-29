@@ -2,9 +2,9 @@ import { Award } from "lucide-react"
 
 export default function LoyaltyTierCard() {
   return (
-    <div className="border border-border bg-[#111726]/60 backdrop-blur-md rounded-3xl p-5 xl:p-6 shadow-xl space-y-6 h-full relative overflow-hidden text-left">
+    <div className="border border-border bg-card rounded-3xl p-5 xl:p-6 shadow-xl space-y-6 h-full relative overflow-hidden text-left">
       <div className="flex items-center gap-2">
-        <Award size={16} className="text-[#ADC6FF]" />
+        <Award size={16} className="text-primary" />
         <h2 className="text-base font-black uppercase text-foreground tracking-widest">
           User Loyalty Tier
         </h2>
@@ -28,7 +28,7 @@ export default function LoyaltyTierCard() {
           <span className="font-black text-foreground text-sm">$0.00</span>
         </div>
 
-        <div className="w-full bg-slate-900 rounded-full h-2">
+        <div className="w-full bg-muted rounded-full h-2">
           <div
             className="bg-primary h-2 rounded-full shadow-primary/60 transition-all duration-500"
             style={{ width: "0%" }}

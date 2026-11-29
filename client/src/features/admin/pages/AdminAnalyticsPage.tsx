@@ -165,7 +165,7 @@ export default function AdminAnalyticsPage() {
       const stationAov = s.totalBookings > 0 ? Math.round(gmv / s.totalBookings) : 0
       return [
         `"${s.name}"`,
-        `"${s.city || "Kerala"}"`,
+        `"${s.city || "N/A"}"`,
         s.totalBookings,
         gmv,
         commission,
@@ -393,7 +393,7 @@ export default function AdminAnalyticsPage() {
                 id: "city",
                 header: "Location",
                 cell: (st: TopStation) => (
-                  <span className="text-muted-foreground">{st.city || "Kerala"}</span>
+                  <span className="text-muted-foreground">{st.city || "N/A"}</span>
                 ),
               },
               {

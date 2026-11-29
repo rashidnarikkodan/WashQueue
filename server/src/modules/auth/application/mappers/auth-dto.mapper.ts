@@ -26,6 +26,9 @@ export class AuthDTOMapper {
       ownerId: options?.ownerId,
       isManager: options?.isManager,
       isNewUser: options?.isNewUser,
+      createdAt: user.createdAt ? user.createdAt.toISOString() : undefined,
+      updatedAt: user.updatedAt ? user.updatedAt.toISOString() : undefined,
+      lastLoginAt: user.lastLoginAt ? user.lastLoginAt.toISOString() : undefined,
     }
   }
 }

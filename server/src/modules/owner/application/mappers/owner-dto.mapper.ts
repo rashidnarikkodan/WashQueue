@@ -25,6 +25,7 @@ export interface OwnerProfileResponseDTO {
   accountNumber?: string
   ifscCode?: string
   bankProofUrl?: string
+  payoutLinked: boolean
   rejectionReason?: string
   createdAt?: string
   updatedAt?: string
@@ -57,6 +58,7 @@ export class OwnerDTOMapper {
       accountNumber: owner.accountNumber,
       ifscCode: owner.ifscCode,
       bankProofUrl: owner.bankProofUrl,
+      payoutLinked: Boolean(owner.razorpayFundAccountId),
       rejectionReason: owner.rejectionReason,
       createdAt: owner.createdAt ? owner.createdAt.toISOString() : undefined,
       updatedAt: owner.updatedAt ? owner.updatedAt.toISOString() : undefined,

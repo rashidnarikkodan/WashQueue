@@ -1,7 +1,9 @@
 import { api } from "@/shared/config/axios"
 import { API_ROUTES } from "@/shared/constants/api.const"
 import { handleApiError } from "@/shared/utils/handleApiError"
+import { cachedRequest, invalidateCache } from "@/shared/utils/requestCache"
 import type { GetUsersResponse, GetUsersFilters, User } from "@/features/users/types"
+import type { ProfileStats, UserProfile } from "@/features/profile/types"
 
 interface UserApiPayload {
   id?: string
@@ -10,6 +12,7 @@ interface UserApiPayload {
   email?: string
   role?: User["role"]
   phone?: string
+  avatar?: string
   isBlocked?: boolean
   isVerified?: boolean
   bookmarks?: string[]
@@ -54,6 +57,7 @@ const toUser = (u?: UserApiPayload): User => {
     email: u.email ?? "",
     role: u.role ?? "customer",
     phone: u.phone,
+    avatar: u.avatar,
     isBlocked: typeof u.isBlocked === "boolean" ? u.isBlocked : false,
     isVerified: typeof u.isVerified === "boolean" ? u.isVerified : false,
     bookmarks: Array.isArray(u.bookmarks) ? u.bookmarks : [],
@@ -142,16 +146,55 @@ export const usersApi = {
     }
   },
 
-  updateUser: async (id: string, updates: Partial<User>): Promise<User> => {
+  updateUser: async (
+    id: string,
+    updates: Partial<User> & { avatarFile?: File | null; removeAvatar?: boolean }
+  ): Promise<User> => {
     try {
-      const response = await api.patch(API_ROUTES.USERS.BY_ID(id), updates, { skipToast: true })
+      let payload: FormData | Partial<User> = updates
+      let config: { headers?: Record<string, string>; skipToast: boolean } = { skipToast: true }
+
+      if (updates.avatarFile || updates.removeAvatar) {
+        const formData = new FormData()
+        if (updates.name !== undefined) formData.append("name", updates.name)
+        if (updates.phone !== undefined) formData.append("phone", updates.phone)
+        if (updates.avatarFile) {
+          formData.append("avatar", updates.avatarFile)
+        } else if (updates.removeAvatar) {
+          formData.append("removeAvatar", "true")
+        }
+        payload = formData
+        config = { headers: { "Content-Type": "multipart/form-data" }, skipToast: true }
+      }
+
+      const response = await api.patch(API_ROUTES.USERS.BY_ID(id), payload, config)
       const resData = response.data as { data?: UserApiPayload }
       const u = resData.data
+      invalidateCache("users:me:profile")
+      invalidateCache("auth:me")
 
       return toUser(u)
     } catch (error: unknown) {
       handleApiError(error, "Failed to update user")
     }
+  },
+
+  getMyProfile: async (): Promise<{ profile: UserProfile; stats: ProfileStats }> => {
+    return cachedRequest(
+      "users:me:profile",
+      async () => {
+        try {
+          const response = await api.get<{ data: { profile: UserProfile; stats: ProfileStats } }>(
+            API_ROUTES.USERS.ME_PROFILE,
+            { skipToast: true }
+          )
+          return response.data.data
+        } catch (error: unknown) {
+          return handleApiError(error, "Failed to load profile")
+        }
+      },
+      20_000
+    )
   },
 
   getBookmarks: async (): Promise<unknown[]> => {

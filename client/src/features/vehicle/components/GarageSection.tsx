@@ -1,7 +1,6 @@
 import { useEffect, useState, useRef } from "react"
 import { Plus, ChevronLeft, ChevronRight } from "lucide-react"
 import { useVehicleStore } from "../store/vehicle.store"
-import { useVehicleCatelogStore } from "@/features/vehicle-catelog/store/catelog.store"
 import { useAuthStore } from "@/features/auth/store/auth.store"
 import AddVehicleModal from "./AddVehicleModal"
 import VehicleCard from "./VehicleCard"
@@ -9,7 +8,6 @@ import AuthRequiredModal from "@/shared/components/modals/AuthRequiredModal"
 
 export default function GarageSection() {
   const { vehicles, isActionLoading, loadVehicles, addVehicle } = useVehicleStore()
-  const { categories, classes, loadData } = useVehicleCatelogStore()
   const { isAuthenticated, user } = useAuthStore()
 
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -31,10 +29,7 @@ export default function GarageSection() {
     if (isAuthenticated) {
       loadVehicles()
     }
-    if (categories.length === 0 || classes.length === 0) {
-      loadData()
-    }
-  }, [isAuthenticated, loadVehicles, categories.length, classes.length, loadData])
+  }, [isAuthenticated, loadVehicles])
 
   useEffect(() => {
     checkScroll()
@@ -106,26 +101,16 @@ export default function GarageSection() {
         className="flex items-stretch gap-4 sm:gap-5 lg:gap-6 overflow-x-auto scrollbar-none pb-4 pt-1 snap-x snap-mandatory scroll-smooth"
       >
         {vehicles.map((vehicle) => {
-          const categoryName = categories.find((c) => c.id === vehicle.categoryId)?.name || "Car"
-          const className = classes.find((c) => c.id === vehicle.classId)?.name || "Sedan"
-
           const image =
             vehicle.image?.url ||
-            (categoryName.toLowerCase().includes("suv")
-              ? "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=600&q=80"
-              : "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=600&q=80")
+            "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=600&q=80"
 
           return (
             <div
               key={vehicle.id}
               className="w-[300px] sm:w-[350px] lg:w-[380px] shrink-0 snap-start flex flex-col"
             >
-              <VehicleCard
-                image={image}
-                vehicle={vehicle}
-                className={className}
-                categoryName={categoryName}
-              />
+              <VehicleCard image={image} vehicle={vehicle} />
             </div>
           )
         })}

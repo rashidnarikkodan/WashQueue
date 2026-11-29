@@ -6,6 +6,7 @@ import type {
   InviteManagerResult,
 } from "../types/manager.types"
 export * from "../types/manager.types"
+import { cachedRequest } from "@/shared/utils/requestCache"
 import { api } from "../config/axios"
 
 export const managerApi = {
@@ -96,7 +97,13 @@ export const managerApi = {
       status: "ACTIVE" | "SUSPENDED"
     }[]
   > => {
-    const response = await api.get("/managers/station")
-    return response.data.data
+    return cachedRequest(
+      "manager:managed-station",
+      async () => {
+        const response = await api.get("/managers/station")
+        return response.data.data
+      },
+      30_000
+    )
   },
 }

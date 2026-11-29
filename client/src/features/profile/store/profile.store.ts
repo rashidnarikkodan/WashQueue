@@ -37,12 +37,11 @@ export const useProfileStore = create<ProfileStore>((set, get) => ({
   loadProfile: async () => {
     set({ isLoading: true })
     try {
-      const fetchedProfile = await profileApi.getProfile()
-      const fetchedStats = await profileApi.getStats(fetchedProfile)
+      const { profile, stats } = await profileApi.getProfileBundle()
 
       set({
-        profile: fetchedProfile,
-        stats: fetchedStats,
+        profile,
+        stats,
       })
     } catch (error) {
       toast.error(getErrorMessage(error, "Failed to load profile details"))
@@ -62,7 +61,9 @@ export const useProfileStore = create<ProfileStore>((set, get) => ({
       const mergedProfile: UserProfile = {
         ...current,
         ...updated,
-        ...input,
+        name: updated.name ?? input.name ?? current.name,
+        phone: updated.phone ?? input.phone ?? current.phone,
+        avatar: updated.avatar,
       }
 
       set({ profile: mergedProfile })

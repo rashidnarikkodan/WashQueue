@@ -126,5 +126,9 @@ export const ownerRoutes = {
       path: "profile",
       element: <ProfilePage />,
     },
+    {
+      path: "profile/edit",
+      element: <OwnerOnboarding isEditMode />,
+    },
   ],
 }

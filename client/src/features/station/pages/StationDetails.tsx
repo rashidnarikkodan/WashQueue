@@ -325,7 +325,11 @@ export function StationDetails({ role }: CommonStationDetailProps) {
         <div className="lg:col-span-8 space-y-12">
           <StationHeroGallery images={station.images} stationName={station.name} />
 
-          <StationAboutSection stationName={station.name} description={station.description} />
+          <StationAboutSection
+            stationName={station.name}
+            description={station.description}
+            address={station.address}
+          />
 
           <div className="block lg:hidden">
             <StationSidebarCard

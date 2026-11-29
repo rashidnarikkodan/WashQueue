@@ -1,34 +1,69 @@
 import { useState } from "react"
-import { Send } from "lucide-react"
+import { Loader2, Send } from "lucide-react"
 import { toast } from "sonner"
 import SelectInput from "@/shared/components/form/SelectInput"
+import { notificationApi } from "@/shared/apis/notification.api"
+import type { NotificationType } from "@/shared/types/notification.types"
+import { getErrorMessage } from "@/shared/utils/error"
 
 interface QuickNotificationCardProps {
+  userId: string
   userEmail: string
   userName: string
 }
 
-export default function QuickNotificationCard({ userEmail, userName }: QuickNotificationCardProps) {
-  const [notification, setNotification] = useState({
-    type: "Account Alert",
+const NOTIFICATION_TYPE_OPTIONS: { label: string; value: NotificationType }[] = [
+  { label: "System", value: "SYSTEM" },
+  { label: "Bookings", value: "BOOKING" },
+  { label: "Payments", value: "PAYMENT" },
+  { label: "Queue", value: "QUEUE" },
+]
+
+export default function QuickNotificationCard({
+  userId,
+  userEmail,
+  userName,
+}: QuickNotificationCardProps) {
+  const [isSending, setIsSending] = useState(false)
+  const [notification, setNotification] = useState<{
+    type: NotificationType
+    subject: string
+    content: string
+  }>({
+    type: "SYSTEM",
     subject: "",
     content: "",
   })
 
-  const handleSendNotification = (e: React.FormEvent) => {
+  const handleSendNotification = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!notification.subject || !notification.content) {
+    if (!notification.subject.trim() || !notification.content.trim()) {
       toast.warning("Please fill in both subject and message content.")
       return
     }
-    toast.success(`Notification of type "${notification.type}" sent to ${userName || userEmail}!`)
-    setNotification((prev) => ({ ...prev, subject: "", content: "" }))
+    setIsSending(true)
+    try {
+      await notificationApi.createNotification({
+        recipientId: userId,
+        type: notification.type,
+        title: notification.subject.trim(),
+        message: notification.content.trim(),
+        channel: "IN_APP",
+        actionType: "NONE",
+      })
+      toast.success(`Notification sent to ${userName || userEmail}!`)
+      setNotification((prev) => ({ ...prev, subject: "", content: "" }))
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Failed to send notification."))
+    } finally {
+      setIsSending(false)
+    }
   }
 
   return (
     <div
       id="quick-notification-form"
-      className="border border-border bg-card/60 backdrop-blur-md rounded-3xl p-5 xl:p-6 shadow-xl space-y-5 text-left"
+      className="border border-border bg-card rounded-3xl p-5 xl:p-6 shadow-xl space-y-5 text-left"
     >
       <div className="flex items-center gap-2">
         <Send size={16} className="text-primary" />
@@ -41,13 +76,10 @@ export default function QuickNotificationCard({ userEmail, userName }: QuickNoti
         <SelectInput
           label="Notification Type"
           value={notification.type}
-          onChange={(val) => setNotification((prev) => ({ ...prev, type: val }))}
-          options={[
-            { label: "Account Alert", value: "Account Alert" },
-            { label: "Promotional Offer", value: "Promotional" },
-            { label: "System Maintenance", value: "Maintenance" },
-            { label: "Policy Warning", value: "Warning" },
-          ]}
+          onChange={(val) =>
+            setNotification((prev) => ({ ...prev, type: val as NotificationType }))
+          }
+          options={NOTIFICATION_TYPE_OPTIONS}
         />
 
         <div className="space-y-1.5">
@@ -78,10 +110,20 @@ export default function QuickNotificationCard({ userEmail, userName }: QuickNoti
 
         <button
           type="submit"
-          className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 font-black text-xs transition-all shadow-md shadow-primary/10 cursor-pointer"
+          disabled={isSending}
+          className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 font-black text-xs transition-all shadow-md shadow-primary/10 cursor-pointer disabled:opacity-50"
         >
-          <Send size={13} />
-          <span>Send Message</span>
+          {isSending ? (
+            <>
+              <Loader2 size={13} className="animate-spin" />
+              <span>Sending...</span>
+            </>
+          ) : (
+            <>
+              <Send size={13} />
+              <span>Send Message</span>
+            </>
+          )}
         </button>
       </form>
     </div>

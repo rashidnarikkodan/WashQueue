@@ -8,18 +8,31 @@ export interface UserProfile {
   isVerified: boolean
   createdAt: string
   updatedAt?: string
+  lastLoginAt?: string
   authProvider?: string
+  walletBalance?: number
   bio?: string
   emergencyContact?: string
 
   // Owner specific
+  legalFullName?: string
   businessName?: string
   businessEmail?: string
   taxId?: string
   whatsapp?: string
-  headquarters?: string
-  businessDescription?: string
+  verifiedAt?: string
+  isManager?: boolean
+  idProofType?: string
+  idProofUrl?: string
+  businessLicenseUrl?: string
+  gstCertificateUrl?: string
+  accountHolderName?: string
+  bankName?: string
+  accountNumber?: string
+  ifscCode?: string
+  bankProofUrl?: string
   payoutAccount?: string
+  payoutLinked?: boolean
 
   // Manager specific
   assignedStationId?: string
@@ -39,13 +52,14 @@ export interface UpdateProfileInput {
   bio?: string
   emergencyContact?: string
   avatar?: string
+  avatarFile?: File | null
+  removeAvatar?: boolean
 
   // Owner fields
   businessName?: string
   businessEmail?: string
   taxId?: string
   whatsapp?: string
-  headquarters?: string
   businessDescription?: string
 
   // Manager fields

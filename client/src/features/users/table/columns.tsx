@@ -151,7 +151,7 @@ export function getOwnerColumns(onViewApplication: (owner: User) => void): Colum
       id: "businessName",
       header: "Business Name",
       cell: (user) => (
-        <span className="font-semibold text-slate-350">
+        <span className="font-semibold text-foreground">
           {(user.onboardingDetails?.businessName as string) || "Not Setup"}
         </span>
       ),
@@ -160,7 +160,7 @@ export function getOwnerColumns(onViewApplication: (owner: User) => void): Colum
       id: "onboardingStep",
       header: "Onboarding Step",
       cell: (user) => (
-        <span className="bg- text-slate-400 border border-border/40 px-3 py-1.5 rounded-lg text-[11px] font-bold">
+        <span className="bg-muted/40 text-muted-foreground border border-border/60 px-3 py-1.5 rounded-lg text-[11px] font-bold">
           Step {Math.min(user.onboardingStep ?? 1, 3)} of 3
         </span>
       ),

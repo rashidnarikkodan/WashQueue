@@ -6,6 +6,7 @@ import { authorize } from "@/shared/infrastructure/http/middleware/authorize"
 import { ROLE } from "@/shared/constants/role.constants"
 import { API_ROUTES } from "@/shared/constants/route.constants"
 import { validateRequest } from "@/shared/infrastructure/http/middleware/validation.middleware"
+import { avatarUpload } from "@/shared/infrastructure/multer/multer.middleware"
 import { updateUserSchema } from "./schema/update-user.schema"
 import { usersQuerySchema } from "./schema/get-users.schema"
 
@@ -19,6 +20,7 @@ export const createUsersRouter = (userController: UserController): Router => {
     validateRequest(usersQuerySchema, "query"),
     asyncHandler(userController.getUsers)
   )
+  router.get(API_ROUTES.USERS.ME_PROFILE, authenticate, asyncHandler(userController.getMyProfile))
   router.get(API_ROUTES.USERS.BOOKMARKS, authenticate, asyncHandler(userController.getBookmarks))
   router.get(
     API_ROUTES.USERS.EXPORT,
@@ -41,6 +43,7 @@ export const createUsersRouter = (userController: UserController): Router => {
   router.patch(
     API_ROUTES.USERS.UPDATE,
     authenticate,
+    avatarUpload,
     validateRequest(updateUserSchema, "body"),
     asyncHandler(userController.updateUser)
   )

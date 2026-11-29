@@ -5,6 +5,7 @@ import {
   IUpdateUserUseCase,
   IGetBookmarksUseCase,
   IToggleBookmarkUseCase,
+  IGetMyProfileUseCase,
 } from "../application/interfaces/user-usecases.interfaces"
 import { usersQuerySchema } from "./schema/get-users.schema"
 import { z } from "zod"
@@ -18,6 +19,7 @@ import { AuthenticatedRequest } from "@/shared/infrastructure/http/middleware/au
 import { ForbiddenError } from "@/shared/domain/errors/forbidden-error"
 import { ROLE } from "@/shared/constants/role.constants"
 import { UserDTOMapper } from "../application/mappers/user-dto.mapper"
+import { MediaUploadService } from "@/shared/application/services/media-upload.service"
 
 const ADMIN_ONLY_UPDATE_FIELDS = ["isBlocked", "isVerified"] as const
 
@@ -37,8 +39,19 @@ export class UserController {
     private readonly getUserUseCase: IGetUserUseCase,
     private readonly updateUserUseCase: IUpdateUserUseCase,
     private readonly getBookmarksUseCase: IGetBookmarksUseCase,
-    private readonly toggleBookmarkUseCase: IToggleBookmarkUseCase
+    private readonly toggleBookmarkUseCase: IToggleBookmarkUseCase,
+    private readonly getMyProfileUseCase: IGetMyProfileUseCase,
+    private readonly mediaUploadService?: MediaUploadService
   ) {}
+
+  getMyProfile = async (req: AuthenticatedRequest, res: Response) => {
+    const userId = req.user?.userId
+    if (!userId) {
+      throw new NotFoundError(ERROR_MESSAGES.USER_ID_REQUIRED)
+    }
+    const data = await this.getMyProfileUseCase.execute(userId)
+    success(res, data, HTTP_STATUS.OK, "Profile retrieved successfully")
+  }
 
   private extractUserId(req: Request): string {
     const rawId = req.params.id
@@ -79,6 +92,14 @@ export class UserController {
         delete updates[field]
       }
     }
+
+    if (req.file && this.mediaUploadService) {
+      const uploaded = await this.mediaUploadService.uploadFile(req.file, "washqueue/avatars")
+      updates.avatar = uploaded.url
+    } else if (updates.removeAvatar === true || updates.removeAvatar === "true") {
+      updates.avatar = ""
+    }
+    delete updates.removeAvatar
 
     const user = await this.updateUserUseCase.execute(id, updates)
     if (!user) {

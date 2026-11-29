@@ -25,7 +25,6 @@ import Breadcrumbs from "@/shared/components/ui/Breadcrumbs"
 import { DataTable } from "@/shared/components/data-table"
 
 import DateRangeTabs from "@/shared/components/analytics/DateRangeTabs"
-import SelectInput from "@/shared/components/form/SelectInput"
 
 export default function OwnerAnalyticsPage() {
   const navigate = useNavigate()
@@ -308,22 +307,22 @@ export default function OwnerAnalyticsPage() {
         endDate={customEndDate}
         onEndDateChange={(d) => updateParams({ end: d || null }, { resetPage: false })}
         allowCustom={true}
+        extraSelectFilters={[
+          {
+            id: "stationId",
+            label: "Filter Station",
+            value: selectedStationId,
+            onChange: handleStationChange,
+            options: [
+              { label: "All Stations Portfolio", value: "ALL" },
+              ...(data?.stations || []).map((s) => ({
+                label: `${s.name} (${s.totalBays} Bays)`,
+                value: s.stationId,
+              })),
+            ],
+          },
+        ]}
       />
-
-      <div className="flex items-center gap-2 shrink-0 min-w-[220px]">
-        <SelectInput
-          label="Filter Station"
-          value={selectedStationId}
-          onChange={(val) => handleStationChange(val)}
-          options={[
-            { label: "All Stations Portfolio", value: "ALL" },
-            ...(data?.stations || []).map((s) => ({
-              label: `${s.name} (${s.totalBays} Bays)`,
-              value: s.stationId,
-            })),
-          ]}
-        />
-      </div>
 
       <div className="rounded-3xl border border-border/80 bg-card/65 backdrop-blur-md p-6 shadow-sm">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6">

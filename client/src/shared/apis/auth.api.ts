@@ -4,6 +4,7 @@ import { API_ROUTES } from "@/shared/constants/api.const"
 import type { ApiResponse } from "@/shared/types/ApiResponse"
 
 import { asyncHandle } from "@/shared/utils/asyncHandle"
+import { cachedRequest, invalidateCache } from "@/shared/utils/requestCache"
 
 import type { AuthUser } from "../../features/auth/types"
 
@@ -41,12 +42,18 @@ export const authApi = {
   }, "OTP verification failed"),
 
   me: asyncHandle(async (): Promise<AuthUser> => {
-    const response = await api.get(API_ROUTES.AUTH.ME, { skipToast: true })
-
-    return unwrap(response.data)
+    return cachedRequest(
+      "auth:me",
+      async () => {
+        const response = await api.get(API_ROUTES.AUTH.ME, { skipToast: true })
+        return unwrap(response.data)
+      },
+      5_000
+    )
   }, "Failed to fetch user session"),
 
   logout: asyncHandle(async (): Promise<void> => {
+    invalidateCache()
     await api.post(API_ROUTES.AUTH.LOGOUT, {}, { skipToast: true })
   }, "Logout failed"),
 
