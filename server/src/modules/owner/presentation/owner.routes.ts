@@ -5,7 +5,7 @@ import { authenticate } from "@/shared/infrastructure/http/middleware/authentica
 import { authorize } from "@/shared/infrastructure/http/middleware/authorize"
 import { validateRequest } from "@/shared/infrastructure/http/middleware/validation.middleware"
 import { onboardingUpload } from "@/shared/infrastructure/multer/multer.middleware"
-import { saveOnboardingStepSchema } from "./schema/save-onboarding-step.schema"
+import { submitOnboardingSchema } from "./schema/save-onboarding-step.schema"
 import { createOwnerSchema, updateOwnerSchema } from "./schema/owner.schema"
 import { approveOwnerSchema } from "./schema/approve-owner.schema"
 import { API_ROUTES } from "@/shared/constants/route.constants"
@@ -19,13 +19,11 @@ export const createOwnerRouter = (ownerController: OwnerController): Router => {
   router.get(API_ROUTES.OWNER.ONBOARDING_STATUS, asyncHandler(ownerController.getOnboardingStatus))
 
   router.post(
-    API_ROUTES.OWNER.ONBOARDING_STEP,
+    API_ROUTES.OWNER.ONBOARDING_SUBMIT,
     onboardingUpload,
-    validateRequest(saveOnboardingStepSchema),
-    asyncHandler(ownerController.saveOnboardingStep)
+    validateRequest(submitOnboardingSchema),
+    asyncHandler(ownerController.submitOnboarding)
   )
-
-  router.post(API_ROUTES.OWNER.ONBOARDING_SUBMIT, asyncHandler(ownerController.submitOnboarding))
 
   router.post(
     API_ROUTES.OWNER.CREATE,

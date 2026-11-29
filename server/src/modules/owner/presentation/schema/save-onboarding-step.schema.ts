@@ -1,7 +1,6 @@
 import { z } from "zod"
 
-const step1Schema = z.object({
-  step: z.literal("1"),
+const step1Fields = {
   fullName: z
     .string({ message: "Full name is required" })
     .trim()
@@ -29,10 +28,9 @@ const step1Schema = z.object({
   idProofType: z.enum(["aadhar", "pan", "passport", "dl"], {
     message: "ID proof type is required",
   }),
-})
+}
 
-const step2Schema = z.object({
-  step: z.literal("2"),
+const step2Fields = {
   accountHolderName: z
     .string({ message: "Account holder name is required" })
     .trim()
@@ -46,9 +44,11 @@ const step2Schema = z.object({
     .string({ message: "IFSC code is required" })
     .trim()
     .regex(/^[A-Z]{4}0[A-Z0-9]{6}$/, "Invalid IFSC code format (e.g. HDFC0001234)"),
+}
+
+export const submitOnboardingSchema = z.object({
+  ...step1Fields,
+  ...step2Fields,
 })
 
-export const saveOnboardingStepSchema = z.discriminatedUnion("step", [step1Schema, step2Schema])
-
-export type Step1Input = z.infer<typeof step1Schema>
-export type Step2Input = z.infer<typeof step2Schema>
+export type SubmitOnboardingInput = z.infer<typeof submitOnboardingSchema>

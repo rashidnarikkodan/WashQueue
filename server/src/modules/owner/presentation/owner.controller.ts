@@ -10,7 +10,6 @@ import { NotFoundError } from "@/shared/domain/errors/not-found-error"
 import { AppError } from "@/shared/domain/errors/app-error"
 import { UnauthorizedError } from "@/shared/domain/errors/unauthorized-error"
 import {
-  ISaveOnboardingStepUseCase,
   IGetOnboardingStatusUseCase,
   ISubmitOnboardingUseCase,
   ICreateOwnerUseCase,
@@ -24,7 +23,6 @@ import { OwnerDTOMapper } from "../application/mappers/owner-dto.mapper"
 
 export class OwnerController {
   constructor(
-    private readonly saveOnboardingStepUseCase: ISaveOnboardingStepUseCase,
     private readonly getOnboardingStatusUseCase: IGetOnboardingStatusUseCase,
     private readonly submitOnboardingUseCase: ISubmitOnboardingUseCase,
     private readonly createOwnerUseCase: ICreateOwnerUseCase,
@@ -44,32 +42,14 @@ export class OwnerController {
     success(res, result, HTTP_STATUS.OK, "Onboarding status retrieved successfully")
   }
 
-  saveOnboardingStep = async (req: AuthenticatedRequest, res: Response) => {
-    const userId = req.user?.userId
-    if (!userId) {
-      throw new UnauthorizedError(ERROR_MESSAGES.UNAUTHORIZED)
-    }
-
-    const { step, details } = await this.onboardingStepMapper.mapToOnboardingDetails(req)
-    const result = await this.saveOnboardingStepUseCase.execute(userId, step, details)
-
-    if (result.tokens) {
-      setAuthCookies(res, result.tokens.accessToken, result.tokens.refreshToken)
-    }
-
-    const rest = { ...result }
-    delete (rest as Record<string, unknown>).tokens
-
-    success(res, rest, HTTP_STATUS.OK, "Onboarding step saved successfully")
-  }
-
   submitOnboarding = async (req: AuthenticatedRequest, res: Response) => {
     const userId = req.user?.userId
     if (!userId) {
       throw new UnauthorizedError(ERROR_MESSAGES.UNAUTHORIZED)
     }
 
-    const result = await this.submitOnboardingUseCase.execute(userId)
+    const { details } = await this.onboardingStepMapper.mapToOnboardingDetails(req)
+    const result = await this.submitOnboardingUseCase.execute(userId, details)
     setAuthCookies(res, result.tokens.accessToken, result.tokens.refreshToken)
 
     const rest = { ...result }

@@ -12,15 +12,8 @@ interface OwnerStore {
   isSubmitted: boolean
 
   fetchOnboardingStatus: () => Promise<void>
-
-  saveStepAndContinue: (
-    currentStep: number,
-    formData: FormData,
-    nextStep: number,
-    setStep: (s: number) => void
-  ) => Promise<void>
-
-  submitOnboarding: () => Promise<boolean>
+  setOnboardingStep: (step: number) => void
+  submitOnboarding: (formData: FormData) => Promise<boolean>
 }
 
 export const useOwnerStore = create<OwnerStore>((set) => ({
@@ -29,6 +22,8 @@ export const useOwnerStore = create<OwnerStore>((set) => ({
   onboardingStep: 1,
   onboardingDetails: {},
   isSubmitted: false,
+
+  setOnboardingStep: (step) => set({ onboardingStep: step }),
 
   fetchOnboardingStatus: async () => {
     set({ isFetchingStatus: true })
@@ -55,36 +50,10 @@ export const useOwnerStore = create<OwnerStore>((set) => ({
     }
   },
 
-  saveStepAndContinue: async (currentStep, formData, nextStep, setStep) => {
+  submitOnboarding: async (formData) => {
     set({ isLoading: true })
     try {
-      const result = await ownerApi.saveOnboardingStep(currentStep, formData)
-      const currentUser = useAuthStore.getState().user
-      if (currentUser) {
-        const updatedUser = {
-          ...currentUser,
-          onboardingStep: nextStep,
-          onboardingDetails: result.details,
-        }
-        useAuthStore.setState({ user: updatedUser })
-        localStorage.setItem("wq_user", JSON.stringify(updatedUser))
-      }
-      set({
-        onboardingStep: nextStep,
-        onboardingDetails: result.details,
-        isLoading: false,
-      })
-      setStep(nextStep)
-    } catch (error: unknown) {
-      toast.error(getErrorMessage(error, "Failed to save progress. Please try again."))
-      set({ isLoading: false })
-    }
-  },
-
-  submitOnboarding: async () => {
-    set({ isLoading: true })
-    try {
-      const result = await ownerApi.submitOnboarding()
+      const result = await ownerApi.submitOnboarding(formData)
       toast.success(result.message || "Application submitted successfully!")
       await useAuthStore.getState().refreshUser()
       set({ isLoading: false, isSubmitted: true })

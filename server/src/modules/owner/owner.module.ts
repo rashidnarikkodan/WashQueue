@@ -4,7 +4,6 @@ import { tokenService } from "../auth/auth.module"
 import { CreateOwnerUseCase } from "./application/use-cases/create-owner.use-case"
 import { GetOwnerUseCase } from "./application/use-cases/get-owner.use-case"
 import { UpdateOwnerUseCase } from "./application/use-cases/update-owner.use-case"
-import { SaveOnboardingStepUseCase } from "./application/use-cases/save-onboarding-step.use-case"
 import { GetOnboardingStatusUseCase } from "./application/use-cases/get-onboarding-status.use-case"
 import { SubmitOnboardingUseCase } from "./application/use-cases/submit-onboarding.use-case"
 import { ApproveOwnerUseCase } from "./application/use-cases/approve-owner.use-case"
@@ -26,7 +25,6 @@ const onboardingStepMapper = new OnboardingStepRequestMapper(mediaUploadService)
 const createOwnerUseCase = new CreateOwnerUseCase(ownerRepository, userRepository)
 const getOwnerUseCase = new GetOwnerUseCase(ownerRepository)
 const updateOwnerUseCase = new UpdateOwnerUseCase(ownerRepository)
-const saveOnboardingStepUseCase = new SaveOnboardingStepUseCase(ownerRepository, userRepository)
 const getOnboardingStatusUseCase = new GetOnboardingStatusUseCase(ownerRepository)
 import { notificationDispatcherService } from "../notification/notification.module"
 
@@ -46,7 +44,6 @@ const approveOwnerUseCase = new ApproveOwnerUseCase(
 )
 
 const ownerController = new OwnerController(
-  saveOnboardingStepUseCase,
   getOnboardingStatusUseCase,
   submitOnboardingUseCase,
   createOwnerUseCase,

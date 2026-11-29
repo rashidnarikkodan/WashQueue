@@ -39,7 +39,10 @@ export interface IGetOnboardingStatusUseCase {
 }
 
 export interface ISubmitOnboardingUseCase {
-  execute(userId: string): Promise<{
+  execute(
+    userId: string,
+    details?: IOwnerOnboardingDetails
+  ): Promise<{
     success: boolean
     message: string
     tokens: { accessToken: string; refreshToken: string }

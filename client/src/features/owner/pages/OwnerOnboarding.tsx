@@ -21,7 +21,7 @@ export default function OwnerOnboarding() {
     onboardingDetails,
     isSubmitted,
     fetchOnboardingStatus,
-    saveStepAndContinue,
+    setOnboardingStep,
     submitOnboarding,
   } = useOwnerStore()
 
@@ -57,9 +57,14 @@ export default function OwnerOnboarding() {
     return <Navigate to={APP_ROUTES.OWNER.DASHBOARD} replace />
   }
 
-  const handleSubmit = async () => {
-    const success = await submitOnboarding()
+  const handleSubmit = async (formData: FormData) => {
+    const success = await submitOnboarding(formData)
     if (success) {
+      try {
+        localStorage.removeItem(`washqueue:owner-onboarding-draft:${user?.id || "anon"}`)
+      } catch {
+        // Ignore storage errors
+      }
       navigate(APP_ROUTES.OWNER.DASHBOARD)
     }
   }
@@ -78,7 +83,9 @@ export default function OwnerOnboarding() {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
         <Loading size="lg" />
-        <p className="text-sm text-slate-400 font-medium animate-pulse">Loading your progress…</p>
+        <p className="text-sm text-muted-foreground font-medium animate-pulse">
+          Loading your progress…
+        </p>
       </div>
     )
   }
@@ -94,24 +101,24 @@ export default function OwnerOnboarding() {
           footerNote="Application will be reviewed before activation."
         />
 
-        <div className="grow max-w-6xl bg-transparent sm:bg-card border-0 sm:border border-slate-800/80 rounded-none sm:rounded-3xl p-4 sm:p-8 md:p-10 shadow-none sm:shadow-2xl relative z-10 w-full max-h-none sm:max-h-210 overflow-y-visible sm:overflow-y-auto scrollbar-thin scrollbar-thumb-slate-800/60 scrollbar-track-transparent">
+        <div className="grow max-w-6xl bg-transparent sm:bg-card border-0 sm:border border-border rounded-none sm:rounded-3xl p-4 sm:p-8 md:p-10 shadow-none sm:shadow-2xl relative z-10 w-full max-h-none sm:max-h-210 overflow-y-visible sm:overflow-y-auto scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent">
           {onboardingDetails.rejectionReason && onboardingStep === 1 && (
-            <div className="mb-6 p-4 border border-red-500/20 bg-red-500/5 rounded-2xl flex gap-3 text-left">
-              <div className="w-8 h-8 rounded-full bg-red-500/10 border border-red-500/20 text-red-400 flex items-center justify-center shrink-0">
+            <div className="mb-6 p-4 border border-destructive/30 bg-destructive/10 rounded-2xl flex gap-3 text-left">
+              <div className="w-8 h-8 rounded-full bg-destructive/15 border border-destructive/30 text-destructive flex items-center justify-center shrink-0">
                 <AlertTriangle size={16} />
               </div>
               <div className="space-y-1">
-                <h4 className="text-xs font-black text-red-400 uppercase tracking-wider">
+                <h4 className="text-xs font-black text-destructive uppercase tracking-wider">
                   Application Update: Corrective Actions Required
                 </h4>
-                <p className="text-[11px] text-slate-400 font-semibold leading-relaxed">
+                <p className="text-[11px] text-muted-foreground font-semibold leading-relaxed">
                   Your previous onboarding application was rejected by the administrator for the
                   following reason:
                 </p>
-                <div className="mt-2 text-xs font-bold text-red-200 border-l-2 border-red-500 pl-3 italic">
+                <div className="mt-2 text-xs font-bold text-foreground border-l-2 border-destructive pl-3 italic">
                   "{onboardingDetails.rejectionReason}"
                 </div>
-                <p className="mt-2 text-[10px] text-slate-500 font-bold">
+                <p className="mt-2 text-[10px] text-muted-foreground font-bold">
                   Please review and correct your details before resubmitting.
                 </p>
               </div>
@@ -121,7 +128,7 @@ export default function OwnerOnboarding() {
           <OnboardingForm
             step={onboardingStep}
             savedDetails={onboardingDetails}
-            onSaveStep={saveStepAndContinue}
+            onStepChange={setOnboardingStep}
             onSubmit={handleSubmit}
             onCancel={handleCancel}
             isLoading={isLoading}

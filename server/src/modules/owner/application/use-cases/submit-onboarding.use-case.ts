@@ -3,7 +3,10 @@ import { HTTP_STATUS } from "@/shared/constants/http.constants"
 import { ERROR_MESSAGES } from "@/shared/constants/error.constants"
 import { ITokenService } from "@/modules/auth/application/interfaces"
 import { IUserRepository } from "@/modules/user/domain/repositories/user.repository"
-import { ISubmitOnboardingUseCase } from "../interfaces/owner-usecases.interfaces"
+import {
+  IOwnerOnboardingDetails,
+  ISubmitOnboardingUseCase,
+} from "../interfaces/owner-usecases.interfaces"
 import { IOwnerRepository } from "../../domain/repositories/owner.repository"
 import { Owner } from "../../domain/entities/Owner"
 import { ONBOARDING_STEP } from "../../domain/constants/onboarding-step.constants"
@@ -22,7 +25,10 @@ export class SubmitOnboardingUseCase implements ISubmitOnboardingUseCase {
     private readonly notificationDispatcher?: INotificationDispatcherService
   ) {}
 
-  async execute(userId: string): Promise<{
+  async execute(
+    userId: string,
+    details: IOwnerOnboardingDetails = {}
+  ): Promise<{
     success: boolean
     message: string
     tokens: { accessToken: string; refreshToken: string }
@@ -32,38 +38,42 @@ export class SubmitOnboardingUseCase implements ISubmitOnboardingUseCase {
       throw new AppError(ERROR_MESSAGES.USER_NOT_FOUND, HTTP_STATUS.NOT_FOUND)
     }
 
-    let owner = await this.ownerRepository.findByUserId(userId)
-    if (!owner) {
-      owner = new Owner({
-        userId,
-        phone: userDoc.phone,
-        onboardingStep: ONBOARDING_STEP.IN_REVIEW,
-        isVerified: false,
-      })
-    } else {
-      owner = new Owner({
-        id: owner.id,
-        userId,
-        phone: owner.phone,
-        onboardingStep: ONBOARDING_STEP.IN_REVIEW,
-        legalFullName: owner.legalFullName,
-        businessName: owner.businessName,
-        gstNumber: owner.gstNumber,
-        whatsapp: owner.whatsapp,
-        businessEmail: owner.businessEmail,
-        isVerified: owner.isVerified,
-        verifiedAt: owner.verifiedAt,
-        idProofType: owner.idProofType,
-        idProofUrl: owner.idProofUrl,
-        businessLicenseUrl: owner.businessLicenseUrl,
-        gstCertificateUrl: owner.gstCertificateUrl,
-        accountHolderName: owner.accountHolderName,
-        bankName: owner.bankName,
-        accountNumber: owner.accountNumber,
-        ifscCode: owner.ifscCode,
-        bankProofUrl: owner.bankProofUrl,
-      })
+    const existingOwner = await this.ownerRepository.findByUserId(userId)
+
+    const idProofUrl = details.idProofUrl ?? existingOwner?.idProofUrl
+    const bankProofUrl = details.bankProofUrl ?? existingOwner?.bankProofUrl
+
+    if (!idProofUrl) {
+      throw new AppError("Identity verification document is required", HTTP_STATUS.BAD_REQUEST)
     }
+    if (!bankProofUrl) {
+      throw new AppError("Bank verification proof document is required", HTTP_STATUS.BAD_REQUEST)
+    }
+
+    const owner = new Owner({
+      id: existingOwner?.id,
+      userId,
+      phone: details.phone ?? existingOwner?.phone ?? userDoc.phone,
+      onboardingStep: ONBOARDING_STEP.IN_REVIEW,
+      legalFullName: details.fullName ?? existingOwner?.legalFullName,
+      businessName: details.businessName ?? existingOwner?.businessName,
+      gstNumber: details.gstNumber ?? existingOwner?.gstNumber,
+      whatsapp: details.whatsapp ?? existingOwner?.whatsapp,
+      businessEmail: details.businessEmail ?? existingOwner?.businessEmail,
+      isVerified: existingOwner?.isVerified ?? false,
+      verifiedAt: existingOwner?.verifiedAt,
+      idProofType: details.idProofType ?? existingOwner?.idProofType,
+      idProofUrl,
+      businessLicenseUrl: details.businessLicenseUrl ?? existingOwner?.businessLicenseUrl,
+      gstCertificateUrl: details.gstCertificateUrl ?? existingOwner?.gstCertificateUrl,
+      accountHolderName: details.accountHolderName ?? existingOwner?.accountHolderName,
+      bankName: details.bankName ?? existingOwner?.bankName,
+      accountNumber: details.accountNumber ?? existingOwner?.accountNumber,
+      ifscCode: details.ifscCode ?? existingOwner?.ifscCode,
+      bankProofUrl,
+      razorpayContactId: existingOwner?.razorpayContactId,
+      razorpayFundAccountId: existingOwner?.razorpayFundAccountId,
+    })
 
     try {
       await ensureOwnerPayoutAccount(
@@ -81,22 +91,6 @@ export class SubmitOnboardingUseCase implements ISubmitOnboardingUseCase {
     }
 
     const savedOwner = await this.ownerRepository.save(owner)
-    try {
-      await ensureOwnerPayoutAccount(
-        owner,
-        this.payoutProvider,
-        userDoc.name,
-        userDoc.email,
-        userDoc.phone
-      )
-    } catch (err: unknown) {
-      logger.warn(
-        { err, ownerId: owner.id },
-        "Failed to create RazorpayX payout destination during onboarding submission; will retry at approval time"
-      )
-    }
-
-    await this.ownerRepository.save(owner)
 
     const targetRole = ROLE.OWNER
 
