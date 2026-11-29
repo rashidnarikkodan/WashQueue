@@ -167,7 +167,7 @@ const Sidebar = ({ items }: Props) => {
                   rounded-xl
                   md:rounded-2xl
                   p-2
-                  sm:p-3
+                  sm:p-2
                   [@media(max-height:800px)]:p-1.5
                   sm:[@media(max-height:800px)]:p-2
                   px-3

@@ -42,6 +42,7 @@ export default function ManagerQueuePage() {
     stationName: string
   } | null>(null)
   const [bookings, setBookings] = useState<BookingResponse[]>([])
+  const [bookingsChangePercent, setBookingsChangePercent] = useState<number>(0)
   const [selectedBookingId, setSelectedBookingId] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isAdvancing, setIsAdvancing] = useState(false)
@@ -96,6 +97,34 @@ export default function ManagerQueuePage() {
             limit: 100,
           })
           const allBookings = res.bookings || []
+
+          const now = new Date()
+          const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
+          const tomorrowStart = todayStart + 86_400_000
+          const yesterdayStart = todayStart - 86_400_000
+
+          let todayBookings = 0
+          let yesterdayBookings = 0
+          for (const b of allBookings) {
+            if (b.status === "CANCELLED") continue
+            const rawDate = b.scheduling?.windowStart || b.createdAt
+            if (!rawDate) continue
+            const ts = new Date(rawDate).getTime()
+            if (Number.isNaN(ts)) continue
+            if (ts >= todayStart && ts < tomorrowStart) {
+              todayBookings += 1
+            } else if (ts >= yesterdayStart && ts < todayStart) {
+              yesterdayBookings += 1
+            }
+          }
+
+          const pctChange =
+            yesterdayBookings > 0
+              ? Math.round(((todayBookings - yesterdayBookings) / yesterdayBookings) * 100)
+              : todayBookings > 0
+                ? 100
+                : 0
+          setBookingsChangePercent(pctChange)
 
           const activeList = allBookings.filter((b: BookingResponse) =>
             isActiveQueueStatus(b.status)
@@ -459,6 +488,7 @@ export default function ManagerQueuePage() {
       <KpiCardsGrid
         isLoading={isLoading}
         bookingsCount={bookings.length}
+        bookingsChangePercent={bookingsChangePercent}
         liveQueueData={liveQueueData}
         activeQueueCount={activeQueueCount}
         estimatedWaitMinutes={estimatedWaitMinutes}

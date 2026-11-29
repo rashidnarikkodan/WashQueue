@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react"
 import { useParams, useNavigate, useLocation } from "react-router-dom"
-import { AlertTriangle, ArrowLeft } from "lucide-react"
+import { AlertTriangle } from "lucide-react"
 import Breadcrumbs from "@/shared/components/ui/Breadcrumbs"
 import Loading from "@/shared/components/ui/Loading"
 import ConfirmationModal from "@/shared/components/modals/ConfirmationModal"
@@ -257,7 +257,7 @@ export function StationDetails({ role }: CommonStationDetailProps) {
           : "/stations"
 
   return (
-    <div className="mx-auto px-4 sm:px-6 lg:px-8 pt-1 sm:pt-2 pb-32 space-y-4 sm:space-y-6 text-left animate-in fade-in duration-300">
+    <div className="mx-auto px-4 sm:px-6 lg:px-8 sm:pt-4 pb-32 space-y-4 sm:space-y-6 text-left animate-in fade-in duration-300">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <Breadcrumbs
           items={[
@@ -276,13 +276,6 @@ export function StationDetails({ role }: CommonStationDetailProps) {
             { label: station.name },
           ]}
         />
-        <button
-          onClick={() => navigate(backPath)}
-          className="inline-flex items-center gap-2 text-xs font-bold text-muted-foreground hover:text-foreground transition-colors cursor-pointer w-fit"
-        >
-          <ArrowLeft size={14} />
-          <span>Back to Stations</span>
-        </button>
       </div>
 
       {isRejected && station.rejectionReason && (

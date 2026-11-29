@@ -176,21 +176,21 @@ export default function StationDetailsForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-8 text-left">
-      <div className="space-y-2 border-b border-slate-800/80 pb-6">
-        <span className="text-[12px] font-bold tracking-[2.4px] text-[#ADC6FF] uppercase">
+      <div className="space-y-2 border-b border-border pb-6">
+        <span className="text-[12px] font-bold tracking-[2.4px] text-primary uppercase">
           STEP 1 OF 5
         </span>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-[#DCE1FB] tracking-tight">
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight">
           Station Details
         </h1>
-        <p className="text-sm sm:text-base text-[#C2C6D6] opacity-80 font-normal">
+        <p className="text-sm sm:text-base text-muted-foreground font-normal">
           Give accurate information about station for your own credibility and trust
         </p>
       </div>
 
       <div className="space-y-4">
-        <div className="flex items-center gap-2 text-sm font-semibold tracking-wider text-[#C2C6D6] uppercase">
-          <Info size={16} className="text-[#ADC6FF]" />
+        <div className="flex items-center gap-2 text-sm font-semibold tracking-wider text-muted-foreground uppercase">
+          <Info size={16} className="text-primary" />
           <span>BASIC INFORMATION</span>
         </div>
 
@@ -237,15 +237,15 @@ export default function StationDetailsForm({
 
       <div className="space-y-4">
         <div className="flex justify-between items-center">
-          <div className="flex items-center gap-2 text-sm font-semibold tracking-wider text-[#C2C6D6] uppercase">
-            <MapPin size={16} className="text-[#ADC6FF]" />
+          <div className="flex items-center gap-2 text-sm font-semibold tracking-wider text-muted-foreground uppercase">
+            <MapPin size={16} className="text-primary" />
             <span>LOCATION MAPPING</span>
           </div>
           <button
             type="button"
             onClick={handleGetCurrentLocation}
             disabled={isGettingLocation}
-            className="flex items-center gap-1.5 text-xs font-semibold text-[#ADC6FF] hover:underline cursor-pointer disabled:opacity-50"
+            className="flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline cursor-pointer disabled:opacity-50"
           >
             <Navigation size={14} className={isGettingLocation ? "animate-spin" : ""} />
             <span>{isGettingLocation ? "Locating..." : "Use my current location"}</span>
@@ -297,8 +297,8 @@ export default function StationDetailsForm({
       </div>
 
       <div className="space-y-4">
-        <div className="flex items-center gap-2 text-sm font-semibold tracking-wider text-[#C2C6D6] uppercase">
-          <Building size={16} className="text-[#ADC6FF]" />
+        <div className="flex items-center gap-2 text-sm font-semibold tracking-wider text-muted-foreground uppercase">
+          <Building size={16} className="text-primary" />
           <span>FULL ADDRESS</span>
         </div>
 
@@ -358,8 +358,8 @@ export default function StationDetailsForm({
       </div>
 
       <div className="space-y-4">
-        <div className="flex items-center gap-2 text-sm font-semibold tracking-wider text-[#C2C6D6] uppercase">
-          <ImageIcon size={16} className="text-[#ADC6FF]" />
+        <div className="flex items-center gap-2 text-sm font-semibold tracking-wider text-muted-foreground uppercase">
+          <ImageIcon size={16} className="text-primary" />
           <span>STATION MEDIA</span>
         </div>
 
@@ -367,7 +367,7 @@ export default function StationDetailsForm({
           {existingImages.map((img, idx) => (
             <div
               key={`existing-${idx}-${img.publicId || img.url}`}
-              className="relative rounded-2xl border border-slate-800 bg-slate-950/40 p-2 flex flex-col items-center gap-2 h-44 overflow-hidden group"
+              className="relative rounded-2xl border border-border bg-muted/40 p-2 flex flex-col items-center gap-2 h-44 overflow-hidden group"
             >
               <img
                 src={img.url}
@@ -375,14 +375,14 @@ export default function StationDetailsForm({
                 className="w-full h-32 object-cover rounded-xl"
               />
               <div className="flex items-center justify-between w-full px-1">
-                <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20 uppercase tracking-wider">
+                <span className="text-[10px] font-bold text-success bg-success/10 px-2 py-0.5 rounded-full border border-success/20 uppercase tracking-wider">
                   Saved Image
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => handleRemoveExistingImage(idx)}
-                className="absolute top-3 right-3 p-1.5 rounded-full bg-slate-900/80 hover:bg-red-500 text-white transition-all cursor-pointer shadow-md z-10"
+                className="absolute top-3 right-3 p-1.5 rounded-full bg-background/80 hover:bg-destructive text-foreground hover:text-destructive-foreground transition-all cursor-pointer shadow-md z-10"
                 title="Delete image"
               >
                 <X size={14} />
@@ -393,20 +393,20 @@ export default function StationDetailsForm({
           {imageFiles.map((file, idx) => (
             <div
               key={`new-${idx}-${file.name}`}
-              className="relative rounded-2xl border border-slate-800 bg-slate-950/40 p-2 flex flex-col items-center gap-2 h-44 overflow-hidden group"
+              className="relative rounded-2xl border border-border bg-muted/40 p-2 flex flex-col items-center gap-2 h-44 overflow-hidden group"
             >
               <img
                 src={URL.createObjectURL(file)}
                 alt={`Station new media ${idx + 1}`}
                 className="w-full h-32 object-cover rounded-xl"
               />
-              <span className="text-xs text-slate-300 truncate max-w-[90%] font-medium">
+              <span className="text-xs text-muted-foreground truncate max-w-[90%] font-medium">
                 {file.name}
               </span>
               <button
                 type="button"
                 onClick={() => handleRemoveNewImage(idx)}
-                className="absolute top-3 right-3 p-1.5 rounded-full bg-slate-900/80 hover:bg-red-500 text-white transition-all cursor-pointer shadow-md z-10"
+                className="absolute top-3 right-3 p-1.5 rounded-full bg-background/80 hover:bg-destructive text-foreground hover:text-destructive-foreground transition-all cursor-pointer shadow-md z-10"
                 title="Delete image"
               >
                 <X size={14} />
@@ -414,7 +414,7 @@ export default function StationDetailsForm({
             </div>
           ))}
 
-          <label className="border-2 border-dashed border-slate-800 hover:border-primary/60 bg-slate-950/20 hover:bg-primary/5 rounded-2xl p-6 flex flex-col justify-center items-center text-center gap-2 cursor-pointer h-44 transition-all">
+          <label className="border-2 border-dashed border-border hover:border-primary/60 bg-muted/20 hover:bg-primary/5 rounded-2xl p-6 flex flex-col justify-center items-center text-center gap-2 cursor-pointer h-44 transition-all">
             <input
               type="file"
               multiple
@@ -425,28 +425,30 @@ export default function StationDetailsForm({
             <div className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center">
               <Upload size={18} />
             </div>
-            <p className="text-xs font-semibold text-slate-200">Click to upload or drag & drop</p>
-            <p className="text-[10px] text-slate-500 font-medium">
+            <p className="text-xs font-semibold text-foreground">Click to upload or drag & drop</p>
+            <p className="text-[10px] text-muted-foreground font-medium">
               High-quality station photos (PNG, JPG max 5MB)
             </p>
           </label>
         </div>
 
-        {errors.images && <span className="text-xs text-red-400 font-medium">{errors.images}</span>}
+        {errors.images && (
+          <span className="text-xs text-destructive font-medium">{errors.images}</span>
+        )}
       </div>
 
-      <div className="flex justify-between items-center border-t border-slate-800/80 pt-6">
+      <div className="flex justify-between items-center border-t border-border pt-6">
         <button
           type="button"
           onClick={onCancel}
-          className="px-6 py-2.5 rounded-xl border border-slate-800 text-slate-300 hover:text-white hover:bg-slate-800/50 text-sm font-bold transition-all cursor-pointer"
+          className="px-6 py-2.5 rounded-xl border border-border text-muted-foreground hover:text-foreground hover:bg-muted text-sm font-bold transition-all cursor-pointer"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={isLoading}
-          className="flex items-center gap-2 bg-[#ADC6FF] text-[#002E6A] hover:bg-blue-300 disabled:opacity-50 text-sm font-bold px-8 py-2.5 rounded-xl shadow-lg shadow-blue-500/10 cursor-pointer transition-all hover:scale-[1.02] active:scale-[0.98]"
+          className="flex items-center gap-2 bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 text-sm font-bold px-8 py-2.5 rounded-xl shadow-md cursor-pointer transition-all hover:scale-[1.02] active:scale-[0.98]"
         >
           <span>{isLoading ? "Saving..." : "Continue"}</span>
           <ArrowRight size={16} />

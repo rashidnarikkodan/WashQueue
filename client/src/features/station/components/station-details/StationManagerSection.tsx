@@ -251,14 +251,10 @@ export const StationManagerSection: React.FC<StationManagerSectionProps> = ({
   }
 
   return (
-    <div className="p-6 sm:p-7 rounded-3xl bg-card border border-border shadow-xl space-y-6 text-foreground relative overflow-hidden">
-      <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
-
+    <div className="p-6 rounded-xl bg-card border border-border shadow-sm space-y-5 text-foreground">
       <div className="flex items-center justify-between border-b border-border pb-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-            <UserCheck className="w-5 h-5" />
-          </div>
+          <UserCheck className="w-5 h-5 text-primary shrink-0" />
           <div>
             <h2 className="text-lg font-bold text-foreground tracking-tight">Station Manager</h2>
             <p className="text-xs text-muted-foreground">
@@ -267,82 +263,36 @@ export const StationManagerSection: React.FC<StationManagerSectionProps> = ({
           </div>
         </div>
 
-        {loading && <Loader2 className="w-5 h-5 animate-spin text-primary" />}
+        {loading && <Loader2 className="w-5 h-5 animate-spin text-primary shrink-0" />}
       </div>
 
       {managerAssignment ? (
         <div className="space-y-5">
-          <div className="p-4 rounded-2xl bg-muted/40 border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-foreground text-base">
-                  {managerAssignment.managerName || "Station Manager"}
-                </span>
-                {isSelfManager && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-primary/20 text-primary border border-primary/30">
-                    <Crown className="w-3 h-3" />
-                    You (Owner)
-                  </span>
-                )}
-                <span
-                  className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border uppercase tracking-wider ${
-                    managerAssignment.status === "ACTIVE"
-                      ? "bg-success/10 text-success border-success/30"
-                      : "bg-warning/10 text-warning border-warning/30"
-                  }`}
-                >
-                  {managerAssignment.status}
-                </span>
-              </div>
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <Mail className="w-3.5 h-3.5 text-muted-foreground" />
-                <span>{managerAssignment.managerEmail}</span>
-                {managerAssignment.managerPhone && <span>• {managerAssignment.managerPhone}</span>}
-              </div>
-            </div>
-
+          <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <button
-                onClick={() => setIsEditPermissionsModalOpen(true)}
-                className="px-3 py-1.5 rounded-xl bg-muted hover:bg-muted/80 text-xs font-semibold text-foreground transition-colors flex items-center gap-1.5 cursor-pointer border border-border"
-              >
-                <Settings2 className="w-3.5 h-3.5 text-primary" />
-                <span>Permissions</span>
-              </button>
-
-              <button
-                onClick={() => setIsInviteModalOpen(true)}
-                className="px-3 py-1.5 rounded-xl bg-primary/10 hover:bg-primary/20 border border-primary/30 text-xs font-semibold text-primary transition-colors flex items-center gap-1.5 cursor-pointer"
-              >
-                <UserPlus className="w-3.5 h-3.5" />
-                <span>Replace</span>
-              </button>
-
-              {!isSelfManager && (
-                <>
-                  <button
-                    onClick={handleToggleSuspend}
-                    disabled={isSubmittingAction}
-                    className="p-2 rounded-xl bg-warning/10 hover:bg-warning/20 text-warning transition-colors cursor-pointer disabled:opacity-50"
-                    title={
-                      managerAssignment.status === "SUSPENDED"
-                        ? "Reactivate Manager"
-                        : "Suspend Manager"
-                    }
-                  >
-                    <Ban className="w-4 h-4" />
-                  </button>
-
-                  <button
-                    onClick={handleRemoveManager}
-                    disabled={isSubmittingAction}
-                    className="p-2 rounded-xl bg-destructive/10 hover:bg-destructive/20 text-destructive transition-colors cursor-pointer disabled:opacity-50"
-                    title="Remove Manager Assignment"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </>
+              <span className="font-bold text-foreground text-base">
+                {managerAssignment.managerName || "Station Manager"}
+              </span>
+              {isSelfManager && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-primary/15 text-primary">
+                  <Crown className="w-3 h-3" />
+                  You (Owner)
+                </span>
               )}
+              <span
+                className={`px-2 py-0.5 rounded-md text-[11px] font-semibold uppercase tracking-wide ${
+                  managerAssignment.status === "ACTIVE"
+                    ? "bg-success/15 text-success"
+                    : "bg-warning/15 text-warning"
+                }`}
+              >
+                {managerAssignment.status}
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+              <Mail className="w-3.5 h-3.5" />
+              <span>{managerAssignment.managerEmail}</span>
+              {managerAssignment.managerPhone && <span>• {managerAssignment.managerPhone}</span>}
             </div>
           </div>
 
@@ -356,7 +306,7 @@ export const StationManagerSection: React.FC<StationManagerSectionProps> = ({
                 {managerAssignment.permissions.map((perm) => (
                   <span
                     key={perm}
-                    className="px-2.5 py-1 rounded-lg text-xs font-medium bg-muted text-foreground border border-border"
+                    className="px-2.5 py-1 rounded-md text-xs font-medium bg-muted text-foreground"
                   >
                     {perm.replace(/_/g, " ")}
                   </span>
@@ -364,78 +314,119 @@ export const StationManagerSection: React.FC<StationManagerSectionProps> = ({
               </div>
             </div>
           )}
+
+          <div className="pt-4 border-t border-border flex flex-wrap items-center gap-2.5">
+            <button
+              onClick={() => setIsEditPermissionsModalOpen(true)}
+              className="px-4 py-2.5 rounded-lg bg-muted hover:bg-muted/80 text-xs font-semibold text-foreground transition-colors flex items-center gap-2 cursor-pointer"
+            >
+              <Settings2 className="w-4 h-4 text-primary" />
+              <span>Permissions</span>
+            </button>
+
+            <button
+              onClick={() => setIsInviteModalOpen(true)}
+              className="px-4 py-2.5 rounded-lg bg-primary/10 hover:bg-primary/20 text-xs font-semibold text-primary transition-colors flex items-center gap-2 cursor-pointer"
+            >
+              <UserPlus className="w-4 h-4" />
+              <span>Replace Manager</span>
+            </button>
+
+            {!isSelfManager && (
+              <>
+                <button
+                  onClick={handleToggleSuspend}
+                  disabled={isSubmittingAction}
+                  className="px-4 py-2.5 rounded-lg bg-warning/10 hover:bg-warning/20 text-warning text-xs font-semibold transition-colors flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                >
+                  <Ban className="w-4 h-4" />
+                  <span>
+                    {managerAssignment.status === "SUSPENDED"
+                      ? "Reactivate Manager"
+                      : "Suspend Manager"}
+                  </span>
+                </button>
+
+                <button
+                  onClick={handleRemoveManager}
+                  disabled={isSubmittingAction}
+                  className="px-4 py-2.5 rounded-lg bg-destructive/10 hover:bg-destructive/20 text-destructive text-xs font-semibold transition-colors flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  <span>Remove Manager</span>
+                </button>
+              </>
+            )}
+          </div>
         </div>
       ) : pendingInvitation ? (
-        <div className="p-4 rounded-2xl bg-warning/10 border border-warning/30 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-warning text-sm">Invitation Pending</span>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-warning/20 text-warning border border-warning/40">
-                  Awaiting Acceptance
-                </span>
-              </div>
-              <div className="flex items-center gap-2 text-xs text-warning/80">
-                <Mail className="w-3.5 h-3.5" />
-                <span>
-                  Invited: <strong>{pendingInvitation.email}</strong>
-                </span>
-              </div>
-            </div>
-
+        <div className="space-y-5">
+          <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              {pendingInvitation.token && (
-                <button
-                  onClick={() => {
-                    const link = `${window.location.origin}/accept-invitation?token=${pendingInvitation.token}`
-                    navigator.clipboard.writeText(link)
-                    toast.success("Invitation link copied to clipboard!")
-                  }}
-                  className="px-3 py-1.5 rounded-xl bg-primary/20 hover:bg-primary/30 text-primary font-semibold text-xs transition-colors flex items-center gap-1.5 cursor-pointer"
-                >
-                  <span>Copy Link</span>
-                </button>
-              )}
-
-              <button
-                onClick={handleResendInvitation}
-                disabled={isSubmittingAction}
-                className="px-3 py-1.5 rounded-xl bg-warning/20 hover:bg-warning/30 text-warning font-semibold text-xs transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-              >
-                <RefreshCw className="w-3.5 h-3.5" />
-                <span>Resend Email</span>
-              </button>
-
-              <button
-                onClick={handleCancelInvitation}
-                disabled={isSubmittingAction}
-                className="px-3 py-1.5 rounded-xl bg-destructive/20 hover:bg-destructive/30 text-destructive font-semibold text-xs transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-              >
-                <XCircle className="w-3.5 h-3.5" />
-                <span>Cancel</span>
-              </button>
+              <span className="font-bold text-foreground text-base">Invitation Pending</span>
+              <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-warning/15 text-warning">
+                Awaiting Acceptance
+              </span>
             </div>
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <Mail className="w-3.5 h-3.5" />
+              <span>
+                Invited: <strong className="text-foreground">{pendingInvitation.email}</strong>
+              </span>
+            </div>
+          </div>
+
+          <div className="pt-4 border-t border-border flex flex-wrap items-center gap-2.5">
+            {pendingInvitation.token && (
+              <button
+                onClick={() => {
+                  const link = `${window.location.origin}/accept-invitation?token=${pendingInvitation.token}`
+                  navigator.clipboard.writeText(link)
+                  toast.success("Invitation link copied to clipboard!")
+                }}
+                className="px-4 py-2.5 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary font-semibold text-xs transition-colors flex items-center gap-2 cursor-pointer"
+              >
+                <span>Copy Invite Link</span>
+              </button>
+            )}
+
+            <button
+              onClick={handleResendInvitation}
+              disabled={isSubmittingAction}
+              className="px-4 py-2.5 rounded-lg bg-warning/10 hover:bg-warning/20 text-warning font-semibold text-xs transition-colors flex items-center gap-2 cursor-pointer disabled:opacity-50"
+            >
+              <RefreshCw className="w-4 h-4" />
+              <span>Resend Email</span>
+            </button>
+
+            <button
+              onClick={handleCancelInvitation}
+              disabled={isSubmittingAction}
+              className="px-4 py-2.5 rounded-lg bg-destructive/10 hover:bg-destructive/20 text-destructive font-semibold text-xs transition-colors flex items-center gap-2 cursor-pointer disabled:opacity-50"
+            >
+              <XCircle className="w-4 h-4" />
+              <span>Cancel Invitation</span>
+            </button>
           </div>
         </div>
       ) : (
-        <div className="p-6 rounded-2xl bg-muted/40 border border-border text-center space-y-4">
-          <div className="w-12 h-12 rounded-full bg-muted text-muted-foreground flex items-center justify-center mx-auto">
-            <AlertCircle className="w-6 h-6 text-warning" />
+        <div className="space-y-5">
+          <div className="flex items-start gap-3">
+            <AlertCircle className="w-5 h-5 text-warning shrink-0 mt-0.5" />
+            <div className="space-y-1">
+              <h3 className="text-base font-bold text-foreground">No Manager Assigned</h3>
+              <p className="text-xs text-muted-foreground leading-relaxed max-w-lg">
+                Each station requires a manager to control live queue status and process booking
+                arrivals.
+              </p>
+            </div>
           </div>
 
-          <div className="space-y-1 max-w-sm mx-auto">
-            <h3 className="text-base font-bold text-foreground">No Manager Assigned</h3>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Each station requires a manager to control live queue status and process booking
-              arrivals.
-            </p>
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+          <div className="pt-4 border-t border-border flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
             <button
               onClick={() => setIsInviteModalOpen(true)}
               disabled={isSubmittingAction}
-              className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-xs hover:opacity-90 transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              className="px-5 py-2.5 rounded-lg bg-primary text-primary-foreground font-semibold text-xs hover:opacity-90 transition-opacity flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
               <UserPlus className="w-4 h-4" />
               <span>Invite Manager</span>
@@ -444,9 +435,9 @@ export const StationManagerSection: React.FC<StationManagerSectionProps> = ({
             <button
               onClick={handleSelfAssign}
               disabled={Boolean(isSubmittingAction || isSelfManager)}
-              className="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-primary/40 bg-primary/10 hover:bg-primary/20 text-primary font-bold text-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              className="px-5 py-2.5 rounded-lg border border-primary/40 bg-primary/10 hover:bg-primary/20 text-primary font-semibold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
-              <Building2 className="w-4 h-4 text-primary" />
+              <Building2 className="w-4 h-4" />
               <span>Assign Myself</span>
             </button>
           </div>
