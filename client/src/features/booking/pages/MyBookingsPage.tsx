@@ -125,7 +125,7 @@ export default function MyBookingsPage() {
         activeTab={activeTab}
         onTabChange={(tabId) => updateParams({ tab: tabId, page: 1 })}
         searchQuery={searchQuery}
-        onSearchChange={(q) => updateParams({ q, page: 1 })}
+        onSearchChange={(q) => updateParams({ q, page: 1 }, { replace: true })}
         searchPlaceholder="Search booking ID, vehicle number, service..."
       />
 

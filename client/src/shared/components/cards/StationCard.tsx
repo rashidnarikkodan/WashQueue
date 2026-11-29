@@ -220,9 +220,9 @@ const StationCard: React.FC<StationCardProps> = ({
           <h3 className="text-foreground text-xs sm:text-lg font-bold leading-snug line-clamp-1 group-hover:text-primary transition-colors">
             {name}
           </h3>
-          <div className="flex items-center gap-0.5 sm:gap-1 shrink-0 bg-amber-500/10 border border-amber-500/20 px-1.5 sm:px-2 py-0.5 rounded-md sm:rounded-lg">
-            <Star className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-amber-500 text-amber-500" />
-            <span className="text-amber-400 text-[10px] sm:text-xs font-bold">
+          <div className="flex items-center gap-0.5 sm:gap-1 shrink-0 bg-warning/10 border border-amber-500/20 px-1.5 sm:px-2 py-0.5 rounded-md sm:rounded-lg">
+            <Star className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-amber-500 text-warning" />
+            <span className="text-warning text-[10px] sm:text-xs font-bold">
               {rating.toFixed(1)}
             </span>
             <span className="text-muted-foreground text-[9px] sm:text-[10px]">
@@ -271,8 +271,8 @@ const StationCard: React.FC<StationCardProps> = ({
             </span>
           </div>
 
-          <div className="flex items-center gap-1 text-amber-400 font-semibold text-[10px] sm:text-xs truncate">
-            <div className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0 animate-pulse" />
+          <div className="flex items-center gap-1 text-primary font-semibold text-[10px] sm:text-xs truncate">
+            <div className="w-1.5 h-1.5 rounded-full bg-primary shrink-0 animate-pulse" />
             <span>{queueCount} in queue</span>
           </div>
         </div>

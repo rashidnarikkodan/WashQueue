@@ -148,3 +148,21 @@ body {
     touch-action: manipulation;
   }
 }
+
+/* Lock background scrolling across the platform whenever any modal, dialog, or sheet is open */
+html:has([aria-modal="true"], [role="dialog"], .fixed.inset-0.z-50),
+body:has([aria-modal="true"], [role="dialog"], .fixed.inset-0.z-50) {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+
+body:has([aria-modal="true"], [role="dialog"], .fixed.inset-0.z-50) main {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+
+.fixed.inset-0.z-50,
+[aria-modal="true"],
+[role="dialog"] {
+  overscroll-behavior: contain;
+}

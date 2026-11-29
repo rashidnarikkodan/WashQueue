@@ -1,5 +1,6 @@
 import { useEffect, useCallback, useMemo } from "react"
-import { useNavigate, useLocation, useSearchParams } from "react-router-dom"
+import { Link, useNavigate, useLocation } from "react-router-dom"
+import { useUrlListingParams } from "@/shared/hooks/useUrlListingParams"
 import { Plus, Mail, Phone, MapPin, Layers, Star } from "lucide-react"
 import Breadcrumbs from "@/shared/components/ui/Breadcrumbs"
 import StationCard from "@/shared/components/cards/StationCard"
@@ -68,7 +69,7 @@ export interface StationManagementProps {
 export default function StationManagement({ role: explicitRole }: StationManagementProps) {
   const navigate = useNavigate()
   const location = useLocation()
-  const [searchParams, setSearchParams] = useSearchParams()
+  const { getParam, getPageParam, getLimitParam, updateParams } = useUrlListingParams()
 
   const { stations, pagination, statusCounts, isLoading, error, fetchStations } = useStationStore()
   const user = useAuthStore((state) => state.user)
@@ -84,10 +85,10 @@ export default function StationManagement({ role: explicitRole }: StationManagem
   const isStationLimitReached = !isAdmin && ownerStationCount >= MAX_STATIONS_PER_OWNER
   const isCreateDisabled = isUnverifiedOwner || isStationLimitReached
 
-  const searchQuery = searchParams.get("q") || ""
-  const activeTab = searchParams.get("tab") || "all"
-  const currentPage = Number(searchParams.get("page")) || 1
-  const limit = 12
+  const searchQuery = getParam("q", "")
+  const activeTab = getParam("tab", "all")
+  const currentPage = getPageParam("page", 1)
+  const limit = getLimitParam(12)
 
   const loadStations = useCallback(async () => {
     if (isAdmin) {
@@ -115,29 +116,14 @@ export default function StationManagement({ role: explicitRole }: StationManagem
     void loadStations()
   }, [loadStations])
 
-  const updateParams = (newParams: Record<string, string | null | number | boolean>) => {
-    const params = new URLSearchParams(searchParams)
-    Object.entries(newParams).forEach(([key, val]) => {
-      if (val === null || val === "" || val === false) {
-        params.delete(key)
-      } else {
-        params.set(key, String(val))
-      }
-    })
-    if (!Object.prototype.hasOwnProperty.call(newParams, "page")) {
-      params.delete("page")
-    }
-    setSearchParams(params, { replace: true })
-  }
-
   const adminColumns: Column<Station>[] = [
     {
       id: "info",
       header: "Station Info",
       cell: (station) => (
-        <div
-          onClick={() => navigate(`/admin/stations/${station.id}`)}
-          className="flex items-center gap-3 hover:cursor-pointer"
+        <Link
+          to={`/admin/stations/${station.id}`}
+          className="flex items-center gap-3 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg"
         >
           <img
             src={
@@ -146,10 +132,10 @@ export default function StationManagement({ role: explicitRole }: StationManagem
               "https://placehold.co/100x100/1a2240/60a5fa?text=Wash"
             }
             alt={station.name}
-            className="w-10 h-10 rounded-xl object-cover border border-slate-800 shrink-0"
+            className="w-10 h-10 rounded-xl object-cover border border-border shrink-0"
           />
           <div className="flex flex-col text-left">
-            <span className="font-semibold hover:text-primary text-foreground leading-none mb-1">
+            <span className="font-semibold text-foreground group-hover:text-primary transition-colors duration-150 leading-none mb-1">
               {station.name || "Unnamed Station"}
             </span>
             <span className="text-xs text-muted-foreground flex items-center gap-1">
@@ -157,7 +143,7 @@ export default function StationManagement({ role: explicitRole }: StationManagem
               {station.address?.city || "Unknown City"}
             </span>
           </div>
-        </div>
+        </Link>
       ),
     },
     {
@@ -274,12 +260,12 @@ export default function StationManagement({ role: explicitRole }: StationManagem
 
         <DataTableToolbar
           searchQuery={searchQuery}
-          onSearchChange={(q) => updateParams({ q })}
+          onSearchChange={(q) => updateParams({ q }, { replace: true })}
           searchLabel="Search Stations"
           searchPlaceholder="Name or city..."
           tabs={ADMIN_TABS}
           activeTab={activeTab}
-          onTabChange={(tab) => updateParams({ tab })}
+          onTabChange={(tab) => updateParams({ tab: tab === "all" ? null : tab })}
         />
 
         <DataTable<Station>
@@ -291,7 +277,7 @@ export default function StationManagement({ role: explicitRole }: StationManagem
           errorMsg={error}
           emptyMessage="No stations found."
           pagination={paginationMeta}
-          onPageChange={(p) => updateParams({ page: p })}
+          onPageChange={(p) => updateParams({ page: p }, { resetPage: false })}
         />
       </div>
     )
@@ -352,12 +338,12 @@ export default function StationManagement({ role: explicitRole }: StationManagem
       </div>
       <DataTableToolbar
         searchQuery={searchQuery}
-        onSearchChange={(q) => updateParams({ q })}
+        onSearchChange={(q) => updateParams({ q }, { replace: true })}
         searchLabel="Search Stations"
         searchPlaceholder="Name or city..."
         tabs={OWNER_TABS}
         activeTab={activeTab}
-        onTabChange={(tab) => updateParams({ tab })}
+        onTabChange={(tab) => updateParams({ tab: tab === "all" ? null : tab })}
       />
 
       {error && (
@@ -432,7 +418,7 @@ export default function StationManagement({ role: explicitRole }: StationManagem
 
       <Pagination
         meta={paginationMeta}
-        onPageChange={(p) => updateParams({ page: p })}
+        onPageChange={(p) => updateParams({ page: p }, { resetPage: false })}
         className="pt-4 border-t border-border/40"
       />
     </div>

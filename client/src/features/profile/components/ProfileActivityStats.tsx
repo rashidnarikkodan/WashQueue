@@ -31,14 +31,14 @@ export default function ProfileActivityStats({
   totalBookings = 0,
   favoriteStations = 0,
   vehiclesAdded = 0,
-  activeStations,
-  totalRevenueProcessed,
-  activeStaff,
-  todayQueuesHandled,
-  inspectionsCompleted,
-  systemUsersCount,
-  platformStationsCount,
-  openTicketsCount,
+  activeStations = 0,
+  totalRevenueProcessed = "₹0",
+  activeStaff = 0,
+  todayQueuesHandled = 0,
+  inspectionsCompleted = 0,
+  systemUsersCount = 0,
+  platformStationsCount = 0,
+  openTicketsCount = 0,
 }: ProfileActivityStatsProps) {
   if (role === "owner") {
     return (
@@ -49,7 +49,7 @@ export default function ProfileActivityStats({
           </span>
           <div className="flex items-end justify-between">
             <span className="text-2xl sm:text-3xl lg:text-[32px] font-black text-foreground">
-              {activeStations ?? 3}
+              {activeStations}
             </span>
             <Fuel className="w-5 h-5 sm:w-6 sm:h-6 text-primary opacity-60 mb-0.5 sm:mb-1 shrink-0" />
           </div>
@@ -61,7 +61,7 @@ export default function ProfileActivityStats({
           </span>
           <div className="flex items-end justify-between">
             <span className="text-xl sm:text-2xl lg:text-[28px] font-black text-success truncate">
-              {totalRevenueProcessed ?? "$24,850"}
+              {totalRevenueProcessed}
             </span>
             <DollarSign className="w-5 h-5 sm:w-6 sm:h-6 text-success opacity-60 mb-0.5 sm:mb-1 shrink-0" />
           </div>
@@ -73,7 +73,7 @@ export default function ProfileActivityStats({
           </span>
           <div className="flex items-end justify-between">
             <span className="text-2xl sm:text-3xl lg:text-[32px] font-black text-foreground">
-              {activeStaff ?? 8}
+              {activeStaff}
             </span>
             <Users className="w-5 h-5 sm:w-6 sm:h-6 text-primary opacity-60 mb-0.5 sm:mb-1 shrink-0" />
           </div>
@@ -91,7 +91,7 @@ export default function ProfileActivityStats({
           </span>
           <div className="flex items-end justify-between">
             <span className="text-2xl sm:text-3xl lg:text-[32px] font-black text-primary">
-              {todayQueuesHandled ?? 28}
+              {todayQueuesHandled}
             </span>
             <Clock className="w-5 h-5 sm:w-6 sm:h-6 text-primary opacity-60 mb-0.5 sm:mb-1 shrink-0" />
           </div>
@@ -103,7 +103,7 @@ export default function ProfileActivityStats({
           </span>
           <div className="flex items-end justify-between">
             <span className="text-2xl sm:text-3xl lg:text-[32px] font-black text-success">
-              {inspectionsCompleted ?? 42}
+              {inspectionsCompleted}
             </span>
             <CheckCircle className="w-5 h-5 sm:w-6 sm:h-6 text-success opacity-60 mb-0.5 sm:mb-1 shrink-0" />
           </div>
@@ -115,7 +115,7 @@ export default function ProfileActivityStats({
           </span>
           <div className="flex items-end justify-between">
             <span className="text-2xl sm:text-3xl lg:text-[32px] font-black text-foreground">
-              {totalBookings ?? 154}
+              {totalBookings}
             </span>
             <CalendarCheck className="w-5 h-5 sm:w-6 sm:h-6 text-primary opacity-60 mb-0.5 sm:mb-1 shrink-0" />
           </div>
@@ -133,7 +133,7 @@ export default function ProfileActivityStats({
           </span>
           <div className="flex items-end justify-between">
             <span className="text-2xl sm:text-3xl lg:text-[32px] font-black text-primary">
-              {(systemUsersCount ?? 1240).toLocaleString()}
+              {systemUsersCount.toLocaleString()}
             </span>
             <Users className="w-5 h-5 sm:w-6 sm:h-6 text-primary opacity-60 mb-0.5 sm:mb-1 shrink-0" />
           </div>
@@ -145,7 +145,7 @@ export default function ProfileActivityStats({
           </span>
           <div className="flex items-end justify-between">
             <span className="text-2xl sm:text-3xl lg:text-[32px] font-black text-foreground">
-              {platformStationsCount ?? 48}
+              {platformStationsCount}
             </span>
             <Fuel className="w-5 h-5 sm:w-6 sm:h-6 text-primary opacity-60 mb-0.5 sm:mb-1 shrink-0" />
           </div>
@@ -157,7 +157,7 @@ export default function ProfileActivityStats({
           </span>
           <div className="flex items-end justify-between">
             <span className="text-2xl sm:text-3xl lg:text-[32px] font-black text-destructive">
-              {openTicketsCount ?? 3}
+              {openTicketsCount}
             </span>
             <ShieldAlert className="w-5 h-5 sm:w-6 sm:h-6 text-destructive opacity-60 mb-0.5 sm:mb-1 shrink-0" />
           </div>

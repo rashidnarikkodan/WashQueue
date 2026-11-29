@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback, useMemo } from "react"
+import { useState, useEffect, useCallback, useMemo, useRef } from "react"
+import { useUrlListingParams } from "@/shared/hooks/useUrlListingParams"
 import {
   Star,
   AlertTriangle,
@@ -44,10 +45,9 @@ const REVIEW_TABS: TabConfig[] = [
 ]
 
 export default function AdminReviewModerationPage() {
+  const { getParam, getPageParam, getLimitParam, updateParams } = useUrlListingParams()
   const [reviews, setReviews] = useState<ReviewDto[]>([])
   const [metrics, setMetrics] = useState<AdminReviewMetrics | null>(null)
-  const [page, setPage] = useState<number>(1)
-  const [limit] = useState<number>(10)
   const [isLoading, setIsLoading] = useState<boolean>(true)
   const [paginationMeta, setPaginationMeta] = useState<PaginationMeta>({
     total: 0,
@@ -57,13 +57,16 @@ export default function AdminReviewModerationPage() {
     hasNextPage: false,
     hasPrevPage: false,
   })
+  const latestRequestRef = useRef(0)
 
-  // Filters & Sorting
-  const [searchQuery, setSearchQuery] = useState<string>("")
-  const [ratingFilter, setRatingFilter] = useState<string>("ALL")
-  const [tabFilter, setTabFilter] = useState<string>("ALL")
-  const [flaggedOnly, setFlaggedOnly] = useState<boolean>(false)
-  const [sortBy, setSortBy] = useState<string>("lowest")
+  // URL-driven Filters, Sorting & Pagination
+  const page = getPageParam("page", 1)
+  const limit = getLimitParam(10)
+  const searchQuery = getParam("q", "")
+  const ratingFilter = getParam("rating", "ALL")
+  const tabFilter = getParam("tab", "ALL")
+  const flaggedOnly = getParam("flagged", "") === "true"
+  const sortBy = getParam("sort", "lowest")
   const [stationTab, setStationTab] = useState<"top" | "low">("top")
 
   // Modals & Actions
@@ -75,6 +78,7 @@ export default function AdminReviewModerationPage() {
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null)
 
   const fetchReviews = useCallback(async () => {
+    const requestId = ++latestRequestRef.current
     setIsLoading(true)
     try {
       const isFlagged = flaggedOnly || tabFilter === "FLAGGED"
@@ -93,6 +97,7 @@ export default function AdminReviewModerationPage() {
       }
 
       const res = await reviewApi.getAdminModeration(params)
+      if (latestRequestRef.current !== requestId) return
       setReviews(res.reviews || [])
       setMetrics(res.metrics || null)
 
@@ -107,9 +112,10 @@ export default function AdminReviewModerationPage() {
         hasPrevPage: page > 1,
       })
     } catch {
+      if (latestRequestRef.current !== requestId) return
       toast.error("Failed to load review moderation data")
     } finally {
-      setIsLoading(false)
+      if (latestRequestRef.current === requestId) setIsLoading(false)
     }
   }, [page, limit, searchQuery, ratingFilter, tabFilter, sortBy, flaggedOnly])
 
@@ -125,17 +131,14 @@ export default function AdminReviewModerationPage() {
   }, [fetchReviews])
 
   const handlePageChange = (newPage: number) => {
-    setPage(newPage)
+    updateParams({ page: newPage }, { resetPage: false })
   }
 
   const handleTabChange = (tabId: string) => {
-    setTabFilter(tabId)
-    if (tabId === "FLAGGED") {
-      setFlaggedOnly(true)
-    } else if (tabId === "ALL") {
-      setFlaggedOnly(false)
-    }
-    setPage(1)
+    updateParams({
+      tab: tabId === "ALL" ? null : tabId,
+      flagged: tabId === "FLAGGED" ? "true" : tabId === "ALL" ? null : undefined,
+    })
   }
 
   const handleToggleVisibility = useCallback(async (review: ReviewDto) => {
@@ -243,8 +246,7 @@ export default function AdminReviewModerationPage() {
         label: "Rating Filter",
         value: ratingFilter,
         onChange: (val) => {
-          setRatingFilter(val)
-          setPage(1)
+          updateParams({ rating: val === "ALL" ? null : val })
         },
         options: [
           { label: "All Ratings", value: "ALL" },
@@ -260,8 +262,7 @@ export default function AdminReviewModerationPage() {
         label: "Sort By",
         value: sortBy,
         onChange: (val) => {
-          setSortBy(val)
-          setPage(1)
+          updateParams({ sort: val === "lowest" ? null : val })
         },
         options: [
           { label: "Lowest Rating First", value: "lowest" },
@@ -271,7 +272,7 @@ export default function AdminReviewModerationPage() {
         ],
       },
     ]
-  }, [ratingFilter, sortBy])
+  }, [ratingFilter, sortBy, updateParams])
 
   // Toggle Filters for Toolbar
   const toggleFilters: ToggleFilter[] = useMemo(() => {
@@ -281,23 +282,24 @@ export default function AdminReviewModerationPage() {
         label: "Flagged Only",
         value: flaggedOnly || tabFilter === "FLAGGED",
         onChange: (val: boolean) => {
-          setFlaggedOnly(val)
-          if (val) {
-            if (tabFilter !== "LOW_RATED") {
-              setTabFilter("FLAGGED")
-            }
-          } else {
-            if (tabFilter === "FLAGGED") {
-              setTabFilter("ALL")
-            }
-          }
-          setPage(1)
+          updateParams({
+            flagged: val ? "true" : null,
+            tab: val
+              ? tabFilter !== "LOW_RATED"
+                ? "FLAGGED"
+                : tabFilter
+              : tabFilter === "FLAGGED"
+                ? null
+                : tabFilter === "ALL"
+                  ? null
+                  : tabFilter,
+          })
         },
         activeColor: "bg-rose-500/25 border border-rose-500/30",
         thumbActiveColor: "bg-rose-400",
       },
     ]
-  }, [flaggedOnly, tabFilter])
+  }, [flaggedOnly, tabFilter, updateParams])
 
   // DataTable columns
   const columns: Column<ReviewDto>[] = useMemo(() => {
@@ -639,8 +641,7 @@ export default function AdminReviewModerationPage() {
       <DataTableToolbar
         searchQuery={searchQuery}
         onSearchChange={(q) => {
-          setSearchQuery(q)
-          setPage(1)
+          updateParams({ q }, { replace: true })
         }}
         searchLabel="Search Reviews"
         searchPlaceholder="Search review comment, author, or station..."

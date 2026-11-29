@@ -1,4 +1,5 @@
-import { useEffect, useState, useMemo, useCallback } from "react"
+import { useEffect, useState, useMemo, useCallback, useRef } from "react"
+import { useUrlListingParams } from "@/shared/hooks/useUrlListingParams"
 import {
   CheckCircle,
   Clock,
@@ -44,9 +45,12 @@ const SETTLEMENT_TABS: TabConfig[] = [
 const HOLDABLE_STATUSES = new Set(["PENDING", "PROCESSING", "FAILED"])
 
 export default function AdminSettlementMonitoring() {
-  const [dateFilter, setDateFilter] = useState<string>("ALL")
-  const [statusFilter, setStatusFilter] = useState<string>("ALL")
-  const [searchQuery, setSearchQuery] = useState("")
+  const { getParam, getPageParam, getLimitParam, updateParams } = useUrlListingParams()
+  const dateFilter = getParam("date", "ALL")
+  const statusFilter = getParam("status", "ALL")
+  const searchQuery = getParam("q", "")
+  const currentPage = getPageParam("page", 1)
+  const limit = getLimitParam(10)
 
   const [metrics, setMetrics] = useState<AdminSettlementMetrics | null>(null)
   const [settlements, setSettlements] = useState<Settlement[]>([])
@@ -59,6 +63,7 @@ export default function AdminSettlementMonitoring() {
     hasNextPage: false,
     hasPrevPage: false,
   })
+  const latestRequestRef = useRef(0)
 
   const [selectedSettlement, setSelectedSettlement] = useState<Settlement | null>(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -94,15 +99,17 @@ export default function AdminSettlementMonitoring() {
   }, [dateParams])
 
   const fetchSettlements = useCallback(async () => {
+    const requestId = ++latestRequestRef.current
     setIsLoading(true)
     try {
       const res = await settlementApi.getAdminSettlements({
         status: statusFilter === "ALL" ? undefined : statusFilter,
         search: searchQuery.trim() || undefined,
-        page: paginationMeta.page,
-        limit: 10,
+        page: currentPage,
+        limit,
         ...dateParams,
       })
+      if (latestRequestRef.current !== requestId) return
       setSettlements(res.data)
       setPaginationMeta({
         total: res.pagination.total,
@@ -114,13 +121,14 @@ export default function AdminSettlementMonitoring() {
       })
       setLoadError(null)
     } catch {
+      if (latestRequestRef.current !== requestId) return
       const message = "Failed to load settlements"
       setLoadError(message)
       toast.error(message)
     } finally {
-      setIsLoading(false)
+      if (latestRequestRef.current === requestId) setIsLoading(false)
     }
-  }, [dateParams, statusFilter, searchQuery, paginationMeta.page])
+  }, [dateParams, statusFilter, searchQuery, currentPage, limit])
 
   useEffect(() => {
     let ignore = false
@@ -150,22 +158,19 @@ export default function AdminSettlementMonitoring() {
   }
 
   const handlePageChange = (page: number) => {
-    setPaginationMeta((prev) => ({ ...prev, page }))
+    updateParams({ page }, { resetPage: false })
   }
 
   const handleStatusTabChange = (tabId: string) => {
-    setStatusFilter(tabId)
-    setPaginationMeta((prev) => ({ ...prev, page: 1 }))
+    updateParams({ status: tabId === "ALL" ? null : tabId })
   }
 
   const handleSearchChange = (q: string) => {
-    setSearchQuery(q)
-    setPaginationMeta((prev) => ({ ...prev, page: 1 }))
+    updateParams({ q }, { replace: true })
   }
 
   const handleDateFilterChange = (val: string) => {
-    setDateFilter(val)
-    setPaginationMeta((prev) => ({ ...prev, page: 1 }))
+    updateParams({ date: val === "ALL" ? null : val })
   }
 
   const handleRetryPayout = async (settlementId: string) => {

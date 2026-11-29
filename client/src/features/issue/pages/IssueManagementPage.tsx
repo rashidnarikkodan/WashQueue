@@ -1,9 +1,9 @@
-import { useState, useEffect, useMemo, useCallback } from "react"
-import { useNavigate, useLocation } from "react-router-dom"
+import { useState, useEffect, useMemo, useCallback, useRef } from "react"
+import { Link, useLocation } from "react-router-dom"
+import { useUrlListingParams } from "@/shared/hooks/useUrlListingParams"
 import {
   Download,
   RefreshCw,
-  Eye,
   LifeBuoy,
   Clock,
   AlertTriangle,
@@ -68,9 +68,9 @@ interface IssueManagementPageProps {
 }
 
 export default function IssueManagementPage({ role: explicitRole }: IssueManagementPageProps = {}) {
-  const navigate = useNavigate()
   const location = useLocation()
   const user = useAuthStore((state) => state.user)
+  const { getParam, getPageParam, getLimitParam, updateParams } = useUrlListingParams()
 
   const currentRole: RoleType = useMemo(() => {
     if (explicitRole) return explicitRole as RoleType
@@ -87,22 +87,24 @@ export default function IssueManagementPage({ role: explicitRole }: IssueManagem
 
   // Owner Stations state
   const [ownerStations, setOwnerStations] = useState<{ id: string; name: string }[]>([])
-  const [selectedStationId, setSelectedStationId] = useState<string>("ALL")
 
-  // Filters & Tabs state
-  const [activeTab, setActiveTab] = useState<string>("ALL")
-  const [searchQuery, setSearchQuery] = useState("")
-  const [priorityFilter, setPriorityFilter] = useState<string>("ALL")
-  const [categoryFilter, setCategoryFilter] = useState<string>("ALL")
+  // URL-driven Filters, Tabs, Pagination
+  const selectedStationId = getParam("stationId", "ALL")
+  const activeTab = getParam("tab", "ALL")
+  const searchQuery = getParam("q", "")
+  const priorityFilter = getParam("priority", "ALL")
+  const categoryFilter = getParam("category", "ALL")
+  const currentPage = getPageParam("page", 1)
+  const limit = getLimitParam(10)
 
   // Data & Pagination state
   const [issues, setIssues] = useState<IssueDto[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [currentPage, setCurrentPage] = useState(1)
   const [totalCount, setTotalCount] = useState(0)
   const [totalPages, setTotalPages] = useState(1)
   const [nowMs] = useState(() => Date.now())
+  const latestRequestRef = useRef(0)
 
   // Customer create modal state
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
@@ -162,12 +164,13 @@ export default function IssueManagementPage({ role: explicitRole }: IssueManagem
 
   // Fetch real API data per active role
   const fetchIssues = useCallback(async () => {
+    const requestId = ++latestRequestRef.current
     setIsLoading(true)
     setError(null)
     try {
       const params: IssueQueryParams = {
         page: currentPage,
-        limit: 10,
+        limit,
         status: activeTab === "ALL" ? undefined : (activeTab as IssueStatus),
         priority: priorityFilter === "ALL" ? undefined : (priorityFilter as IssuePriority),
         category: categoryFilter === "ALL" ? undefined : categoryFilter,
@@ -207,14 +210,14 @@ export default function IssueManagementPage({ role: explicitRole }: IssueManagem
             const uniqueIssues = Array.from(
               new Map(allIssues.map((item) => [item.id, item])).values()
             ).sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-            const pageStart = (currentPage - 1) * 10
-            const paginated = uniqueIssues.slice(pageStart, pageStart + 10)
+            const pageStart = (currentPage - 1) * limit
+            const paginated = uniqueIssues.slice(pageStart, pageStart + limit)
             res = {
               issues: paginated,
               total: uniqueIssues.length,
               page: currentPage,
-              limit: 10,
-              totalPages: Math.ceil(uniqueIssues.length / 10) || 1,
+              limit,
+              totalPages: Math.ceil(uniqueIssues.length / limit) || 1,
             }
           } else {
             const ownerUserId = user?.ownerId || user?.id
@@ -235,6 +238,8 @@ export default function IssueManagementPage({ role: explicitRole }: IssueManagem
         res = await issueApi.getMyIssues(params)
       }
 
+      if (latestRequestRef.current !== requestId) return
+
       if (res && Array.isArray(res.issues)) {
         setIssues(res.issues)
         setTotalCount(res.total ?? res.issues.length)
@@ -245,18 +250,20 @@ export default function IssueManagementPage({ role: explicitRole }: IssueManagem
         setTotalPages(1)
       }
     } catch (err) {
+      if (latestRequestRef.current !== requestId) return
       const msg = getErrorMessage(err, "Failed to load issues from server")
       setError(msg)
       setIssues([])
       setTotalCount(0)
       setTotalPages(1)
     } finally {
-      setIsLoading(false)
+      if (latestRequestRef.current === requestId) setIsLoading(false)
     }
   }, [
     activeTab,
     categoryFilter,
     currentPage,
+    limit,
     isAdmin,
     isCustomer,
     isManager,
@@ -297,10 +304,7 @@ export default function IssueManagementPage({ role: explicitRole }: IssueManagem
         variant: "blue",
         icon: LifeBuoy,
         description: isCustomer ? "All reported inquiries" : "Station logged cases",
-        onClick: () => {
-          setActiveTab("ALL")
-          setCurrentPage(1)
-        },
+        onClick: () => updateParams({ tab: null }),
       },
       {
         id: "open",
@@ -309,10 +313,7 @@ export default function IssueManagementPage({ role: explicitRole }: IssueManagem
         variant: "amber",
         icon: Clock,
         description: "Awaiting initial review",
-        onClick: () => {
-          setActiveTab(IssueStatus.OPEN)
-          setCurrentPage(1)
-        },
+        onClick: () => updateParams({ tab: IssueStatus.OPEN }),
       },
       {
         id: "under-review",
@@ -321,10 +322,7 @@ export default function IssueManagementPage({ role: explicitRole }: IssueManagem
         variant: "blue",
         icon: ShieldAlert,
         description: "Active investigation",
-        onClick: () => {
-          setActiveTab(IssueStatus.UNDER_REVIEW)
-          setCurrentPage(1)
-        },
+        onClick: () => updateParams({ tab: IssueStatus.UNDER_REVIEW }),
       },
       {
         id: "escalated",
@@ -333,10 +331,7 @@ export default function IssueManagementPage({ role: explicitRole }: IssueManagem
         variant: "red",
         icon: AlertTriangle,
         description: "Admin intervention needed",
-        onClick: () => {
-          setActiveTab(IssueStatus.ESCALATED)
-          setCurrentPage(1)
-        },
+        onClick: () => updateParams({ tab: IssueStatus.ESCALATED }),
       },
       {
         id: "resolved",
@@ -345,13 +340,10 @@ export default function IssueManagementPage({ role: explicitRole }: IssueManagem
         variant: "emerald",
         icon: CheckCircle,
         description: "Settled & concluded",
-        onClick: () => {
-          setActiveTab(IssueStatus.RESOLVED)
-          setCurrentPage(1)
-        },
+        onClick: () => updateParams({ tab: IssueStatus.RESOLVED }),
       },
     ]
-  }, [totalCount, issues, isCustomer])
+  }, [totalCount, issues, isCustomer, updateParams])
 
   // Select Filters
   const selectFilters: SelectFilter[] = useMemo(() => {
@@ -368,8 +360,7 @@ export default function IssueManagementPage({ role: explicitRole }: IssueManagem
           { value: IssuePriority.LOW, label: "Low" },
         ],
         onChange: (val) => {
-          setPriorityFilter(val)
-          setCurrentPage(1)
+          updateParams({ priority: val === "ALL" ? null : val })
         },
       },
       {
@@ -381,8 +372,7 @@ export default function IssueManagementPage({ role: explicitRole }: IssueManagem
           ...Object.values(IssueCategory).map((cat) => ({ value: cat, label: cat })),
         ],
         onChange: (val) => {
-          setCategoryFilter(val)
-          setCurrentPage(1)
+          updateParams({ category: val === "ALL" ? null : val })
         },
       },
     ]
@@ -397,14 +387,13 @@ export default function IssueManagementPage({ role: explicitRole }: IssueManagem
           ...ownerStations.map((st) => ({ value: st.id, label: st.name })),
         ],
         onChange: (val) => {
-          setSelectedStationId(val)
-          setCurrentPage(1)
+          updateParams({ stationId: val === "ALL" ? null : val })
         },
       })
     }
 
     return filters
-  }, [categoryFilter, isOwner, ownerStations, priorityFilter, selectedStationId])
+  }, [categoryFilter, isOwner, ownerStations, priorityFilter, selectedStationId, updateParams])
 
   // DataTable Columns
   const columns: Column<IssueDto>[] = useMemo(
@@ -415,7 +404,12 @@ export default function IssueManagementPage({ role: explicitRole }: IssueManagem
         cell: (issue) => (
           <div className="space-y-1 text-left">
             <div className="flex items-center gap-2">
-              <span className="font-mono text-xs font-bold text-foreground">#{issue.id}</span>
+              <Link
+                to={getIssueDetailPath(issue.id)}
+                className="font-mono text-xs font-bold text-foreground hover:text-primary transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
+              >
+                #{issue.id}
+              </Link>
               {issue.customerEvidence && issue.customerEvidence.length > 0 && (
                 <span className="px-1.5 py-0.5 rounded text-[10px] bg-primary/10 text-primary font-bold">
                   {issue.customerEvidence.length} photo
@@ -504,36 +498,20 @@ export default function IssueManagementPage({ role: explicitRole }: IssueManagem
           </div>
         ),
       },
-      {
-        id: "actions",
-        header: "ACTIONS",
-        cell: (issue) => (
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => navigate(getIssueDetailPath(issue.id))}
-              className="px-3 py-1.5 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 text-xs font-bold transition-all cursor-pointer inline-flex items-center gap-1.5"
-            >
-              <Eye size={13} />
-              <span>Investigate</span>
-            </button>
-          </div>
-        ),
-      },
     ],
-    [formatTimeAgo, getIssueDetailPath, isCustomer, navigate]
+    [formatTimeAgo, getIssueDetailPath, isCustomer]
   )
 
   const paginationMeta: PaginationMeta = useMemo(
     () => ({
       total: totalCount,
       page: currentPage,
-      limit: 10,
+      limit,
       totalPages: Math.max(1, totalPages),
       hasNextPage: currentPage < totalPages,
       hasPrevPage: currentPage > 1,
     }),
-    [currentPage, totalCount, totalPages]
+    [currentPage, limit, totalCount, totalPages]
   )
 
   const handleExportData = () => {
@@ -634,13 +612,11 @@ export default function IssueManagementPage({ role: explicitRole }: IssueManagem
         tabs={ISSUE_TABS}
         activeTab={activeTab}
         onTabChange={(tabId) => {
-          setActiveTab(tabId)
-          setCurrentPage(1)
+          updateParams({ tab: tabId === "ALL" ? null : tabId })
         }}
         searchQuery={searchQuery}
         onSearchChange={(q) => {
-          setSearchQuery(q)
-          setCurrentPage(1)
+          updateParams({ q }, { replace: true })
         }}
         searchPlaceholder="Search by keyword, case ID, customer or details..."
         selectFilters={selectFilters}
@@ -673,7 +649,7 @@ export default function IssueManagementPage({ role: explicitRole }: IssueManagem
               : "No issue cases match the current filter selection."
           }
           pagination={paginationMeta}
-          onPageChange={(page) => setCurrentPage(page)}
+          onPageChange={(page) => updateParams({ page }, { resetPage: false })}
         />
       )}
 

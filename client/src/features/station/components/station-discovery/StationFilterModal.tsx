@@ -226,10 +226,15 @@ export const StationFilterModal: React.FC<StationFilterModalProps> = ({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Filter and sort stations"
+      className="fixed inset-0 z-50 flex items-end justify-center"
+    >
       <div
         onClick={onClose}
-        className={`fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity duration-300 ease-in-out ${
+        className={`fixed inset-0 bg-black/70 backdrop-blur-sm touch-none transition-opacity duration-300 ease-in-out ${
           isVisible ? "opacity-100" : "opacity-0 pointer-events-none"
         }`}
       />

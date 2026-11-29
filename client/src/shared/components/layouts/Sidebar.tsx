@@ -1,7 +1,7 @@
-import { useState, useEffect, useRef } from "react"
+import { useEffect, useRef } from "react"
 import { NavLink, useLocation } from "react-router-dom"
-import { ChevronRight, X } from "lucide-react"
 import type { SidebarItem } from "../../config/sidebar.config"
+import MobileBottomNav from "./MobileBottomNav"
 
 type Props = {
   items: SidebarItem[]
@@ -10,7 +10,6 @@ type Props = {
 const Sidebar = ({ items }: Props) => {
   const location = useLocation()
   const itemRefs = useRef<(HTMLAnchorElement | null)[]>([])
-  const [isOpenMobile, setIsOpenMobile] = useState(false)
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -65,34 +64,13 @@ const Sidebar = ({ items }: Props) => {
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setIsOpenMobile(true)}
-        aria-label="Open sidebar menu"
-        className={`
-          fixed left-0 top-16 sm:top-24 z-50 md:hidden
-          flex items-center justify-center
-          w-6 h-10 rounded-r-lg
-          bg-primary text-primary-foreground shadow-md shadow-primary/20
-          border border-l-0 border-primary/30
-          transition-all duration-300 active:scale-95 cursor-pointer
-          ${isOpenMobile ? "opacity-0 pointer-events-none -translate-x-full" : "opacity-100 translate-x-0"}
-        `}
-      >
-        <ChevronRight size={16} />
-      </button>
-
-      {isOpenMobile && (
-        <div
-          onClick={() => setIsOpenMobile(false)}
-          className="fixed inset-0 z-40 bg-background/80 backdrop-blur-xs md:hidden transition-opacity duration-300"
-          aria-hidden="true"
-        />
-      )}
+      <MobileBottomNav items={items} />
 
       <aside
-        className={`
+        className="
           group
+          hidden
+          md:flex
           fixed
           left-0
           top-[64px]
@@ -100,51 +78,30 @@ const Sidebar = ({ items }: Props) => {
           [@media(max-height:800px)]:top-[60px]
           sm:[@media(max-height:800px)]:top-[80px]
           z-40
-          flex
           h-auto
           max-h-[calc(100vh-80px)]
           sm:max-h-[calc(100vh-120px)]
           [@media(max-height:800px)]:max-h-[calc(100vh-80px)]
           sm:[@media(max-height:800px)]:max-h-[calc(100vh-100px)]
           flex-col
-          rounded-r-2xl
-          md:rounded-r-[2rem]
+          rounded-r-[2rem]
           border
           border-border
           bg-card/95
           backdrop-blur-md
-          p-2
-          sm:p-3
-          [@media(max-height:800px)]:p-1.5
-          sm:[@media(max-height:800px)]:p-2
+          p-3
+          [@media(max-height:800px)]:p-2
           transition-all
           duration-300
           shadow-lg
           overflow-y-auto
           scrollbar-none
 
-          md:w-[68px]
-          md:hover:w-[250px]
-          md:translate-x-0
-
-          ${isOpenMobile ? "w-[240px] translate-x-0" : "-translate-x-full w-[240px] md:translate-x-0"}
-        `}
+          w-[68px]
+          hover:w-[250px]
+        "
       >
-        <div className="flex items-center justify-between pb-1.5 mb-1.5 border-b border-border/40 md:hidden px-2">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-            Navigation
-          </span>
-          <button
-            type="button"
-            onClick={() => setIsOpenMobile(false)}
-            className="p-1 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-            aria-label="Close sidebar"
-          >
-            <X size={16} />
-          </button>
-        </div>
-
-        <nav className="flex flex-col gap-1 sm:gap-1.5 overflow-y-auto max-h-full scrollbar-none">
+        <nav className="flex flex-col gap-1.5 overflow-y-auto max-h-full scrollbar-none">
           {items.map((item, index) => {
             const Icon = item.icon
 
@@ -155,7 +112,6 @@ const Sidebar = ({ items }: Props) => {
                 ref={(el) => {
                   itemRefs.current[index] = el
                 }}
-                onClick={() => setIsOpenMobile(false)}
                 className={({ isActive }) =>
                   `
                   flex

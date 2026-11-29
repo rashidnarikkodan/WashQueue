@@ -37,10 +37,8 @@ export const useProfileStore = create<ProfileStore>((set, get) => ({
   loadProfile: async () => {
     set({ isLoading: true })
     try {
-      const [fetchedProfile, fetchedStats] = await Promise.all([
-        profileApi.getProfile(),
-        profileApi.getStats(),
-      ])
+      const fetchedProfile = await profileApi.getProfile()
+      const fetchedStats = await profileApi.getStats(fetchedProfile)
 
       set({
         profile: fetchedProfile,

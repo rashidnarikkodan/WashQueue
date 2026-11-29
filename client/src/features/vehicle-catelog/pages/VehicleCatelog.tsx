@@ -1,4 +1,5 @@
 import { useEffect, useState, useMemo } from "react"
+import { useUrlListingParams } from "@/shared/hooks/useUrlListingParams"
 import { FolderTree, Table, Plus, Layers, CheckCircle2, Car } from "lucide-react"
 import type {
   VehicleCategory,
@@ -24,17 +25,14 @@ import { getClassColumns } from "../table/columns"
 import Loading from "@/shared/components/ui/Loading"
 
 export default function VehicleCatelog() {
+  const { getParam, getPageParam, getLimitParam, updateParams } = useUrlListingParams()
   const {
     categories,
     classes,
     isLoading,
-    viewMode,
     expandedCategories,
-    searchQuery,
     loadData,
-    setViewMode,
     toggleCategoryExpand,
-    setSearchQuery,
     toggleCategoryStatus,
     toggleClassStatus,
     deleteCategory,
@@ -43,10 +41,12 @@ export default function VehicleCatelog() {
     saveClass,
   } = useVehicleCatelogStore()
 
-  const [selectedCategoryId, setSelectedCategoryId] = useState("ALL")
-  const [selectedStatus, setSelectedStatus] = useState("ALL")
-  const [page, setPage] = useState(1)
-  const limit = 10
+  const viewMode = getParam("view", "tree") === "table" ? "table" : "tree"
+  const searchQuery = getParam("q", "")
+  const selectedCategoryId = getParam("category", "ALL")
+  const selectedStatus = getParam("status", "ALL")
+  const page = getPageParam("page", 1)
+  const limit = getLimitParam(10)
 
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false)
   const [editingCategory, setEditingCategory] = useState<VehicleCategory | null>(null)
@@ -187,8 +187,7 @@ export default function VehicleCatelog() {
         label: "Filter by Status",
         value: selectedStatus,
         onChange: (val: string) => {
-          setSelectedStatus(val)
-          setPage(1)
+          updateParams({ status: val === "ALL" ? null : val })
         },
         options: [
           { label: "All Status", value: "ALL" },
@@ -197,7 +196,7 @@ export default function VehicleCatelog() {
         ],
       },
     ],
-    [selectedCategoryId, selectedStatus, categories]
+    [selectedStatus, updateParams]
   )
 
   const total = filteredClasses.length
@@ -287,7 +286,7 @@ export default function VehicleCatelog() {
           <div className="flex p-1 bg-card rounded-xl border border-border">
             <button
               type="button"
-              onClick={() => setViewMode("tree")}
+              onClick={() => updateParams({ view: null }, { resetPage: false })}
               className={`flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs font-bold transition-all duration-200 cursor-pointer ${
                 viewMode === "tree"
                   ? "bg-primary text-primary-foreground shadow-sm"
@@ -299,7 +298,7 @@ export default function VehicleCatelog() {
             </button>
             <button
               type="button"
-              onClick={() => setViewMode("table")}
+              onClick={() => updateParams({ view: "table" }, { resetPage: false })}
               className={`flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs font-bold transition-all duration-200 cursor-pointer ${
                 viewMode === "table"
                   ? "bg-primary text-primary-foreground shadow-sm"
@@ -390,13 +389,11 @@ export default function VehicleCatelog() {
             tabs={categoryTabs}
             activeTab={selectedCategoryId}
             onTabChange={(tabId) => {
-              setSelectedCategoryId(tabId)
-              setPage(1)
+              updateParams({ category: tabId === "ALL" ? null : tabId })
             }}
             searchQuery={searchQuery}
             onSearchChange={(q) => {
-              setSearchQuery(q)
-              setPage(1)
+              updateParams({ q }, { replace: true })
             }}
             searchPlaceholder="Search classes, codes, or categories..."
             selectFilters={selectFilters}
@@ -407,7 +404,7 @@ export default function VehicleCatelog() {
             rowKey={(row) => row.id}
             emptyMessage="No matching sub-classes found. Try adjusting your search or filters."
             pagination={paginationMeta}
-            onPageChange={(p) => setPage(p)}
+            onPageChange={(p) => updateParams({ page: p }, { resetPage: false })}
           />
         </div>
       )}
