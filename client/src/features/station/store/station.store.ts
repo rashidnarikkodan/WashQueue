@@ -23,7 +23,8 @@ interface StationStore {
   error: string | null
 
   fetchStations: (query?: GetStationsQuery) => Promise<void>
-  fetchStationById: (id: string) => Promise<void>
+  fetchStationById: (id: string, force?: boolean) => Promise<void>
+  setSelectedStation: (detail: StationDetail | null) => void
   createStation: (input: CreateStationInput) => Promise<Station | null>
   updateStation: (id: string, input: UpdateStationInput) => Promise<StationDetail | null>
   submitStation: (id: string) => Promise<boolean>
@@ -40,7 +41,7 @@ interface StationStore {
 
 let latestFetchStationsRequestId = 0
 
-export const useStationStore = create<StationStore>((set) => ({
+export const useStationStore = create<StationStore>((set, get) => ({
   stations: [],
   pagination: null,
   statusCounts: null,
@@ -51,7 +52,7 @@ export const useStationStore = create<StationStore>((set) => ({
 
   fetchStations: async (query = {}) => {
     const requestId = ++latestFetchStationsRequestId
-    set({ isLoading: true, error: null, stations: [] })
+    set({ isLoading: true, error: null })
     try {
       const response = await stationApi.getStations(query)
       if (latestFetchStationsRequestId !== requestId) return
@@ -68,8 +69,16 @@ export const useStationStore = create<StationStore>((set) => ({
     }
   },
 
-  fetchStationById: async (id: string) => {
-    set({ isLoading: true, error: null, selectedStation: null })
+  fetchStationById: async (id: string, force = false) => {
+    const current = get().selectedStation
+    if (!force && current?.station.id === id) {
+      return
+    }
+    set({
+      isLoading: true,
+      error: null,
+      selectedStation: current?.station.id === id ? current : null,
+    })
     try {
       const detail = await stationApi.getStationById(id)
       set({ selectedStation: detail, isLoading: false })
@@ -77,6 +86,15 @@ export const useStationStore = create<StationStore>((set) => ({
       const msg = getErrorMessage(err, "Failed to load station details")
       set({ error: msg, isLoading: false })
     }
+  },
+
+  setSelectedStation: (detail: StationDetail | null) => {
+    set((state) => ({
+      selectedStation: detail,
+      stations: detail
+        ? state.stations.map((s) => (s.id === detail.station.id ? detail.station : s))
+        : state.stations,
+    }))
   },
 
   createStation: async (input: CreateStationInput) => {
