@@ -1,7 +1,7 @@
 import { IKnowledgeDocumentRepository } from "../../../domain/repositories/knowledge-document.repository"
 import { IDeleteKnowledgeDocumentUseCase } from "../../interfaces/knowledge-document-usecases.interface"
 import { IVectorStore } from "../../ports/vector.interface"
-import { NotFoundError } from "@/common/errors/not-found-error"
+import { NotFoundError } from "@/shared/domain/errors/not-found-error"
 
 export class DeleteKnowledgeDocumentUseCase implements IDeleteKnowledgeDocumentUseCase {
   constructor(

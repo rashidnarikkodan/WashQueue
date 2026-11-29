@@ -1,6 +1,6 @@
-import { AuthenticatedRequest } from "@/infrastructure/http/middleware/authenticate"
-import { AppError } from "@/common/errors/app-error"
-import { HTTP_STATUS } from "@/common/constants/http.constants"
+import { AuthenticatedRequest } from "@/shared/infrastructure/http/middleware/authenticate"
+import { AppError } from "@/shared/domain/errors/app-error"
+import { HTTP_STATUS } from "@/shared/constants/http.constants"
 import {
   UpdateStationInput,
   UpdateBasicInfoInput,

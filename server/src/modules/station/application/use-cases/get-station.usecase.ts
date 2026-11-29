@@ -1,4 +1,4 @@
-import { NotFoundError } from "@/common/errors/not-found-error"
+import { NotFoundError } from "@/shared/domain/errors/not-found-error"
 import { IStationRepository } from "../../domain/repositories/station.repository"
 import { IStationPricingRepository } from "../../domain/repositories/station-pricing.repository"
 import { IExtraServiceRepository } from "../../domain/repositories/extra-service.repository"

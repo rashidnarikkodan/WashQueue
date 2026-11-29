@@ -5,9 +5,9 @@ import { WalletTransaction } from "../../domain/entities/wallet-transaction.enti
 import { WalletModel } from "../models/wallet.model"
 import { WalletTransactionModel } from "../models/wallet-transaction.model"
 import { WalletPersistenceMapper } from "../mappers/wallet.persistence.mapper"
-import { AppError } from "@/common/errors/app-error"
-import { ConflictError } from "@/common/errors/conflict-error"
-import { HTTP_STATUS } from "@/common/constants/http.constants"
+import { AppError } from "@/shared/domain/errors/app-error"
+import { ConflictError } from "@/shared/domain/errors/conflict-error"
+import { HTTP_STATUS } from "@/shared/constants/http.constants"
 
 const MAX_CONCURRENCY_RETRIES = 5
 

@@ -1,4 +1,4 @@
-import { IMapper } from "@/core/domain/repository.interface"
+import { IMapper } from "@/shared/domain/repository.interface"
 import KnowledgeDocument, {
   KnowledgeDocumentCategory,
   KnowledgeDocumentStatus,

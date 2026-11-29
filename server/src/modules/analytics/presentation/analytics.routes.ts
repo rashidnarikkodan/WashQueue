@@ -1,9 +1,9 @@
 import { Router } from "express"
 import { AnalyticsController } from "./analytics.controller"
-import asyncHandler from "@/common/utils/async-handler"
-import { authenticate } from "@/infrastructure/http/middleware/authenticate"
-import { authorize } from "@/infrastructure/http/middleware/authorize"
-import { ROLE } from "@/common/constants/role.constants"
+import asyncHandler from "@/shared/utils/async-handler"
+import { authenticate } from "@/shared/infrastructure/http/middleware/authenticate"
+import { authorize } from "@/shared/infrastructure/http/middleware/authorize"
+import { ROLE } from "@/shared/constants/role.constants"
 
 export const createAnalyticsRouter = (analyticsController: AnalyticsController): Router => {
   const router = Router()

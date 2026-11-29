@@ -1,7 +1,7 @@
-import { IVehicleCategoryRepository } from "@/modules/vehicle-catelog/domain/repositories/vehicle-category.repsoitory"
-import { IVehicleClassRepository } from "@/modules/vehicle-catelog/domain/repositories/vehicle-class.repsoitory"
+import { IVehicleCategoryRepository } from "@/modules/vehicle-catalog/domain/repositories/vehicle-category.repsoitory"
+import { IVehicleClassRepository } from "@/modules/vehicle-catalog/domain/repositories/vehicle-class.repsoitory"
 import { IStationPricingRepository } from "../../domain/repositories/station-pricing.repository"
-import { ICacheService } from "@/core/application/interfaces/cache.interface"
+import { ICacheService } from "@/shared/application/interfaces/cache.interface"
 import { IGetStationFilterOptionsUseCase } from "../interfaces/station-usecases.interface"
 import { StationFilterOptionsDTO } from "../dtos/station-filter-options.dto"
 

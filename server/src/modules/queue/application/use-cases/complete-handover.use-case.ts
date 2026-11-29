@@ -1,5 +1,5 @@
-import { AppError } from "@/common/errors/app-error"
-import { HTTP_STATUS } from "@/common/constants/http.constants"
+import { AppError } from "@/shared/domain/errors/app-error"
+import { HTTP_STATUS } from "@/shared/constants/http.constants"
 import {
   BookingStatus,
   PaymentStatus,
@@ -17,7 +17,7 @@ import { ICompleteHandoverUseCase } from "../interfaces/queue-usecases.interface
 import { isStaffAuthorizedForStation } from "../utils/queue-authorization.util"
 import { BookingResponseDTO } from "@/modules/booking/application/dtos/booking-response.dto"
 import { ICreateSettlementUseCase } from "@/modules/settlement/settlement.module"
-import logger from "@/configs/logger.config"
+import logger from "@/shared/config/logger.config"
 
 export class CompleteHandoverUseCase implements ICompleteHandoverUseCase {
   constructor(

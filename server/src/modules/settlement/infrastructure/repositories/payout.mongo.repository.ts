@@ -1,4 +1,4 @@
-import { BaseRepository } from "@/infrastructure/database/repository/base.repository"
+import { BaseRepository } from "@/shared/infrastructure/database/repository/base.repository"
 import { Payout, PayoutProps, PayoutStatus } from "../../domain/entities/Payout"
 import PayoutModel, { IPayoutDocument } from "../models/payout.model"
 import { PayoutMapper } from "../mappers/payout.mapper"

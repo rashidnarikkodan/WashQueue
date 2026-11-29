@@ -1,7 +1,7 @@
 import {
   razorpayXPayoutProvider,
   verifyRazorpayXWebhookSignature,
-} from "@/infrastructure/payment/razorpayx-payout.service"
+} from "@/shared/infrastructure/payment/razorpayx-payout.service"
 import { ownerRepository } from "../owner/owner.module"
 import { bookingRepository } from "../booking/booking.module"
 import { notificationDispatcherService } from "../notification/notification.module"

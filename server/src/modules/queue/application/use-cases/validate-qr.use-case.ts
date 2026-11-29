@@ -1,7 +1,7 @@
 import { IValidateQRForCheckInUseCase } from "../interfaces/queue-usecases.interface"
-import { AppError } from "@/common/errors/app-error"
-import { HTTP_STATUS } from "@/common/constants/http.constants"
-import logger from "@/configs/logger.config"
+import { AppError } from "@/shared/domain/errors/app-error"
+import { HTTP_STATUS } from "@/shared/constants/http.constants"
+import logger from "@/shared/config/logger.config"
 import {
   BookingStatus,
   PaymentStatus,

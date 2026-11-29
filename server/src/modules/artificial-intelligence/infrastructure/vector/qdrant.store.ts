@@ -1,4 +1,4 @@
-import { VECTOR_COLLECTIONS } from "@/common/constants/vector-collections.constants"
+import { VECTOR_COLLECTIONS } from "@/shared/constants/vector-collections.constants"
 import {
   IVectorStore,
   RetrievedChunk,
@@ -6,7 +6,7 @@ import {
   VectorChunkMetadata,
   VectorSearchOptions,
 } from "../../application/ports/vector.interface"
-import { qdrant } from "@/infrastructure/database/qdrant/connect"
+import { qdrant } from "@/shared/infrastructure/database/qdrant/connect"
 
 export class QdrantVectorStore implements IVectorStore {
   async upsert(chunks: VectorChunk[]): Promise<void> {

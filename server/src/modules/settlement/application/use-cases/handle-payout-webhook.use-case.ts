@@ -1,9 +1,9 @@
 import { IPayoutRepository } from "../../domain/repositories/payout.repository.interface"
 import { ISettlementRepository } from "../../domain/repositories/settlement.repository.interface"
-import { IPayoutProvider } from "@/core/application/interfaces/payout-provider.interface"
+import { IPayoutProvider } from "@/shared/application/interfaces/payout-provider.interface"
 import { applyPayoutOutcome } from "../services/apply-payout-outcome"
 import WebhookEventModel from "../../infrastructure/models/webhook-event.model"
-import logger from "@/configs/logger.config"
+import logger from "@/shared/config/logger.config"
 import {
   IHandlePayoutWebhookUseCase,
   PayoutWebhookResult,

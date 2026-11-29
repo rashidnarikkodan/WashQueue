@@ -1,4 +1,4 @@
-import { IBaseRepository } from "@/core/domain/repository.interface"
+import { IBaseRepository } from "@/shared/domain/repository.interface"
 import { Notification } from "../entities/Notification"
 import { NotificationQueryFilter } from "../types/notification.types"
 

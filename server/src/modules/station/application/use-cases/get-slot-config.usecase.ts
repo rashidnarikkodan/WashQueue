@@ -1,8 +1,8 @@
 import { IStationRepository } from "../../domain/repositories/station.repository"
 import { ISlotConfigRepository } from "../../domain/repositories/slot-config.repository"
 import { SlotConfigResponseDTO } from "../dtos/slot-config.dto"
-import { AppError } from "@/common/errors/app-error"
-import { HTTP_STATUS } from "@/common/constants/http.constants"
+import { AppError } from "@/shared/domain/errors/app-error"
+import { HTTP_STATUS } from "@/shared/constants/http.constants"
 import { IGetSlotConfigUseCase } from "../interfaces/station-usecases.interface"
 
 export class GetSlotConfigUseCase implements IGetSlotConfigUseCase {

@@ -5,7 +5,7 @@ import { Payout, PayoutStatus } from "../../../domain/entities/Payout"
 import { ISettlementRepository } from "../../../domain/repositories/settlement.repository.interface"
 import { IPayoutRepository } from "../../../domain/repositories/payout.repository.interface"
 import { IOwnerRepository } from "@/modules/owner/domain/repositories/owner.repository"
-import { IPayoutProvider } from "@/core/application/interfaces/payout-provider.interface"
+import { IPayoutProvider } from "@/shared/application/interfaces/payout-provider.interface"
 import { INotificationDispatcherService } from "@/modules/notification/notification.module"
 
 describe("ProcessSettlementUseCase", () => {

@@ -1,7 +1,7 @@
 import { IWalletPaymentGateway } from "../interfaces/wallet-payment-gateway.interface"
 import { TopUpOrderDTO } from "../dtos/wallet.dto"
-import { AppError } from "@/common/errors/app-error"
-import { HTTP_STATUS } from "@/common/constants/http.constants"
+import { AppError } from "@/shared/domain/errors/app-error"
+import { HTTP_STATUS } from "@/shared/constants/http.constants"
 import { ICreateTopUpOrderUseCase } from "../interfaces/wallet.use-cases"
 
 export class CreateTopUpOrderUseCase implements ICreateTopUpOrderUseCase {

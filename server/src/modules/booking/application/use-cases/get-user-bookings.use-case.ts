@@ -10,7 +10,7 @@ import {
   GetBookingsFilterInput,
   IGetUserBookingsUseCase,
 } from "../interfaces/booking-usecases.interface"
-import { buildPaginationMeta } from "@/common/utils/pagination"
+import { buildPaginationMeta } from "@/shared/utils/pagination"
 
 export class GetUserBookingsUseCase implements IGetUserBookingsUseCase {
   constructor(

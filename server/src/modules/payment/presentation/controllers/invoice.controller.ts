@@ -1,6 +1,6 @@
 import { Response } from "express"
-import { AuthenticatedRequest } from "@/infrastructure/http/middleware/authenticate"
-import { HTTP_STATUS } from "@/common/constants/http.constants"
+import { AuthenticatedRequest } from "@/shared/infrastructure/http/middleware/authenticate"
+import { HTTP_STATUS } from "@/shared/constants/http.constants"
 import { IGetBookingUseCase } from "@/modules/booking/application/interfaces/booking-usecases.interface"
 import { IPDFInvoiceService } from "../../application/interfaces/pdf-invoice.interface"
 

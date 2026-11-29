@@ -1,4 +1,4 @@
-import { IMapper } from "@/core/domain/repository.interface"
+import { IMapper } from "@/shared/domain/repository.interface"
 import { Notification, NotificationProps } from "../../domain/entities/Notification"
 import { INotificationDocument } from "../models/notification.model"
 import {

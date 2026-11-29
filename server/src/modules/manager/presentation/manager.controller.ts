@@ -1,7 +1,7 @@
 import { Request, Response } from "express"
-import success from "@/common/utils/success"
-import { AuthenticatedRequest } from "@/infrastructure/http/middleware/authenticate"
-import { HTTP_STATUS } from "@/common/constants/http.constants"
+import success from "@/shared/utils/success"
+import { AuthenticatedRequest } from "@/shared/infrastructure/http/middleware/authenticate"
+import { HTTP_STATUS } from "@/shared/constants/http.constants"
 import {
   IAcceptInvitationUseCase,
   ICancelInvitationUseCase,

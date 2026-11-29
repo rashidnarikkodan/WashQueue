@@ -1,9 +1,9 @@
 import { Request, Response } from "express"
 import { HealthService } from "./health.service"
 import { HealthDTOMapper } from "./health-dto.mapper"
-import success from "@/common/utils/success"
-import { HTTP_STATUS } from "@/common/constants/http.constants"
-import { AppError } from "@/common/errors/app-error"
+import success from "@/shared/utils/success"
+import { HTTP_STATUS } from "@/shared/constants/http.constants"
+import { AppError } from "@/shared/domain/errors/app-error"
 
 export class HealthController {
   constructor(private readonly healthService: HealthService) {}

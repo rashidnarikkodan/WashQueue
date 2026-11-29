@@ -1,7 +1,7 @@
 import { IReviewRepository } from "../../domain/repositories/review.repository.interface"
 import { IStationRepository } from "@/modules/station/domain/repositories/station.repository"
 import { ProviderFeedbackResponseDTO } from "../dtos/review.dto"
-import { ROLE } from "@/common/constants/role.constants"
+import { ROLE } from "@/shared/constants/role.constants"
 import { ReviewDTOMapper } from "../mappers/review-dto.mapper"
 
 export interface GetProviderFeedbackInput {

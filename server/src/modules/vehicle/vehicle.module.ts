@@ -7,7 +7,7 @@ import { GetVehiclesUseCase } from "./application/use-cases/get-vehicles.use-cas
 import { SetPrimaryVehicleUseCase } from "./application/use-cases/set-primary-vehicle.use-case"
 import { VehicleController } from "./presentation/vehicle.controller"
 import { createVehicleRouter } from "./presentation/vehicle.routes"
-import { StorageFactory } from "@/infrastructure/storage/storage.factory"
+import { StorageFactory } from "@/shared/infrastructure/storage/storage.factory"
 
 export const vehicleRepository = new VehicleMongoRepository()
 const mediaStorage = StorageFactory.getStorageService()

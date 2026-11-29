@@ -7,8 +7,8 @@ import { IBookingRepository } from "@/modules/booking/domain/repositories/bookin
 import { INotificationDispatcherService } from "@/modules/notification/notification.module"
 import { CreateIssueUseCase } from "../application/use-cases/create-issue.use-case"
 import { ResolveIssueUseCase } from "../application/use-cases/resolve-issue.use-case"
-import { ForbiddenError } from "@/common/errors/forbidden-error"
-import { ConflictError } from "@/common/errors/conflict-error"
+import { ForbiddenError } from "@/shared/domain/errors/forbidden-error"
+import { ConflictError } from "@/shared/domain/errors/conflict-error"
 import { Booking } from "@/modules/booking/domain/entities/Booking"
 
 describe("Issue Module Unit Tests", () => {

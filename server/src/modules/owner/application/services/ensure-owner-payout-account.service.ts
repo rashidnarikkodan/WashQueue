@@ -1,6 +1,6 @@
-import { AppError } from "@/common/errors/app-error"
-import { HTTP_STATUS } from "@/common/constants/http.constants"
-import { IPayoutProvider } from "@/core/application/interfaces/payout-provider.interface"
+import { AppError } from "@/shared/domain/errors/app-error"
+import { HTTP_STATUS } from "@/shared/constants/http.constants"
+import { IPayoutProvider } from "@/shared/application/interfaces/payout-provider.interface"
 import { Owner } from "../../domain/entities/Owner"
 
 export async function ensureOwnerPayoutAccount(

@@ -1,10 +1,10 @@
-import logger from "@/configs/logger.config"
-import { SocketServerService } from "@/infrastructure/websocket/socket-server.service"
+import logger from "@/shared/config/logger.config"
+import { SocketServerService } from "@/shared/infrastructure/websocket/socket-server.service"
 import { Notification } from "../../domain/entities/Notification"
 import { INotificationRepository } from "../../domain/repositories/notification.repository.interface"
 
 import { User as UserModel } from "@/modules/user/infrastructure/model/user.model"
-import { ROLE } from "@/common/constants/role.constants"
+import { ROLE } from "@/shared/constants/role.constants"
 import { StationModel } from "@/modules/station/infrastructure/models/station.model"
 import { Owner as OwnerModel } from "@/modules/owner/infrastructure/model/owner.model"
 import { ManagerAssignmentModel } from "@/modules/manager/infrastructure/models/manager-assignment.model"
@@ -16,7 +16,7 @@ import {
 
 export type { DispatchNotificationOptions, DispatchStationStakeholdersOptions }
 
-import { SOCKET_EVENTS } from "@/common/constants/socket-events.constants"
+import { SOCKET_EVENTS } from "@/shared/constants/socket-events.constants"
 
 export class NotificationDispatcherService implements INotificationDispatcherService {
   constructor(private readonly notificationRepository: INotificationRepository) {}

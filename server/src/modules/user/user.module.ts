@@ -8,7 +8,7 @@ import { UserController } from "./presentation/user.controller"
 import { createUsersRouter } from "./presentation/user.routes"
 import { OwnerMongoRepository } from "../owner/infrastructure/repository/owner.mongo.repository"
 import { stationRepository } from "../station/station.module"
-import { RedisCacheService } from "@/infrastructure/cache/redis-cache.service"
+import { RedisCacheService } from "@/shared/infrastructure/cache/redis-cache.service"
 
 export const userRepository = new UserRepository()
 const ownerRepository = new OwnerMongoRepository()

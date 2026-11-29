@@ -14,12 +14,12 @@ import {
   PaymentMethod,
   ServiceType,
 } from "@/modules/booking/domain/entities/Booking"
-import { IMailService } from "@/core/application/interfaces/mail.interface"
+import { IMailService } from "@/shared/application/interfaces/mail.interface"
 import { IUserRepository } from "@/modules/user/domain/repositories/user.repository"
 import { IStationRepository } from "@/modules/station/domain/repositories/station.repository"
 import { BookingNotificationService } from "../infrastructure/services/booking-notification.service"
 import { User } from "@/modules/user/domain/entities/User"
-import { ROLE } from "@/common/constants/role.constants"
+import { ROLE } from "@/shared/constants/role.constants"
 
 describe("Notification Module Unit Tests", () => {
   let mockRepo: INotificationRepository

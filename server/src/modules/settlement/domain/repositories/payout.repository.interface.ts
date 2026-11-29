@@ -1,4 +1,4 @@
-import { IBaseRepository } from "@/core/domain/repository.interface"
+import { IBaseRepository } from "@/shared/domain/repository.interface"
 import { Payout, PayoutProps, PayoutStatus } from "../entities/Payout"
 
 export interface IPayoutRepository extends IBaseRepository<Payout> {

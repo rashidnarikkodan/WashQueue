@@ -1,7 +1,7 @@
 import { User } from "../../domain/entities/User"
 import { UserProfileDto } from "../dto/get-user.dto"
 import { GetUsersResponse } from "../dto/get-users.dto"
-import type { RoleType } from "@/common/constants/role.constants"
+import type { RoleType } from "@/shared/constants/role.constants"
 
 export interface UserDTO {
   id: string

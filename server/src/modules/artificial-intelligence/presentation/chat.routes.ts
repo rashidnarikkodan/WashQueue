@@ -1,8 +1,8 @@
 import { Router } from "express"
-import asyncHandler from "@/common/utils/async-handler"
+import asyncHandler from "@/shared/utils/async-handler"
 import { ChatController } from "./chat.controller"
-import { authenticate } from "@/infrastructure/http/middleware/authenticate"
-import { validateRequest } from "@/infrastructure/http/middleware/validation.middleware"
+import { authenticate } from "@/shared/infrastructure/http/middleware/authenticate"
+import { validateRequest } from "@/shared/infrastructure/http/middleware/validation.middleware"
 import { askChatSchema } from "./schema/chat.schema"
 
 export const createChatRoutes = (controller: ChatController): Router => {

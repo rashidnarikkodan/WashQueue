@@ -1,7 +1,7 @@
 import { ISettlementRepository } from "../../domain/repositories/settlement.repository.interface"
 import { SettlementStatus } from "../../domain/entities/Settlement"
 import { IProcessSettlementUseCase } from "../interfaces/settlement-usecases.interface"
-import logger from "@/configs/logger.config"
+import logger from "@/shared/config/logger.config"
 
 const BATCH_SIZE = 50
 

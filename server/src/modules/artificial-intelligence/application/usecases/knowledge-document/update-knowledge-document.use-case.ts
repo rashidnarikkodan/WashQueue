@@ -1,7 +1,7 @@
 import { IKnowledgeDocumentRepository } from "../../../domain/repositories/knowledge-document.repository"
 import { KnowledgeDocumentProps } from "../../../domain/entities/KnowledgeDocument.entity"
 import { UpdateKnowledgeDocumentDto } from "../../dto/knowledge-document.dto"
-import { NotFoundError } from "@/common/errors/not-found-error"
+import { NotFoundError } from "@/shared/domain/errors/not-found-error"
 import {
   IUpdateKnowledgeDocumentUseCase,
   IIndexKnowledgeDocumentUseCase,

@@ -1,4 +1,4 @@
-import logger from "@/configs/logger.config"
+import logger from "@/shared/config/logger.config"
 import { IStationRepository } from "@/modules/station/domain/repositories/station.repository"
 import { IReviewRepository } from "../../domain/repositories/review.repository.interface"
 import { IStationRatingSyncService } from "../interfaces/station-rating-sync.interface"

@@ -4,8 +4,8 @@ import {
   IStartServiceUseCase,
   ICompleteHandoverUseCase,
 } from "../interfaces/queue-usecases.interface"
-import { AppError } from "@/common/errors/app-error"
-import { HTTP_STATUS } from "@/common/constants/http.constants"
+import { AppError } from "@/shared/domain/errors/app-error"
+import { HTTP_STATUS } from "@/shared/constants/http.constants"
 import { BookingStatus } from "@/modules/booking/domain/entities/Booking"
 import { IBookingRepository } from "@/modules/booking/domain/repositories/booking.repository"
 import { IBookingStatusLogRepository } from "@/modules/booking/domain/repositories/booking-status-log.repository"
@@ -17,7 +17,7 @@ import { IStationRepository } from "@/modules/station/domain/repositories/statio
 import { ITimeWindowRepository } from "@/modules/station/domain/repositories/time-window.repository"
 import { IBookingNotificationService } from "@/modules/notification/notification.module"
 import { isStaffAuthorizedForStation } from "../utils/queue-authorization.util"
-import logger from "@/configs/logger.config"
+import logger from "@/shared/config/logger.config"
 
 export class AdvanceBookingStatusUseCase implements IAdvanceBookingStatusUseCase {
   constructor(

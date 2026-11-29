@@ -1,5 +1,5 @@
 import { IBookingReservationRepository } from "../../domain/repositories/booking-reservation.repository"
-import { IPaymentGatewayService } from "@/core/application/interfaces/payment-gateway.interface"
+import { IPaymentGatewayService } from "@/shared/application/interfaces/payment-gateway.interface"
 
 import { RazorpayWebhookPayload } from "../types/razorpay-webhook.types"
 

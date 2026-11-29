@@ -1,5 +1,5 @@
-import { AppError } from "@/common/errors/app-error"
-import { HTTP_STATUS } from "@/common/constants/http.constants"
+import { AppError } from "@/shared/domain/errors/app-error"
+import { HTTP_STATUS } from "@/shared/constants/http.constants"
 import { BookingStatus } from "../../domain/entities/Booking"
 import { IBookingRepository } from "../../domain/repositories/booking.repository"
 import { IBookingStatusLogRepository } from "../../domain/repositories/booking-status-log.repository"
@@ -11,9 +11,9 @@ import { CancelBookingInput } from "../dtos/cancel-booking.dto"
 import { BookingResponseDTO } from "../dtos/booking-response.dto"
 import { ICancelBookingUseCase } from "../interfaces/booking-usecases.interface"
 import type { IEvaluateAndProcessRefundUseCase } from "@/modules/payment/application/interfaces/payment-usecases.interface"
-import { ITransactionRunner } from "@/core/domain/transaction.interface"
+import { ITransactionRunner } from "@/shared/domain/transaction.interface"
 import { ITimeWindowRepository } from "@/modules/station/domain/repositories/time-window.repository"
-import logger from "@/configs/logger.config"
+import logger from "@/shared/config/logger.config"
 
 export class CancelBookingUseCase implements ICancelBookingUseCase {
   constructor(

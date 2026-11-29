@@ -1,5 +1,5 @@
 import { Types } from "mongoose"
-import { IMapper } from "@/core/domain/repository.interface"
+import { IMapper } from "@/shared/domain/repository.interface"
 import { Station, StationProps, StationStatus } from "../../domain/entities/Station"
 import { IStation } from "../models/station.model"
 

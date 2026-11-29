@@ -1,8 +1,8 @@
 import { IWalletPaymentGateway } from "../interfaces/wallet-payment-gateway.interface"
 import { CreditWalletUseCase } from "./credit-wallet.use-case"
 import { VerifyTopUpPaymentDTO, WalletTransactionDTO } from "../dtos/wallet.dto"
-import { AppError } from "@/common/errors/app-error"
-import { HTTP_STATUS } from "@/common/constants/http.constants"
+import { AppError } from "@/shared/domain/errors/app-error"
+import { HTTP_STATUS } from "@/shared/constants/http.constants"
 import { IWalletTransactionRepository } from "../../domain/repositories/wallet-transaction.repository.interface"
 import { IVerifyTopUpPaymentUseCase } from "../interfaces/wallet.use-cases"
 

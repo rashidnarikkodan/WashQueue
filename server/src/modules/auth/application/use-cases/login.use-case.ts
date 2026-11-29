@@ -1,7 +1,7 @@
-import { AppError } from "@/common/errors/app-error"
-import { HTTP_STATUS } from "@/common/constants/http.constants"
-import { ERROR_MESSAGES } from "@/common/constants/error.constants"
-import { AUTH_PROVIDER } from "@/common/constants/authProvider"
+import { AppError } from "@/shared/domain/errors/app-error"
+import { HTTP_STATUS } from "@/shared/constants/http.constants"
+import { ERROR_MESSAGES } from "@/shared/constants/error.constants"
+import { AUTH_PROVIDER } from "@/shared/constants/authProvider"
 
 import { IUserRepository } from "@/modules/user/domain/repositories/user.repository"
 import { IRefreshTokenRepository } from "../../domain/repositories/refresh-token.repository"
@@ -11,7 +11,7 @@ import { AuthDTOMapper } from "../mappers/auth-dto.mapper"
 import { Otp } from "../../domain/entities/otp.entity"
 import { IOtpRepository } from "../../domain/repositories/otp.repository"
 import { IOwnerRepository } from "@/modules/owner/domain/repositories/owner.repository"
-import { ROLE } from "@/common/constants/role.constants"
+import { ROLE } from "@/shared/constants/role.constants"
 
 import {
   IHashService,

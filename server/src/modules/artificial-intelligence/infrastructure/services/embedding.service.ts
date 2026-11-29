@@ -1,7 +1,7 @@
-import env from "@/configs/env.config"
+import env from "@/shared/config/env.config"
 import { IEmbeddingProvider } from "../../application/ports/ai-provider.interface"
-import { AppError } from "@/common/errors/app-error"
-import { HTTP_STATUS } from "@/common/constants/http.constants"
+import { AppError } from "@/shared/domain/errors/app-error"
+import { HTTP_STATUS } from "@/shared/constants/http.constants"
 
 interface OllamaEmbedResponse {
   embeddings?: number[][]

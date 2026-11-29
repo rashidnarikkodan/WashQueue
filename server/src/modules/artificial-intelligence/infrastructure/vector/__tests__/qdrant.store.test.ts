@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
 import { QdrantVectorStore } from "../qdrant.store"
-import { qdrant } from "@/infrastructure/database/qdrant/connect"
-import { VECTOR_COLLECTIONS } from "@/common/constants/vector-collections.constants"
+import { qdrant } from "@/shared/infrastructure/database/qdrant/connect"
+import { VECTOR_COLLECTIONS } from "@/shared/constants/vector-collections.constants"
 import type { VectorChunk } from "../../../application/ports/vector.interface"
 
-vi.mock("@/infrastructure/database/qdrant/connect", () => ({
+vi.mock("@/shared/infrastructure/database/qdrant/connect", () => ({
   qdrant: {
     upsert: vi.fn(),
     delete: vi.fn(),

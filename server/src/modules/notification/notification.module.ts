@@ -12,10 +12,10 @@ import { DeleteNotificationUseCase } from "./application/use-cases/delete-notifi
 import { GetUnreadNotificationCountUseCase } from "./application/use-cases/get-unread-notification-count.use-case"
 import { NotificationController } from "./presentation/notification.controller"
 import { createNotificationRouter } from "./presentation/notification.routes"
-import { MailService } from "@/core/application/services/mail.service"
+import { MailService } from "@/shared/application/services/mail.service"
 import { UserRepository } from "../user/infrastructure/repository/user.mongo.repository"
 import { StationMongoRepository } from "../station/infrastructure/repositories/station.mongo.repository"
-import { SocketServerService } from "@/infrastructure/websocket/socket-server.service"
+import { SocketServerService } from "@/shared/infrastructure/websocket/socket-server.service"
 
 // Repository (Data Access)
 export const notificationRepository = new NotificationMongoRepository()
