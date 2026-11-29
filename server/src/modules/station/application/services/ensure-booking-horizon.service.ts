@@ -3,7 +3,7 @@ import { ISlotConfigRepository } from "../../domain/repositories/slot-config.rep
 import { ITimeWindowRepository } from "../../domain/repositories/time-window.repository"
 import { TimeWindowGenerationService } from "../../domain/services/TimeWindowGenerationService"
 import { SlotConfig } from "../../domain/entities/SlotConfig"
-import logger from "@/configs/logger.config"
+import logger from "@/shared/config/logger.config"
 
 export class EnsureBookingHorizonService {
   constructor(

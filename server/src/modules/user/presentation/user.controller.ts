@@ -8,15 +8,15 @@ import {
 } from "../application/interfaces/user-usecases.interfaces"
 import { usersQuerySchema } from "./schema/get-users.schema"
 import { z } from "zod"
-import success from "@/common/utils/success"
-import { HTTP_STATUS } from "@/common/constants/http.constants"
-import { NotFoundError } from "@/common/errors/not-found-error"
-import { SUCCESS_MESSAGES } from "@/common/constants/success.constants"
-import { ERROR_MESSAGES } from "@/common/constants/error.constants"
+import success from "@/shared/utils/success"
+import { HTTP_STATUS } from "@/shared/constants/http.constants"
+import { NotFoundError } from "@/shared/domain/errors/not-found-error"
+import { SUCCESS_MESSAGES } from "@/shared/constants/success.constants"
+import { ERROR_MESSAGES } from "@/shared/constants/error.constants"
 
-import { AuthenticatedRequest } from "@/infrastructure/http/middleware/authenticate"
-import { ForbiddenError } from "@/common/errors/forbidden-error"
-import { ROLE } from "@/common/constants/role.constants"
+import { AuthenticatedRequest } from "@/shared/infrastructure/http/middleware/authenticate"
+import { ForbiddenError } from "@/shared/domain/errors/forbidden-error"
+import { ROLE } from "@/shared/constants/role.constants"
 import { UserDTOMapper } from "../application/mappers/user-dto.mapper"
 
 const ADMIN_ONLY_UPDATE_FIELDS = ["isBlocked", "isVerified"] as const

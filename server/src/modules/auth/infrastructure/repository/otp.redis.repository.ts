@@ -1,6 +1,6 @@
 import { IOtpRepository } from "../../domain/repositories/otp.repository"
 import { Otp } from "../../domain/entities/otp.entity"
-import redis from "@/infrastructure/cache/redis.client"
+import redis from "@/shared/infrastructure/cache/redis.client"
 
 export class OtpRedisRepository implements IOtpRepository {
   async save(otp: Otp): Promise<void> {

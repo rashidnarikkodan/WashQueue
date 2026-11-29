@@ -1,8 +1,8 @@
 import { IGetVehicleUseCase } from "../interfaces/vehicle-usecases.interface"
 import { VehicleResponseDto } from "../dtos/get-vehicle.dto"
 import { IVehicleRepository } from "../../domain/repositories/vehicle.repository"
-import { NotFoundError } from "@/common/errors/not-found-error"
-import { ForbiddenError } from "@/common/errors/forbidden-error"
+import { NotFoundError } from "@/shared/domain/errors/not-found-error"
+import { ForbiddenError } from "@/shared/domain/errors/forbidden-error"
 import { VehicleDTOMapper } from "../mappers/vehicle-dto.mapper"
 
 export class GetVehicleUseCase implements IGetVehicleUseCase {

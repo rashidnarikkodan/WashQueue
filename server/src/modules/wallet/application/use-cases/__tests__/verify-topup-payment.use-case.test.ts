@@ -3,7 +3,7 @@ import { VerifyTopUpPaymentUseCase } from "../verify-topup-payment.use-case"
 import { IWalletPaymentGateway } from "../../interfaces/wallet-payment-gateway.interface"
 import { CreditWalletUseCase } from "../credit-wallet.use-case"
 import { IWalletTransactionRepository } from "../../../domain/repositories/wallet-transaction.repository.interface"
-import { AppError } from "@/common/errors/app-error"
+import { AppError } from "@/shared/domain/errors/app-error"
 
 describe("VerifyTopUpPaymentUseCase", () => {
   let paymentGateway: Mocked<IWalletPaymentGateway>

@@ -39,7 +39,7 @@ const RATING_SENTIMENTS: Record<number, { label: string; color: string; desc: st
   5: {
     label: "Excellent",
     color: "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
-    desc: "Outstanding wash experience! ✨",
+    desc: "Outstanding wash experience!",
   },
 }
 

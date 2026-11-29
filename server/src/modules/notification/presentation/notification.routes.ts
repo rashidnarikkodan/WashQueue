@@ -1,14 +1,14 @@
 import { Router } from "express"
 import { NotificationController } from "./notification.controller"
-import asyncHandler from "@/common/utils/async-handler"
-import { authenticate } from "@/infrastructure/http/middleware/authenticate"
-import { validateRequest } from "@/infrastructure/http/middleware/validation.middleware"
+import asyncHandler from "@/shared/utils/async-handler"
+import { authenticate } from "@/shared/infrastructure/http/middleware/authenticate"
+import { validateRequest } from "@/shared/infrastructure/http/middleware/validation.middleware"
 import {
   createNotificationSchema,
   getNotificationsQuerySchema,
   notificationIdParamSchema,
 } from "./schema/notification.schema"
-import { API_ROUTES } from "@/common/constants/route.constants"
+import { API_ROUTES } from "@/shared/constants/route.constants"
 
 export const createNotificationRouter = (
   notificationController: NotificationController

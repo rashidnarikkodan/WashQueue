@@ -1,11 +1,11 @@
 import { Router } from "express"
 import { IssueController } from "../controllers/issue.controller"
-import asyncHandler from "@/common/utils/async-handler"
-import { authenticate } from "@/infrastructure/http/middleware/authenticate"
-import { authorize } from "@/infrastructure/http/middleware/authorize"
-import { validateRequest } from "@/infrastructure/http/middleware/validation.middleware"
-import { ROLE } from "@/common/constants/role.constants"
-import { API_ROUTES } from "@/common/constants/route.constants"
+import asyncHandler from "@/shared/utils/async-handler"
+import { authenticate } from "@/shared/infrastructure/http/middleware/authenticate"
+import { authorize } from "@/shared/infrastructure/http/middleware/authorize"
+import { validateRequest } from "@/shared/infrastructure/http/middleware/validation.middleware"
+import { ROLE } from "@/shared/constants/role.constants"
+import { API_ROUTES } from "@/shared/constants/route.constants"
 import {
   createIssueSchema,
   updateIssueStatusSchema,

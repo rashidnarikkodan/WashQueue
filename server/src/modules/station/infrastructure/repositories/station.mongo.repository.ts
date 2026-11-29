@@ -1,4 +1,4 @@
-import { BaseRepository } from "@/infrastructure/database/repository/base.repository"
+import { BaseRepository } from "@/shared/infrastructure/database/repository/base.repository"
 import { IStation, StationModel } from "../models/station.model"
 import { Station } from "../../domain/entities/Station"
 import {
@@ -8,7 +8,7 @@ import {
 } from "../../domain/repositories/station.repository"
 import { StationMapper } from "../mappers/station.mapper"
 import { PipelineStage, Types } from "mongoose"
-import { VehicleClassModel } from "@/modules/vehicle-catelog/infrastructure/models/class.model"
+import { VehicleClassModel } from "@/modules/vehicle-catalog/infrastructure/models/class.model"
 import { StationPricingModel } from "../models/station-pricing.model"
 import { Owner as OwnerModel } from "@/modules/owner/infrastructure/model/owner.model"
 import { StationRankingService } from "../../domain/services/station-ranking.service"

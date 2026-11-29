@@ -1,4 +1,4 @@
-import redis from "@/infrastructure/cache/redis.client"
+import redis from "@/shared/infrastructure/cache/redis.client"
 import { Station } from "../../domain/entities/Station"
 
 import { StationLiveState } from "../../domain/types/station.types"

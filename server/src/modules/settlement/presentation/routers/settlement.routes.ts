@@ -1,10 +1,10 @@
 import { Router } from "express"
 import { SettlementController } from "../controllers/settlement.controller"
 import { PayoutWebhookController } from "../controllers/payout-webhook.controller"
-import asyncHandler from "@/common/utils/async-handler"
-import { authenticate } from "@/infrastructure/http/middleware/authenticate"
-import { authorize } from "@/infrastructure/http/middleware/authorize"
-import { ROLE } from "@/common/constants/role.constants"
+import asyncHandler from "@/shared/utils/async-handler"
+import { authenticate } from "@/shared/infrastructure/http/middleware/authenticate"
+import { authorize } from "@/shared/infrastructure/http/middleware/authorize"
+import { ROLE } from "@/shared/constants/role.constants"
 
 export const createSettlementRouter = (
   settlementController: SettlementController,

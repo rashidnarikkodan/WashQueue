@@ -1,6 +1,6 @@
 import { Payout, PayoutStatus } from "../../domain/entities/Payout"
 import { Settlement, SettlementStatus } from "../../domain/entities/Settlement"
-import logger from "@/configs/logger.config"
+import logger from "@/shared/config/logger.config"
 
 export interface PayoutOutcome {
   status: PayoutStatus

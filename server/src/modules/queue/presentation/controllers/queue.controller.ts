@@ -1,13 +1,13 @@
 import { Request, Response } from "express"
-import cloudinary from "@/configs/cloudinary.config"
-import env from "@/configs/env.config"
-import { StorageFactory } from "@/infrastructure/storage/storage.factory"
-import { AuthenticatedRequest } from "@/infrastructure/http/middleware/authenticate"
-import { HTTP_STATUS } from "@/common/constants/http.constants"
-import { ERROR_MESSAGES } from "@/common/constants/error.constants"
-import { UnauthorizedError } from "@/common/errors/unauthorized-error"
-import { AppError } from "@/common/errors/app-error"
-import success from "@/common/utils/success"
+import cloudinary from "@/shared/config/cloudinary.config"
+import env from "@/shared/config/env.config"
+import { StorageFactory } from "@/shared/infrastructure/storage/storage.factory"
+import { AuthenticatedRequest } from "@/shared/infrastructure/http/middleware/authenticate"
+import { HTTP_STATUS } from "@/shared/constants/http.constants"
+import { ERROR_MESSAGES } from "@/shared/constants/error.constants"
+import { UnauthorizedError } from "@/shared/domain/errors/unauthorized-error"
+import { AppError } from "@/shared/domain/errors/app-error"
+import success from "@/shared/utils/success"
 import {
   ICompleteHandoverUseCase,
   IGetOperationalQueueUseCase,

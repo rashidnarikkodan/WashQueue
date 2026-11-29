@@ -1,5 +1,5 @@
-import { PaginationMeta } from "@/common/types/pagination"
-import type { RoleType } from "@/common/constants/role.constants"
+import { PaginationMeta } from "@/shared/types/pagination"
+import type { RoleType } from "@/shared/constants/role.constants"
 
 export interface UserSummaryDto {
   id: string

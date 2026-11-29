@@ -1,14 +1,14 @@
 import { Response } from "express"
 import { z } from "zod"
-import { AuthenticatedRequest } from "@/infrastructure/http/middleware/authenticate"
-import { HTTP_STATUS } from "@/common/constants/http.constants"
-import { ERROR_MESSAGES } from "@/common/constants/error.constants"
-import { SUCCESS_MESSAGES } from "@/common/constants/success.constants"
-import success from "@/common/utils/success"
-import { setAuthCookies } from "@/common/utils/cookies"
-import { NotFoundError } from "@/common/errors/not-found-error"
-import { AppError } from "@/common/errors/app-error"
-import { UnauthorizedError } from "@/common/errors/unauthorized-error"
+import { AuthenticatedRequest } from "@/shared/infrastructure/http/middleware/authenticate"
+import { HTTP_STATUS } from "@/shared/constants/http.constants"
+import { ERROR_MESSAGES } from "@/shared/constants/error.constants"
+import { SUCCESS_MESSAGES } from "@/shared/constants/success.constants"
+import success from "@/shared/utils/success"
+import { setAuthCookies } from "@/shared/utils/cookies"
+import { NotFoundError } from "@/shared/domain/errors/not-found-error"
+import { AppError } from "@/shared/domain/errors/app-error"
+import { UnauthorizedError } from "@/shared/domain/errors/unauthorized-error"
 import {
   ISaveOnboardingStepUseCase,
   IGetOnboardingStatusUseCase,

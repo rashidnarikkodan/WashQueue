@@ -1,7 +1,7 @@
 import { Router } from "express"
 import { KnowledgeDocumentController } from "./knowledge-document.controller"
-import asyncHandler from "@/common/utils/async-handler"
-import { authenticate } from "@/infrastructure/http/middleware/authenticate"
+import asyncHandler from "@/shared/utils/async-handler"
+import { authenticate } from "@/shared/infrastructure/http/middleware/authenticate"
 
 export const createKnowledgeDocumentRoutes = (controller: KnowledgeDocumentController): Router => {
   const router = Router()

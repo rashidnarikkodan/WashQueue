@@ -6,7 +6,7 @@ const mockEnv = vi.hoisted(() => ({
   GEMINI_MODEL: "gemini-test",
 }))
 
-vi.mock("@/configs/env.config", () => ({ default: mockEnv }))
+vi.mock("@/shared/config/env.config", () => ({ default: mockEnv }))
 
 import { GeminiProvider } from "../gemini.llm"
 

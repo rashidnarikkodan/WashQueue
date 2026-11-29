@@ -1,6 +1,6 @@
 import { User } from "../entities/User"
-import type { RoleType } from "@/common/constants/role.constants"
-import { IBaseRepository } from "@/core/domain/repository.interface"
+import type { RoleType } from "@/shared/constants/role.constants"
+import { IBaseRepository } from "@/shared/domain/repository.interface"
 import { GetUsersQuery, GetUsersResponse } from "../../application/dto/get-users.dto"
 
 export interface IUserRepository extends IBaseRepository<User> {

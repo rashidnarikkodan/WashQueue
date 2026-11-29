@@ -1,5 +1,5 @@
 import jwt from "jsonwebtoken"
-import env from "@/configs/env.config"
+import env from "@/shared/config/env.config"
 import { ITokenService, TokenPayload } from "../../application/interfaces/token-service.interface"
 
 export class TokenService implements ITokenService {

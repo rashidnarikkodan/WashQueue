@@ -2,7 +2,7 @@ import { IAskKnowledgeUseCase } from "../../interfaces/chat.usecases"
 import { ISearchKnowledgeDocumentUseCase } from "../../interfaces/knowledge-document-usecases.interface"
 import { ILLMProvider } from "../../ports/ai-provider.interface"
 import { RetrievedChunk } from "../../ports/vector.interface"
-import logger from "@/configs/logger.config"
+import logger from "@/shared/config/logger.config"
 
 const SYSTEM_PERSONA_PROMPT = `You are Qyn, the friendly and intelligent AI Assistant for WashQueue — an automated car wash scheduling and queue management platform.
 

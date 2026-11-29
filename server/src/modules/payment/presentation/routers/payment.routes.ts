@@ -1,8 +1,8 @@
 import { Router } from "express"
 import { PaymentController } from "../controllers/payment.controller"
-import asyncHandler from "@/common/utils/async-handler"
-import { authenticate } from "@/infrastructure/http/middleware/authenticate"
-import { validateRequest } from "@/infrastructure/http/middleware/validation.middleware"
+import asyncHandler from "@/shared/utils/async-handler"
+import { authenticate } from "@/shared/infrastructure/http/middleware/authenticate"
+import { validateRequest } from "@/shared/infrastructure/http/middleware/validation.middleware"
 import {
   createPaymentOrderSchema,
   verifyPaymentSchema,

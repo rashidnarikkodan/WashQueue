@@ -151,7 +151,7 @@ export default function AcceptInvitationPage() {
         </div>
         <div className="space-y-2">
           <h2 className="text-3xl font-extrabold tracking-tight text-foreground">
-            Welcome Aboard! 🎉
+            Welcome Aboard!
           </h2>
           <p className="text-sm text-muted-foreground">
             You are now registered as manager for{" "}

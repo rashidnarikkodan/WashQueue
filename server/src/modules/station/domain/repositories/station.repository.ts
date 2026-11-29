@@ -1,4 +1,4 @@
-import { IBaseRepository } from "@/core/domain/repository.interface"
+import { IBaseRepository } from "@/shared/domain/repository.interface"
 import { Station } from "../entities/Station"
 import { GetStationsQuery } from "../../application/dtos/get-stations.dto"
 

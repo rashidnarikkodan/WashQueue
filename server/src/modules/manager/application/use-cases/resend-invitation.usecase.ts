@@ -1,13 +1,13 @@
 import crypto from "crypto"
-import { NotFoundError } from "@/common/errors/not-found-error"
-import { ForbiddenError } from "@/common/errors/forbidden-error"
+import { NotFoundError } from "@/shared/domain/errors/not-found-error"
+import { ForbiddenError } from "@/shared/domain/errors/forbidden-error"
 import { IManagerInvitationRepository } from "../../domain/repositories/manager-invitation.repository"
 import { ManagerInvitation, ManagerInvitationStatus } from "../../domain/entities/ManagerInvitation"
 import { IResendInvitationUseCase } from "../interfaces/manager-usecases.interface"
 
 import { IOwnerRepository } from "@/modules/owner/domain/repositories/owner.repository"
 import { IStationRepository } from "@/modules/station/domain/repositories/station.repository"
-import { IMailService } from "@/core/application/interfaces/mail.interface"
+import { IMailService } from "@/shared/application/interfaces/mail.interface"
 
 export class ResendInvitationUseCase implements IResendInvitationUseCase {
   constructor(

@@ -1,5 +1,5 @@
 import { Types } from "mongoose"
-import { BaseRepository } from "@/infrastructure/database/repository/base.repository"
+import { BaseRepository } from "@/shared/infrastructure/database/repository/base.repository"
 import { Notification } from "../../domain/entities/Notification"
 import {
   INotificationRepository,

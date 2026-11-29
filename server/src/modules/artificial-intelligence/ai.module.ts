@@ -15,7 +15,7 @@ import { SearchKnowledgeDocumentUseCase } from "./application/usecases/search/se
 import { createChatRoutes } from "./presentation/chat.routes"
 import { ChatController } from "./presentation/chat.controller"
 import { AskKnowledgeUseCase } from "./application/usecases/chat/ask-knowledge.usecase"
-import { authenticate } from "@/infrastructure/http/middleware/authenticate"
+import { authenticate } from "@/shared/infrastructure/http/middleware/authenticate"
 import { GeminiProvider } from "./infrastructure/llm/gemini.llm"
 
 const aiRouter = Router()

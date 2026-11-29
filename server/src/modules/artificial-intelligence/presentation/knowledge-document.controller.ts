@@ -7,8 +7,8 @@ import {
   IDeleteKnowledgeDocumentUseCase,
   ISearchKnowledgeDocumentUseCase,
 } from "../application/interfaces/knowledge-document-usecases.interface"
-import success from "@/common/utils/success"
-import { HTTP_STATUS } from "@/common/constants/http.constants"
+import success from "@/shared/utils/success"
+import { HTTP_STATUS } from "@/shared/constants/http.constants"
 import {
   CreateKnowledgeDocumentDto,
   UpdateKnowledgeDocumentDto,

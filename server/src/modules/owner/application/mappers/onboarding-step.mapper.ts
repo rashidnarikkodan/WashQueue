@@ -1,7 +1,7 @@
-import { AuthenticatedRequest } from "@/infrastructure/http/middleware/authenticate"
+import { AuthenticatedRequest } from "@/shared/infrastructure/http/middleware/authenticate"
 import { IOwnerOnboardingDetails } from "../interfaces/owner-usecases.interfaces"
-import { MediaUploadService } from "@/core/application/services/media-upload.service"
-import { MulterFileMap } from "@/core/application/types/media-upload.types"
+import { MediaUploadService } from "@/shared/application/services/media-upload.service"
+import { MulterFileMap } from "@/shared/application/types/media-upload.types"
 
 export interface ParsedOnboardingStepRequest {
   step: number

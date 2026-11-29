@@ -1,13 +1,13 @@
-import { AppError } from "@/common/errors/app-error"
-import { HTTP_STATUS } from "@/common/constants/http.constants"
+import { AppError } from "@/shared/domain/errors/app-error"
+import { HTTP_STATUS } from "@/shared/constants/http.constants"
 import { Station, StationImage, StationStatus } from "../../domain/entities/Station"
 import { IStationRepository } from "../../domain/repositories/station.repository"
 import { CreateStationInput } from "../dtos/create-station.dto"
 import { ICreateStationUseCase } from "../interfaces/station-usecases.interface"
 import { IOwnerRepository } from "@/modules/owner/domain/repositories/owner.repository"
-import { ForbiddenError } from "@/common/errors/forbidden-error"
-import { ERROR_MESSAGES } from "@/common/constants/error.constants"
-import { MediaUploadService } from "@/core/application/services/media-upload.service"
+import { ForbiddenError } from "@/shared/domain/errors/forbidden-error"
+import { ERROR_MESSAGES } from "@/shared/constants/error.constants"
+import { MediaUploadService } from "@/shared/application/services/media-upload.service"
 
 export class CreateStationUseCase implements ICreateStationUseCase {
   constructor(

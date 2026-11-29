@@ -1,6 +1,6 @@
 import { Review } from "../../domain/entities/Review"
 import { IReview } from "../models/review.model"
-import { IMapper } from "@/core/domain/repository.interface"
+import { IMapper } from "@/shared/domain/repository.interface"
 import { Types } from "mongoose"
 
 export class ReviewMapper implements IMapper<Review, IReview> {

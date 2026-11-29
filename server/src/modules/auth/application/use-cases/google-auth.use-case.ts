@@ -1,7 +1,7 @@
 import { OAuth2Client } from "google-auth-library"
-import { AppError } from "@/common/errors/app-error"
-import env from "@/configs/env.config"
-import logger from "@/configs/logger.config"
+import { AppError } from "@/shared/domain/errors/app-error"
+import env from "@/shared/config/env.config"
+import logger from "@/shared/config/logger.config"
 import { TokenPayloadMapper } from "../mappers/token-payload.mapper"
 import { AuthDTOMapper } from "../mappers/auth-dto.mapper"
 
@@ -13,10 +13,10 @@ import { RefreshToken } from "../../domain/entities/refresh-token.entity"
 import { IGoogleAuthUseCase, IHashService, ITokenService } from "../interfaces"
 import { AuthOutput } from "../dto"
 
-import { HTTP_STATUS } from "@/common/constants/http.constants"
-import { ERROR_MESSAGES } from "@/common/constants/error.constants"
-import { ROLE } from "@/common/constants/role.constants"
-import { AUTH_PROVIDER } from "@/common/constants/authProvider"
+import { HTTP_STATUS } from "@/shared/constants/http.constants"
+import { ERROR_MESSAGES } from "@/shared/constants/error.constants"
+import { ROLE } from "@/shared/constants/role.constants"
+import { AUTH_PROVIDER } from "@/shared/constants/authProvider"
 
 import { IOwnerRepository } from "@/modules/owner/domain/repositories/owner.repository"
 

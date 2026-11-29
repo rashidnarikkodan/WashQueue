@@ -1,5 +1,5 @@
-import { NotFoundError } from "@/common/errors/not-found-error"
-import { ConflictError } from "@/common/errors/conflict-error"
+import { NotFoundError } from "@/shared/domain/errors/not-found-error"
+import { ConflictError } from "@/shared/domain/errors/conflict-error"
 import {
   Settlement,
   SettlementHoldReason,
@@ -15,11 +15,11 @@ import {
   IPayoutProvider,
   PayoutProviderError,
   PayoutProviderResult,
-} from "@/core/application/interfaces/payout-provider.interface"
+} from "@/shared/application/interfaces/payout-provider.interface"
 import { PaymentMethod } from "@/modules/booking/domain/entities/Booking"
 import { applyPayoutOutcome } from "../services/apply-payout-outcome"
 import { ensureOwnerPayoutAccount } from "@/modules/owner/application/services/ensure-owner-payout-account.service"
-import logger from "@/configs/logger.config"
+import logger from "@/shared/config/logger.config"
 import { INotificationDispatcherService } from "@/modules/notification/notification.module"
 
 export class ProcessSettlementUseCase implements IProcessSettlementUseCase {

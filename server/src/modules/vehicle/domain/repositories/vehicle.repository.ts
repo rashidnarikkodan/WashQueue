@@ -1,4 +1,4 @@
-import { IBaseRepository } from "@/core/domain/repository.interface"
+import { IBaseRepository } from "@/shared/domain/repository.interface"
 import { Vehicle } from "../entities/Vehicle"
 
 export interface IVehicleRepository extends IBaseRepository<Vehicle> {

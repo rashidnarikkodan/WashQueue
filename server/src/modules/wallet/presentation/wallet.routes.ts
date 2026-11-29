@@ -1,10 +1,10 @@
 import { Router } from "express"
 import { WalletController } from "./wallet.controller"
-import asyncHandler from "@/common/utils/async-handler"
-import { authenticate } from "@/infrastructure/http/middleware/authenticate"
-import { authorize } from "@/infrastructure/http/middleware/authorize"
-import { ROLE } from "@/common/constants/role.constants"
-import { validateRequest } from "@/infrastructure/http/middleware/validation.middleware"
+import asyncHandler from "@/shared/utils/async-handler"
+import { authenticate } from "@/shared/infrastructure/http/middleware/authenticate"
+import { authorize } from "@/shared/infrastructure/http/middleware/authorize"
+import { ROLE } from "@/shared/constants/role.constants"
+import { validateRequest } from "@/shared/infrastructure/http/middleware/validation.middleware"
 import {
   createTopUpOrderSchema,
   verifyTopUpPaymentSchema,

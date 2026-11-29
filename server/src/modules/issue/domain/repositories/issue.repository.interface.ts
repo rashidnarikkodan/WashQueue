@@ -1,4 +1,4 @@
-import { IBaseRepository } from "@/core/domain/repository.interface"
+import { IBaseRepository } from "@/shared/domain/repository.interface"
 import { Issue } from "../entities/Issue"
 import { IssueStatus } from "../value-objects/issue-status.vo"
 import { IssuePriority } from "../value-objects/issue-priority.vo"

@@ -1,6 +1,6 @@
 import { BookingReservationMongoRepository } from "./infrastructure/repositories/booking-reservation.mongo.repository"
-import { MongooseTransactionRunner } from "@/infrastructure/database/mongodb/mongoose-transaction.runner"
-import { sharedRazorpayService } from "@/infrastructure/payment/razorpay.service"
+import { MongooseTransactionRunner } from "@/shared/infrastructure/database/mongodb/mongoose-transaction.runner"
+import { sharedRazorpayService } from "@/shared/infrastructure/payment/razorpay.service"
 import { bookingNotificationService } from "@/modules/notification/notification.module"
 import {
   bookingRepository,
@@ -18,7 +18,7 @@ import { vehicleRepository } from "@/modules/vehicle/vehicle.module"
 import {
   vehicleCategoryRepository,
   vehicleClassRepository,
-} from "@/modules/vehicle-catelog/vehicle.module"
+} from "@/modules/vehicle-catalog/vehicle.module"
 import {
   creditWalletUseCase,
   refundWalletUseCase,

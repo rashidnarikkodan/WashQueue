@@ -1,4 +1,4 @@
-import { AuthenticatedRequest } from "@/infrastructure/http/middleware/authenticate"
+import { AuthenticatedRequest } from "@/shared/infrastructure/http/middleware/authenticate"
 
 export interface IStationStepParser<T> {
   supports(step: number): boolean

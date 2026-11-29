@@ -2,8 +2,8 @@ import { AssignIssueDTO } from "../dtos/issue.dto"
 import { IAssignIssueUseCase } from "../interfaces/issue-usecases.interface"
 import { Issue } from "../../domain/entities/Issue"
 import { IIssueRepository } from "../../domain/repositories/issue.repository.interface"
-import { NotFoundError } from "@/common/errors/not-found-error"
-import { BadRequestError } from "@/common/errors/bad-request-error"
+import { NotFoundError } from "@/shared/domain/errors/not-found-error"
+import { BadRequestError } from "@/shared/domain/errors/bad-request-error"
 
 export class AssignIssueUseCase implements IAssignIssueUseCase {
   constructor(private readonly issueRepository: IIssueRepository) {}

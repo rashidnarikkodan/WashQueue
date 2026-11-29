@@ -2,8 +2,8 @@ import { IStationRepository } from "../../domain/repositories/station.repository
 import { ITimeWindowRepository } from "../../domain/repositories/time-window.repository"
 import { EnsureBookingHorizonService } from "../services/ensure-booking-horizon.service"
 import { AvailableTimeWindowsResponseDTO, TimeWindowDTO } from "../dtos/available-time-windows.dto"
-import { AppError } from "@/common/errors/app-error"
-import { HTTP_STATUS } from "@/common/constants/http.constants"
+import { AppError } from "@/shared/domain/errors/app-error"
+import { HTTP_STATUS } from "@/shared/constants/http.constants"
 import { IGetAvailableTimeWindowsUseCase } from "../interfaces/station-usecases.interface"
 
 export class GetAvailableTimeWindowsUseCase implements IGetAvailableTimeWindowsUseCase {

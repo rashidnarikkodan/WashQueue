@@ -1,4 +1,4 @@
-import { NotFoundError } from "@/common/errors/not-found-error"
+import { NotFoundError } from "@/shared/domain/errors/not-found-error"
 import { IOwnerRepository } from "@/modules/owner/domain/repositories/owner.repository"
 import { ISettlementRepository } from "../../domain/repositories/settlement.repository.interface"
 import { OwnerEarningsSummaryDTO } from "../dtos/settlement.dto"

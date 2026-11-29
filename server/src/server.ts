@@ -1,16 +1,16 @@
 import "dotenv/config"
 import app from "./app"
-import env from "./configs/env.config"
-import connectDB from "./infrastructure/database/mongodb/connection"
-import logger from "./configs/logger.config"
-import redis from "./infrastructure/cache/redis.client"
-import { startReservationCleanupJob } from "./infrastructure/jobs/reservation-cleanup.job"
-import { startNoShowCleanupJob } from "./infrastructure/jobs/no-show-cleanup.job"
-import { startProcessPendingSettlementsJob } from "./infrastructure/jobs/process-pending-settlements.job"
+import env from "./shared/config/env.config"
+import connectDB from "./shared/infrastructure/database/mongodb/connection"
+import logger from "./shared/config/logger.config"
+import redis from "./shared/infrastructure/cache/redis.client"
+import { startReservationCleanupJob } from "./shared/infrastructure/jobs/reservation-cleanup.job"
+import { startNoShowCleanupJob } from "./shared/infrastructure/jobs/no-show-cleanup.job"
+import { startProcessPendingSettlementsJob } from "./shared/infrastructure/jobs/process-pending-settlements.job"
 
 import { createServer } from "http"
-import { SocketServerService } from "./infrastructure/websocket/socket-server.service"
-import { initializeQdrant } from "./infrastructure/database/qdrant/connect"
+import { SocketServerService } from "./shared/infrastructure/websocket/socket-server.service"
+import { initializeQdrant } from "./shared/infrastructure/database/qdrant/connect"
 
 async function startServer() {
   try {

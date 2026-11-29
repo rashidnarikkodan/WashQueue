@@ -1,6 +1,6 @@
 import { Request, Response } from "express"
-import success from "@/common/utils/success"
-import { HTTP_STATUS } from "@/common/constants/http.constants"
+import success from "@/shared/utils/success"
+import { HTTP_STATUS } from "@/shared/constants/http.constants"
 import { IAskKnowledgeUseCase } from "../application/interfaces/chat.usecases"
 
 export class ChatController {

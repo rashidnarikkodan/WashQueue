@@ -2,9 +2,9 @@ import { IUserRepository } from "../../domain/repositories/user.repository"
 import { User } from "../../domain/entities/User"
 import { UpdateUserInput } from "../dto/update-user.dto"
 import { IUpdateUserUseCase } from "../interfaces/user-usecases.interfaces"
-import { ICacheService } from "@/core/application/interfaces/cache.interface"
-import { ForbiddenError } from "@/common/errors/forbidden-error"
-import { ROLE } from "@/common/constants/role.constants"
+import { ICacheService } from "@/shared/application/interfaces/cache.interface"
+import { ForbiddenError } from "@/shared/domain/errors/forbidden-error"
+import { ROLE } from "@/shared/constants/role.constants"
 
 const BLOCKED_USER_TTL_SECONDS = 30 * 24 * 60 * 60
 

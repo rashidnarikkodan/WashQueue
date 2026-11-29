@@ -21,7 +21,7 @@ import {
   PaymentMethod,
 } from "@/modules/booking/domain/entities/Booking"
 import { BookingResponseDTO } from "@/modules/booking/application/dtos/booking-response.dto"
-import { AppError } from "@/common/errors/app-error"
+import { AppError } from "@/shared/domain/errors/app-error"
 
 describe("AdvanceBookingStatusUseCase", () => {
   let bookingRepository: Mocked<IBookingRepository>

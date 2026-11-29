@@ -18,7 +18,7 @@ import { IUser } from "@/modules/user/infrastructure/model/user.model"
 import { IOwner } from "@/modules/owner/infrastructure/model/owner.model"
 import { IManagerAssignment } from "@/modules/manager/infrastructure/models/manager-assignment.model"
 import { IReview } from "@/modules/review/infrastructure/models/review.model"
-import { ROLE } from "@/common/constants/role.constants"
+import { ROLE } from "@/shared/constants/role.constants"
 
 interface AggregatedBookingRecord {
   _id: unknown

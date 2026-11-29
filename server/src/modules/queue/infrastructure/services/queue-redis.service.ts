@@ -1,5 +1,5 @@
-import redis from "@/infrastructure/cache/redis.client"
-import logger from "@/configs/logger.config"
+import redis from "@/shared/infrastructure/cache/redis.client"
+import logger from "@/shared/config/logger.config"
 import { Booking, BookingStatus } from "@/modules/booking/domain/entities/Booking"
 import { IBookingQueueService } from "../../application/interfaces/booking-queue.interface"
 import {

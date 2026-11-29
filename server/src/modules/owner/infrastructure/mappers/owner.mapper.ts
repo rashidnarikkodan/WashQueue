@@ -1,6 +1,6 @@
 import { IOwner } from "../model/owner.model"
 import { Owner } from "../../domain/entities/Owner"
-import { IMapper } from "@/core/domain/repository.interface"
+import { IMapper } from "@/shared/domain/repository.interface"
 import { Types } from "mongoose"
 
 export class OwnerMapper implements IMapper<Owner, IOwner> {

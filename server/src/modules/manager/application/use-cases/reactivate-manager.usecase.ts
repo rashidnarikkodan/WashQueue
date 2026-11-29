@@ -1,5 +1,5 @@
-import { NotFoundError } from "@/common/errors/not-found-error"
-import { ForbiddenError } from "@/common/errors/forbidden-error"
+import { NotFoundError } from "@/shared/domain/errors/not-found-error"
+import { ForbiddenError } from "@/shared/domain/errors/forbidden-error"
 import { IManagerAssignmentRepository } from "../../domain/repositories/manager-assignment.repository"
 import { ManagerAssignment } from "../../domain/entities/ManagerAssignment"
 import { IReactivateManagerUseCase } from "../interfaces/manager-usecases.interface"

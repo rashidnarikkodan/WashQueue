@@ -1,5 +1,5 @@
 import { Types } from "mongoose"
-import { IMapper } from "@/core/domain/repository.interface"
+import { IMapper } from "@/shared/domain/repository.interface"
 import { Issue, IssueProps } from "../../domain/entities/Issue"
 import { IssueStatus } from "../../domain/value-objects/issue-status.vo"
 import { IssuePriority } from "../../domain/value-objects/issue-priority.vo"

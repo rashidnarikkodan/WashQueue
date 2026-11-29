@@ -1,5 +1,5 @@
 import { Types } from "mongoose"
-import { IMapper } from "@/core/domain/repository.interface"
+import { IMapper } from "@/shared/domain/repository.interface"
 import { Settlement } from "../../domain/entities/Settlement"
 import { ISettlementDocument } from "../models/settlement.model"
 

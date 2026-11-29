@@ -1,4 +1,4 @@
-import { NotFoundError } from "@/common/errors/not-found-error"
+import { NotFoundError } from "@/shared/domain/errors/not-found-error"
 import { IReviewRepository } from "../../domain/repositories/review.repository.interface"
 import { ReviewResponseDTO } from "../dtos/review.dto"
 import { IGetReviewByIdUseCase } from "../interfaces/review-usecases.interface"

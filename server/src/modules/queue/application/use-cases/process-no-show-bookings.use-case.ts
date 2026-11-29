@@ -1,5 +1,5 @@
 import { IProcessNoShowBookingsUseCase } from "../interfaces/queue-usecases.interface"
-import logger from "@/configs/logger.config"
+import logger from "@/shared/config/logger.config"
 import { BookingStatus } from "@/modules/booking/domain/entities/Booking"
 import { IBookingRepository } from "@/modules/booking/domain/repositories/booking.repository"
 import { IBookingStatusLogRepository } from "@/modules/booking/domain/repositories/booking-status-log.repository"

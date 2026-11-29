@@ -114,7 +114,7 @@ export const QrCameraScanner: React.FC<QrCameraScannerProps> = ({
 
   const handleDecodedText = useCallback(
     (decodedText: string) => {
-      console.log("🎯 [QR Scanner] QR Code Detected in Camera Feed:", {
+      console.log("[QR Scanner] QR Code Detected in Camera Feed:", {
         rawPayload: decodedText,
         detectedAt: new Date().toISOString(),
       })

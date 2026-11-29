@@ -3,8 +3,8 @@ import { IEscalateIssueUseCase } from "../interfaces/issue-usecases.interface"
 import { Issue } from "../../domain/entities/Issue"
 import { IIssueRepository } from "../../domain/repositories/issue.repository.interface"
 import { INotificationDispatcherService } from "@/modules/notification/notification.module"
-import { NotFoundError } from "@/common/errors/not-found-error"
-import { BadRequestError } from "@/common/errors/bad-request-error"
+import { NotFoundError } from "@/shared/domain/errors/not-found-error"
+import { BadRequestError } from "@/shared/domain/errors/bad-request-error"
 
 export class EscalateIssueUseCase implements IEscalateIssueUseCase {
   constructor(

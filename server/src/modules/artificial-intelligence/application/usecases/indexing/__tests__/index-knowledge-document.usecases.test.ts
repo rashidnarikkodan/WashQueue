@@ -3,7 +3,7 @@ import {
   IndexKnowledgeDocumentUseCase,
   generateChunkPointId,
 } from "../index-knowledge-document.usecases"
-import { NotFoundError } from "@/common/errors/not-found-error"
+import { NotFoundError } from "@/shared/domain/errors/not-found-error"
 import KnowledgeDocument from "../../../../domain/entities/KnowledgeDocument.entity"
 import type { IKnowledgeDocumentRepository } from "../../../../domain/repositories/knowledge-document.repository"
 import type { IEmbeddingProvider } from "../../../ports/ai-provider.interface"
