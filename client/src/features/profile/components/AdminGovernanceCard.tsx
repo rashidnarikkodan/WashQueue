@@ -25,7 +25,7 @@ export default function AdminGovernanceCard({
 
         <span className="flex items-center gap-1.5 px-3 py-1 sm:px-4 sm:py-2 rounded-full text-[11px] sm:text-xs font-bold uppercase tracking-wider bg-primary/10 text-primary border border-primary/20 w-fit">
           <ShieldCheck className="w-3.5 h-3.5" />
-          {adminTier || "Super Administrator"}
+          {adminTier || "Administrator"}
         </span>
       </div>
 
@@ -34,7 +34,7 @@ export default function AdminGovernanceCard({
           SECURITY CLEARANCE & SCOPE
         </span>
         <p className="text-base sm:text-lg lg:text-xl font-black text-foreground tracking-tight">
-          {securityClearance || "Level 5 - Unrestricted System Operations"}
+          {securityClearance || "Full System Access"}
         </p>
       </div>
 
@@ -46,7 +46,7 @@ export default function AdminGovernanceCard({
           <div className="flex items-center gap-2">
             <Cpu className="w-4 h-4 text-primary" />
             <p className="text-sm sm:text-base font-semibold text-foreground">
-              {department || "Platform Infrastructure & Security"}
+              {department || "Platform Administration"}
             </p>
           </div>
         </div>

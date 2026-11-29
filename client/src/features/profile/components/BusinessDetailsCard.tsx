@@ -52,7 +52,7 @@ export default function BusinessDetailsCard({
           REGISTERED BUSINESS BRAND
         </span>
         <p className="text-lg sm:text-xl lg:text-2xl font-black text-foreground tracking-tight">
-          {businessName || "WashQueue Partner Operations"}
+          {businessName || "Not provided"}
         </p>
       </div>
 
@@ -62,7 +62,7 @@ export default function BusinessDetailsCard({
             TAX / REGISTRATION ID
           </span>
           <p className="text-sm sm:text-base font-semibold text-foreground">
-            {taxId || "US-TAX-8849201"}
+            {taxId || "Not provided"}
           </p>
         </div>
 
@@ -96,7 +96,7 @@ export default function BusinessDetailsCard({
           <div className="flex items-center gap-2">
             <Building className="w-4 h-4 text-muted-foreground" />
             <p className="text-sm sm:text-base font-semibold text-foreground">
-              {headquarters || "100 Grand Avenue, Suite 400, NY"}
+              {headquarters || "Not provided"}
             </p>
           </div>
         </div>
@@ -108,7 +108,7 @@ export default function BusinessDetailsCard({
           <div className="flex items-center gap-2">
             <Landmark className="w-4 h-4 text-primary" />
             <p className="text-sm sm:text-base font-semibold text-foreground">
-              {payoutAccount || "Chase Bank •••• 4829 (Verified)"}
+              {payoutAccount || "Not configured"}
             </p>
           </div>
         </div>
