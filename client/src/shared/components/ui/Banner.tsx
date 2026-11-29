@@ -84,7 +84,7 @@ export default function Banner({
 
   return (
     <div
-      className={`mb-6 p-4 sm:p-5 rounded-2xl border backdrop-blur-md shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-in fade-in slide-in-from-top-2 duration-300 ${config.container} ${className}`}
+      className={`mb-6 p-4 mt-5 sm:p-5 rounded-2xl border backdrop-blur-md shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-in fade-in slide-in-from-top-2 duration-300 ${config.container} ${className}`}
     >
       <div className="flex items-start sm:items-center gap-3.5 flex-1">
         <div className="relative shrink-0 mt-0.5 sm:mt-0">

@@ -23,10 +23,10 @@ export default function AuthLayout() {
 
   const getLogoColor = () => {
     if (location.pathname === "/login") {
-      return "text-foreground"
+      return "sm:text-background text-forground"
     }
     if (location.pathname === "/signup") {
-      return "text-foreground md:text-primary"
+      return "text-foreground sm:text-primary"
     }
     return "text-primary"
   }

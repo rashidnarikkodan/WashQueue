@@ -444,7 +444,7 @@ export default function SelectInput<T extends string | number = string>({
                         : "cursor-pointer"
                     } ${
                       isSelected
-                        ? "bg-primary/15 text-primary dark:text-cyan-400"
+                        ? "bg-primary/15 text-primary"
                         : isFocused
                           ? "bg-secondary text-foreground"
                           : "text-foreground hover:bg-secondary/60"
