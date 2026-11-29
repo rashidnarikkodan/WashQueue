@@ -9,6 +9,7 @@ import SocialButton from "./SocialButton"
 import Submit from "./Submit"
 import { signupAction } from "../../actions/signup.action"
 import { useAuthStore } from "../../store/auth.store"
+import { clearOtpDraft, saveVerificationContext } from "../../utils/verification-storage"
 import { ROLE, VIEW_MODE } from "../../../../shared/constants/role.const"
 import PasswordStrength from "@/shared/components/ui/PasswordStrength"
 import type { SignupState } from "../../types"
@@ -67,7 +68,8 @@ export default function SignupForm() {
       useAuthStore.setState({
         tempUser: { name: state.name, email: state.email },
       })
-      localStorage.setItem("wq_temp_email", state.email)
+      clearOtpDraft()
+      saveVerificationContext({ email: state.email, name: state.name })
 
       toast.success(state.message || "Registration successful!")
       navigate("/verify-email")

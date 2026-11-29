@@ -12,6 +12,8 @@ export type StationStatus = (typeof StationStatus)[keyof typeof StationStatus]
 
 export const STATION_STATUS = StationStatus
 
+export const MAX_STATIONS_PER_OWNER = 5 as const
+
 export interface OperatingBreak {
   name?: string
   start: string
