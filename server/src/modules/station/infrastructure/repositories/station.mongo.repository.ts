@@ -24,7 +24,7 @@ export class StationMongoRepository
     super(StationModel, new StationMapper())
   }
 
-  async findByOwnerId(ownerId: string): Promise<Station[]> {
+  private async resolveCandidateOwnerIds(ownerId: string): Promise<Types.ObjectId[]> {
     if (!Types.ObjectId.isValid(ownerId)) return []
 
     const candidateOwnerIds: Types.ObjectId[] = [new Types.ObjectId(ownerId)]
@@ -48,14 +48,28 @@ export class StationMongoRepository
         }
       }
     } catch (err) {
-      console.error("Failed to resolve owner in findByOwnerId:", err)
+      console.error("Failed to resolve owner in StationMongoRepository:", err)
     }
+
+    return candidateOwnerIds
+  }
+
+  async findByOwnerId(ownerId: string): Promise<Station[]> {
+    const candidateOwnerIds = await this.resolveCandidateOwnerIds(ownerId)
+    if (candidateOwnerIds.length === 0) return []
 
     const docs = await this.model
       .find({ ownerId: { $in: candidateOwnerIds } })
       .sort({ name: 1 })
       .exec()
     return docs.map((doc) => this.mapper.toDomain(doc))
+  }
+
+  async countByOwnerId(ownerId: string): Promise<number> {
+    const candidateOwnerIds = await this.resolveCandidateOwnerIds(ownerId)
+    if (candidateOwnerIds.length === 0) return 0
+
+    return this.model.countDocuments({ ownerId: { $in: candidateOwnerIds } }).exec()
   }
 
   async findByManagerId(managerId: string): Promise<Station[]> {
