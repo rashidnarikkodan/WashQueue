@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom"
-import { Mail, Shield, Calendar, Ban, Check, Eye } from "lucide-react"
+import { Mail, Shield, Calendar, Eye } from "lucide-react"
 import type { Column } from "@/shared/components/data-table"
 import type { User } from "../types"
 import { ROLE, type RoleType } from "@/shared/constants/role.const"
