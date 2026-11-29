@@ -46,33 +46,13 @@ const addressSchema = z.object({
   pincode: z.string({ message: "Pincode is required" }).trim().min(1, "Pincode cannot be empty"),
 })
 
-export const createStationSchema = z.object({
-  name: z
-    .string({ message: "Station name is required" })
-    .trim()
-    .min(2, "Station name must be at least 2 characters"),
-  description: z.string().trim().optional().or(z.literal("")),
-  contact: z.preprocess(preprocessJson, contactSchema),
-  location: z.preprocess(preprocessJson, locationSchema),
-  address: z.preprocess(preprocessJson, addressSchema),
-  images: z.preprocess(preprocessJson, z.array(imageSchema).optional().default([])),
-})
-
-const step1Schema = z.object({
-  step: z.literal(1),
-  name: z
-    .string({ message: "Station name is required" })
-    .trim()
-    .min(2, "Station name must be at least 2 characters")
-    .optional(),
-  description: z.string().trim().optional().or(z.literal("")),
-  contact: z.preprocess(preprocessJson, contactSchema.optional()),
-  location: z.preprocess(preprocessJson, locationSchema.optional()),
-  address: z.preprocess(preprocessJson, addressSchema.optional()),
-  images: z.preprocess(preprocessJson, z.array(imageSchema).optional()),
-  deletedImagePublicIds: z.preprocess(preprocessJson, z.array(z.string()).optional()),
-  status: z.nativeEnum(StationStatus).optional(),
-})
+const preprocessBoolean = (val: unknown) => {
+  if (typeof val === "string") {
+    if (val === "true" || val === "1") return true
+    if (val === "false" || val === "0") return false
+  }
+  return val
+}
 
 const operatingHourSchema = z.object({
   day: z.string().min(1, "Day is required"),
@@ -116,16 +96,6 @@ const slotConfigurationSchema = z.object({
   ),
 })
 
-const step2Schema = z.object({
-  step: z.literal(2),
-  operatingHours: z.preprocess(
-    preprocessJson,
-    z.array(operatingHourSchema).min(1, "At least one operating hour slot is required")
-  ),
-  holidays: z.preprocess(preprocessJson, z.array(holidaySchema).optional().default([])),
-  slotConfig: z.preprocess(preprocessJson, slotConfigurationSchema),
-})
-
 const pricingEntrySchema = z.object({
   vehicleClassId: z.string().regex(/^[0-9a-fA-F]{24}$/, "Invalid vehicleClassId"),
   halfWashPrice: z.preprocess(
@@ -139,14 +109,6 @@ const pricingEntrySchema = z.object({
   isActive: z.preprocess(
     (val) => (typeof val === "string" ? val === "true" || val === "1" : val),
     z.boolean().optional().default(true)
-  ),
-})
-
-const step3Schema = z.object({
-  step: z.literal(3),
-  pricing: z.preprocess(
-    preprocessJson,
-    z.array(pricingEntrySchema).min(1, "At least one pricing entry is required")
   ),
 })
 
@@ -178,34 +140,59 @@ const extraServiceInputSchema = z.object({
   ),
 })
 
-const step4Schema = z.object({
-  step: z.literal(4),
+export const createStationSchema = z.object({
+  name: z
+    .string({ message: "Station name is required" })
+    .trim()
+    .min(2, "Station name must be at least 2 characters"),
+  description: z.string().trim().optional().or(z.literal("")),
+  contact: z.preprocess(preprocessJson, contactSchema),
+  location: z.preprocess(preprocessJson, locationSchema),
+  address: z.preprocess(preprocessJson, addressSchema),
+  images: z.preprocess(preprocessJson, z.array(imageSchema).optional().default([])),
+  operatingHours: z.preprocess(preprocessJson, z.array(operatingHourSchema).optional()),
+  holidays: z.preprocess(preprocessJson, z.array(holidaySchema).optional().default([])),
+  slotConfig: z.preprocess(preprocessJson, slotConfigurationSchema.optional()),
+  pricing: z.preprocess(preprocessJson, z.array(pricingEntrySchema).optional()),
   amenities: z.preprocess(preprocessJson, z.array(z.string()).optional().default([])),
   extraServices: z.preprocess(
     preprocessJson,
     z.array(extraServiceInputSchema).optional().default([])
   ),
+  submitForReview: z.preprocess(preprocessBoolean, z.boolean().optional().default(true)),
 })
 
-const patchBodyPreprocess = (val: unknown) => {
-  if (typeof val === "object" && val !== null) {
-    const body = { ...val } as Record<string, unknown>
-    if ("step" in body && body.step !== undefined && body.step !== null) {
-      if (typeof body.step === "string") {
-        body.step = parseInt(body.step, 10)
-      }
-    } else {
-      body.step = 1
-    }
-    return body
-  }
-  return val
-}
-
-export const patchStationSchema = z.preprocess(
-  patchBodyPreprocess,
-  z.discriminatedUnion("step", [step1Schema, step2Schema, step3Schema, step4Schema])
-)
+export const patchStationSchema = z.object({
+  step: z.preprocess(
+    (val) => (typeof val === "string" ? parseInt(val, 10) : val),
+    z.number().int().min(1).max(4).optional()
+  ),
+  name: z
+    .string({ message: "Station name is required" })
+    .trim()
+    .min(2, "Station name must be at least 2 characters")
+    .optional(),
+  description: z.string().trim().optional().or(z.literal("")),
+  contact: z.preprocess(preprocessJson, contactSchema.optional()),
+  location: z.preprocess(preprocessJson, locationSchema.optional()),
+  address: z.preprocess(preprocessJson, addressSchema.optional()),
+  images: z.preprocess(preprocessJson, z.array(imageSchema).optional()),
+  deletedImagePublicIds: z.preprocess(preprocessJson, z.array(z.string()).optional()),
+  status: z.nativeEnum(StationStatus).optional(),
+  operatingHours: z.preprocess(
+    preprocessJson,
+    z.array(operatingHourSchema).min(1, "At least one operating hour slot is required").optional()
+  ),
+  holidays: z.preprocess(preprocessJson, z.array(holidaySchema).optional()),
+  slotConfig: z.preprocess(preprocessJson, slotConfigurationSchema.optional()),
+  pricing: z.preprocess(
+    preprocessJson,
+    z.array(pricingEntrySchema).min(1, "At least one pricing entry is required").optional()
+  ),
+  amenities: z.preprocess(preprocessJson, z.array(z.string()).optional()),
+  extraServices: z.preprocess(preprocessJson, z.array(extraServiceInputSchema).optional()),
+  submitForReview: z.preprocess(preprocessBoolean, z.boolean().optional()),
+})
 
 export const configureSlotConfigSchema = z.object({
   windowDurationMins: z.preprocess(

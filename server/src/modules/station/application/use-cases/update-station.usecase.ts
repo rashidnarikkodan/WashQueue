@@ -1,35 +1,32 @@
 import { NotFoundError } from "@/shared/domain/errors/not-found-error"
 import { ForbiddenError } from "@/shared/domain/errors/forbidden-error"
+import { AppError } from "@/shared/domain/errors/app-error"
+import { HTTP_STATUS } from "@/shared/constants/http.constants"
 import { IStationRepository } from "../../domain/repositories/station.repository"
 import { IStationPricingRepository } from "../../domain/repositories/station-pricing.repository"
 import { IExtraServiceRepository } from "../../domain/repositories/extra-service.repository"
+import { ISlotConfigRepository } from "../../domain/repositories/slot-config.repository"
 import { UpdateStationInput } from "../dtos/update-station.dto"
 import { StationDetailResponseDto } from "../dtos/get-station.dto"
 import { StationDTOMapper } from "../mappers/station-dto.mapper"
-import { IUpdateStationUseCase } from "../interfaces/station-usecases.interface"
+import {
+  IGenerateTimeWindowsUseCase,
+  IUpdateStationUseCase,
+} from "../interfaces/station-usecases.interface"
 import { IOwnerRepository } from "@/modules/owner/domain/repositories/owner.repository"
 import { IManagerAssignmentRepository } from "@/modules/manager/domain/repositories/manager-assignment.repository"
 import { ManagerPermission } from "@/modules/manager/domain/entities/ManagerAssignment"
 import { IMediaStorage } from "@/shared/application/interfaces/media.interface"
 import { MediaUploadService } from "@/shared/application/services/media-upload.service"
-import { StationImage, StationStatus } from "../../domain/entities/Station"
+import { Station, StationImage, StationStatus } from "../../domain/entities/Station"
 import { ITransactionRunner } from "@/shared/domain/transaction.interface"
-
-const slugify = (text: string): string => {
-  return text
-    .toString()
-    .toLowerCase()
-    .trim()
-    .replace(/[\s_-]+/g, "-")
-    .replace(/[^\w-]+/g, "")
-    .replace(/--+/g, "-")
-    .replace(/^-+|-+$/g, "")
-}
-
-import { ISlotConfigRepository } from "../../domain/repositories/slot-config.repository"
-import { IGenerateTimeWindowsUseCase } from "../interfaces/station-usecases.interface"
-import { SlotConfig } from "../../domain/entities/SlotConfig"
-import { randomUUID } from "node:crypto"
+import { INotificationDispatcherService } from "@/modules/notification/notification.module"
+import {
+  dispatchStationSubmissionNotifications,
+  syncStationExtraServices,
+  upsertStationPricing,
+  upsertStationSlotConfig,
+} from "../services/station-subresources.helper"
 
 export class UpdateStationUseCase implements IUpdateStationUseCase {
   constructor(
@@ -42,8 +39,64 @@ export class UpdateStationUseCase implements IUpdateStationUseCase {
     private readonly managerAssignmentRepository?: IManagerAssignmentRepository,
     private readonly slotConfigRepository?: ISlotConfigRepository,
     private readonly generateTimeWindowsUseCase?: IGenerateTimeWindowsUseCase,
-    private readonly transactionRunner?: ITransactionRunner
+    private readonly transactionRunner?: ITransactionRunner,
+    private readonly notificationDispatcher?: INotificationDispatcherService
   ) {}
+
+  private checkRequiresAdminApproval(station: Station, updates: UpdateStationInput): boolean {
+    if (station.status !== StationStatus.ACTIVE) return false
+    const props = station.getProps()
+
+    const nameChanged = updates.name !== undefined && updates.name.trim() !== props.name.trim()
+    const phoneChanged =
+      updates.contact?.phone !== undefined &&
+      updates.contact.phone.trim() !== (props.contact?.phone || "").trim()
+    const emailChanged =
+      updates.contact?.email !== undefined &&
+      updates.contact.email.trim() !== (props.contact?.email || "").trim()
+    const locationChanged =
+      (updates.location?.latitude !== undefined &&
+        updates.location.latitude !== props.location?.latitude) ||
+      (updates.location?.longitude !== undefined &&
+        updates.location.longitude !== props.location?.longitude)
+
+    const addr = updates.address
+    const addressChanged =
+      (addr?.street !== undefined && addr.street.trim() !== (props.address?.street || "").trim()) ||
+      (addr?.city !== undefined && addr.city.trim() !== (props.address?.city || "").trim()) ||
+      (addr?.state !== undefined && addr.state.trim() !== (props.address?.state || "").trim()) ||
+      (addr?.country !== undefined &&
+        addr.country.trim() !== (props.address?.country || "").trim()) ||
+      (addr?.pincode !== undefined && addr.pincode.trim() !== (props.address?.pincode || "").trim())
+
+    const imagesChanged =
+      updates.images !== undefined ||
+      Boolean(updates.deletedImagePublicIds && updates.deletedImagePublicIds.length > 0) ||
+      Boolean(updates.newFiles && updates.newFiles.length > 0)
+
+    const slotConfigChanged =
+      (updates.slotConfig?.bays !== undefined &&
+        updates.slotConfig.bays !== props.slotConfig?.bays) ||
+      (updates.slotConfig?.windowDurationMins !== undefined &&
+        updates.slotConfig.windowDurationMins !== props.slotConfig?.windowDurationMins) ||
+      (updates.slotConfig?.capacityPerWindow !== undefined &&
+        updates.slotConfig.capacityPerWindow !== props.slotConfig?.capacityPerWindow)
+
+    const pricingChanged = Boolean(updates.pricing && updates.pricing.length > 0)
+    const extraServicesChanged = Boolean(updates.extraServices && updates.extraServices.length > 0)
+
+    return (
+      nameChanged ||
+      phoneChanged ||
+      emailChanged ||
+      locationChanged ||
+      addressChanged ||
+      imagesChanged ||
+      slotConfigChanged ||
+      pricingChanged ||
+      extraServicesChanged
+    )
+  }
 
   async execute(
     stationId: string,
@@ -84,91 +137,22 @@ export class UpdateStationUseCase implements IUpdateStationUseCase {
     }
 
     const runUpdateWork = async (session?: unknown) => {
-      if (station.status === StationStatus.ACTIVE) {
-        const props = station.getProps()
-        let requiresAdminApproval = false
-
-        if (updates.step === 1) {
-          const nameChanged =
-            updates.name !== undefined && updates.name.trim() !== props.name.trim()
-          const phoneChanged =
-            updates.contact?.phone !== undefined &&
-            updates.contact.phone.trim() !== (props.contact?.phone || "").trim()
-          const emailChanged =
-            updates.contact?.email !== undefined &&
-            updates.contact.email.trim() !== (props.contact?.email || "").trim()
-
-          const latChanged =
-            updates.location?.latitude !== undefined &&
-            updates.location.latitude !== props.location?.latitude
-          const lngChanged =
-            updates.location?.longitude !== undefined &&
-            updates.location.longitude !== props.location?.longitude
-          const locationChanged = latChanged || lngChanged
-
-          const streetChanged =
-            updates.address?.street !== undefined &&
-            updates.address.street.trim() !== (props.address?.street || "").trim()
-          const cityChanged =
-            updates.address?.city !== undefined &&
-            updates.address.city.trim() !== (props.address?.city || "").trim()
-          const stateChanged =
-            updates.address?.state !== undefined &&
-            updates.address.state.trim() !== (props.address?.state || "").trim()
-          const countryChanged =
-            updates.address?.country !== undefined &&
-            updates.address.country.trim() !== (props.address?.country || "").trim()
-          const pincodeChanged =
-            updates.address?.pincode !== undefined &&
-            updates.address.pincode.trim() !== (props.address?.pincode || "").trim()
-          const addressChanged =
-            streetChanged || cityChanged || stateChanged || countryChanged || pincodeChanged
-
-          const imagesChanged =
-            updates.images !== undefined ||
-            Boolean(updates.deletedImagePublicIds && updates.deletedImagePublicIds.length > 0) ||
-            Boolean(updates.newFiles && updates.newFiles.length > 0)
-
-          if (
-            nameChanged ||
-            phoneChanged ||
-            emailChanged ||
-            locationChanged ||
-            addressChanged ||
-            imagesChanged
-          ) {
-            requiresAdminApproval = true
-          }
-        } else if (updates.step === 2) {
-          const baysChanged =
-            updates.slotConfig?.bays !== undefined &&
-            updates.slotConfig.bays !== props.slotConfig?.bays
-          const windowDurationChanged =
-            updates.slotConfig?.windowDurationMins !== undefined &&
-            updates.slotConfig.windowDurationMins !== props.slotConfig?.windowDurationMins
-          const capacityChanged =
-            updates.slotConfig?.capacityPerWindow !== undefined &&
-            updates.slotConfig.capacityPerWindow !== props.slotConfig?.capacityPerWindow
-
-          if (baysChanged || windowDurationChanged || capacityChanged) {
-            requiresAdminApproval = true
-          }
-        } else if (updates.step === 3) {
-          if (updates.pricing && updates.pricing.length > 0) {
-            requiresAdminApproval = true
-          }
-        } else if (updates.step === 4) {
-          if (updates.extraServices && updates.extraServices.length > 0) {
-            requiresAdminApproval = true
-          }
-        }
-
-        if (requiresAdminApproval) {
-          station.updateStatus(StationStatus.PENDING_REVIEW)
-        }
+      if (this.checkRequiresAdminApproval(station, updates)) {
+        station.updateStatus(StationStatus.PENDING_REVIEW)
       }
 
-      if (updates.step === 1) {
+      const hasBasicUpdates =
+        updates.name !== undefined ||
+        updates.description !== undefined ||
+        updates.contact !== undefined ||
+        updates.location !== undefined ||
+        updates.address !== undefined ||
+        updates.images !== undefined ||
+        Boolean(updates.newFiles && updates.newFiles.length > 0) ||
+        Boolean(updates.deletedImagePublicIds && updates.deletedImagePublicIds.length > 0) ||
+        updates.status !== undefined
+
+      if (hasBasicUpdates) {
         if (
           updates.deletedImagePublicIds &&
           updates.deletedImagePublicIds.length > 0 &&
@@ -219,148 +203,70 @@ export class UpdateStationUseCase implements IUpdateStationUseCase {
         if (updates.status) {
           station.updateStatus(updates.status)
         }
-        await this.stationRepository.save(station)
-      } else if (updates.step === 2) {
+      }
+
+      const hasAvailabilityUpdates =
+        updates.operatingHours !== undefined ||
+        updates.holidays !== undefined ||
+        updates.slotConfig !== undefined
+
+      if (hasAvailabilityUpdates) {
+        const props = station.getProps()
         station.updateAvailability({
-          operatingHours: updates.operatingHours,
-          holidays: updates.holidays ?? [],
-          slotConfig: updates.slotConfig,
+          operatingHours: updates.operatingHours ?? props.operatingHours,
+          holidays: updates.holidays ?? props.holidays ?? [],
+          slotConfig: updates.slotConfig ?? props.slotConfig,
         })
-        await this.stationRepository.save(station)
 
         if (updates.slotConfig && this.slotConfigRepository) {
-          const existingConfig = await this.slotConfigRepository.findByStationId(stationId)
-          const now = new Date()
-          const configToSave = new SlotConfig({
-            id: existingConfig?.id || randomUUID(),
-            stationId,
-            bays: updates.slotConfig.bays,
-            windowDurationMins: updates.slotConfig.windowDurationMins,
-            capacityPerWindow: updates.slotConfig.capacityPerWindow,
-            walkInReservedSlots: updates.slotConfig.walkInReservedSlots,
-            maxAdvanceBookingDays: updates.slotConfig.maxAdvanceBookingDays,
-            allowWalkIns: updates.slotConfig.allowWalkIns,
-            createdAt: existingConfig?.createdAt || now,
-            updatedAt: now,
-          })
-          await this.slotConfigRepository.save(configToSave)
+          await upsertStationSlotConfig(this.slotConfigRepository, stationId, updates.slotConfig)
         }
+      }
 
-        if (this.generateTimeWindowsUseCase) {
-          await this.generateTimeWindowsUseCase.execute(stationId, true)
-        }
-      } else if (updates.step === 3) {
-        if (updates.pricing && Array.isArray(updates.pricing)) {
-          for (const priceEntry of updates.pricing) {
-            await this.stationPricingRepository.upsertByStationAndClass(
-              stationId,
-              priceEntry.vehicleClassId,
-              {
-                halfWashPrice: priceEntry.halfWashPrice,
-                fullWashPrice: priceEntry.fullWashPrice,
-                isActive: priceEntry.isActive,
-              },
-              session
-            )
-          }
-        }
-      } else if (updates.step === 4) {
-        if (updates.amenities) {
-          station.updateAmenities(updates.amenities)
-          await this.stationRepository.save(station)
-        }
+      if (updates.amenities !== undefined) {
+        station.updateAmenities(updates.amenities)
+      }
 
-        if (updates.extraServices && Array.isArray(updates.extraServices)) {
-          const existingExtraServices = await this.extraServiceRepository.findByStationId(
-            stationId,
-            session
+      if (updates.submitForReview) {
+        if (station.status !== StationStatus.DRAFT && station.status !== StationStatus.REJECTED) {
+          throw new AppError(
+            "Only draft or rejected stations can be submitted for review",
+            HTTP_STATUS.BAD_REQUEST
           )
-          const activeServices = updates.extraServices.filter((s) => !s.isDeleted)
-
-          const seenNames = new Set<string>()
-          const seenSlugs = new Set<string>()
-
-          for (const serviceInput of activeServices) {
-            const nameKey = serviceInput.name.toLowerCase().trim()
-            let slugVal = serviceInput.slug || slugify(serviceInput.name)
-
-            if (seenSlugs.has(slugVal)) {
-              slugVal = `${slugVal}-${seenSlugs.size + 1}`
-              serviceInput.slug = slugVal
-            }
-
-            seenNames.add(nameKey)
-            seenSlugs.add(slugVal)
-          }
-
-          const processedIds = new Set<string>()
-
-          for (const serviceInput of updates.extraServices) {
-            const generatedSlug = serviceInput.slug || slugify(serviceInput.name)
-            const nameKey = serviceInput.name.toLowerCase().trim()
-
-            if (serviceInput.isDeleted) {
-              const existing = serviceInput.id
-                ? existingExtraServices.find((e) => e.id === serviceInput.id)
-                : existingExtraServices.find(
-                    (e) =>
-                      !processedIds.has(e.id) &&
-                      (e.getProps().slug === generatedSlug ||
-                        e.getProps().name.toLowerCase().trim() === nameKey)
-                  )
-
-              if (existing) {
-                processedIds.add(existing.id)
-                await this.extraServiceRepository.delete(existing.id, session)
-              }
-            } else {
-              const existing = serviceInput.id
-                ? existingExtraServices.find((e) => e.id === serviceInput.id)
-                : existingExtraServices.find(
-                    (e) =>
-                      !processedIds.has(e.id) &&
-                      (e.getProps().slug === generatedSlug ||
-                        e.getProps().name.toLowerCase().trim() === nameKey)
-                  )
-
-              if (existing) {
-                processedIds.add(existing.id)
-                await this.extraServiceRepository.update(
-                  existing.id,
-                  {
-                    name: serviceInput.name,
-                    slug: generatedSlug,
-                    description: serviceInput.description,
-                    pricing: serviceInput.pricing,
-                    isActive: serviceInput.isActive,
-                  },
-                  session
-                )
-              } else {
-                const created = await this.extraServiceRepository.save(
-                  {
-                    stationId,
-                    name: serviceInput.name,
-                    slug: generatedSlug,
-                    description: serviceInput.description,
-                    pricing: serviceInput.pricing,
-                    isActive: serviceInput.isActive,
-                  },
-                  session
-                )
-                if (created && created.id) {
-                  processedIds.add(created.id)
-                }
-              }
-            }
-          }
-
-          for (const existing of existingExtraServices) {
-            if (!processedIds.has(existing.id)) {
-              await this.extraServiceRepository.delete(existing.id, session)
-            }
-          }
         }
+        station.submit()
+      }
+
+      if (
+        hasBasicUpdates ||
+        hasAvailabilityUpdates ||
+        updates.amenities !== undefined ||
+        updates.submitForReview ||
+        station.status === StationStatus.PENDING_REVIEW
+      ) {
+        await this.stationRepository.save(station)
+      }
+
+      if (hasAvailabilityUpdates && this.generateTimeWindowsUseCase) {
+        await this.generateTimeWindowsUseCase.execute(stationId, true)
+      }
+
+      if (updates.pricing && Array.isArray(updates.pricing)) {
+        await upsertStationPricing(
+          this.stationPricingRepository,
+          stationId,
+          updates.pricing,
+          session
+        )
+      }
+
+      if (updates.extraServices && Array.isArray(updates.extraServices)) {
+        await syncStationExtraServices(
+          this.extraServiceRepository,
+          stationId,
+          updates.extraServices,
+          session
+        )
       }
     }
 
@@ -373,6 +279,15 @@ export class UpdateStationUseCase implements IUpdateStationUseCase {
     const updatedStation = await this.stationRepository.findById(stationId)
     if (!updatedStation) {
       throw new NotFoundError("Station not found after update")
+    }
+
+    if (updates.submitForReview && owner?.id) {
+      await dispatchStationSubmissionNotifications(this.notificationDispatcher, {
+        userId,
+        ownerId: owner.id,
+        stationId: updatedStation.id,
+        stationName: updatedStation.name,
+      })
     }
 
     const pricing = await this.stationPricingRepository.findByStationId(stationId)
