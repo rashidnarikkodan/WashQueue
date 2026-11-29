@@ -60,7 +60,7 @@ const CustomTooltip: React.FC<CustomTooltipProps> = ({ active, payload, label })
   return null
 }
 
-export const RevenueTrendChart: React.FC<RevenueTrendChartProps> = ({
+const RevenueTrendChartBase: React.FC<RevenueTrendChartProps> = ({
   data,
   metricType = "revenue",
   height = 280,
@@ -235,5 +235,7 @@ export const RevenueTrendChart: React.FC<RevenueTrendChartProps> = ({
     </div>
   )
 }
+
+export const RevenueTrendChart = React.memo(RevenueTrendChartBase)
 
 export default RevenueTrendChart

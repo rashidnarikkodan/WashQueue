@@ -1,15 +1,6 @@
-export interface BookingConfirmationEmailParams {
-  customerName: string
-  bookingNumber: string
-  stationName: string
-  serviceType: string
-  scheduledDate: string
-  scheduledTime: string
-  totalAmount: number
-  paymentMethod: string
-  paymentStatus: string
-  bookingUrl?: string
-}
+import type { BookingConfirmationEmailParams } from "@/shared/application/interfaces/mail.interface"
+
+export type { BookingConfirmationEmailParams }
 
 export const getBookingConfirmationEmailHtml = (params: BookingConfirmationEmailParams): string => {
   const {

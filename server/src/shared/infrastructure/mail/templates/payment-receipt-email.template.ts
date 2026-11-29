@@ -1,15 +1,6 @@
-export interface PaymentReceiptEmailParams {
-  customerName: string
-  transactionId: string
-  amount: number
-  paymentMethod: string
-  paymentStatus?: string
-  date: string
-  description: string
-  bookingNumber?: string
-  stationName?: string
-  receiptUrl?: string
-}
+import type { PaymentReceiptEmailParams } from "@/shared/application/interfaces/mail.interface"
+
+export type { PaymentReceiptEmailParams }
 
 export const getPaymentReceiptEmailHtml = (params: PaymentReceiptEmailParams): string => {
   const {

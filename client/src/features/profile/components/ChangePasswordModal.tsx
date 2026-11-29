@@ -146,7 +146,7 @@ export default function ChangePasswordModal({ isOpen, onClose }: ChangePasswordM
 
       {isGoogleAccount ? (
         <div className="p-4 sm:p-6 space-y-4 sm:space-y-5 text-left">
-          <div className="p-3.5 sm:p-4 rounded-xl sm:rounded-2xl bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs sm:text-sm space-y-1.5 sm:space-y-2">
+          <div className="p-3.5 sm:p-4 rounded-xl sm:rounded-2xl bg-primary/10 border border-primary/20 text-primary text-xs sm:text-sm space-y-1.5 sm:space-y-2">
             <h4 className="font-bold text-foreground">Google Managed Account</h4>
             <p className="leading-relaxed text-muted-foreground text-xs sm:text-sm">
               Your account is authenticated via Google OAuth 2.0 Single Sign-On. Passwords and

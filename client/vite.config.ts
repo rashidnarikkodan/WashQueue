@@ -17,4 +17,28 @@ export default defineConfig({
   optimizeDeps: {
     include: ["recharts"],
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (
+            id.includes("node_modules/react/") ||
+            id.includes("node_modules/react-dom/") ||
+            id.includes("node_modules/react-router")
+          ) {
+            return "react-vendor"
+          }
+          if (id.includes("node_modules/recharts")) {
+            return "charts-vendor"
+          }
+          if (id.includes("node_modules/maplibre-gl")) {
+            return "map-vendor"
+          }
+          if (id.includes("node_modules/socket.io-client")) {
+            return "socket-vendor"
+          }
+        },
+      },
+    },
+  },
 })

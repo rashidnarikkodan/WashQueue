@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
-import { MailService } from "../services/mail.service"
+import { MailService } from "../mail.service"
 import {
   getBookingConfirmationEmailHtml,
   getPaymentReceiptEmailHtml,

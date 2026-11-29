@@ -123,8 +123,8 @@ const Sidebar = ({ items }: Props) => {
           overflow-y-auto
           scrollbar-none
 
-          md:w-[76px]
-          md:hover:w-[280px]
+          md:w-[68px]
+          md:hover:w-[250px]
           md:translate-x-0
 
           ${isOpenMobile ? "w-[240px] translate-x-0" : "-translate-x-full w-[240px] md:translate-x-0"}

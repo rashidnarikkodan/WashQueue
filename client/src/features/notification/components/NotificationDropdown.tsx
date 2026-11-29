@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, useMemo, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { Bell, CheckCheck, Settings } from "lucide-react"
 
+import { useShallow } from "zustand/react/shallow"
 import { useNotificationStore } from "../store/notification.store"
 import { useAuthStore } from "@/features/auth/store/auth.store"
 import { ROLE, VIEW_MODE } from "@/shared/constants/role.const"
@@ -18,7 +19,9 @@ import { SOCKET_EVENTS } from "@/shared/constants/socket.const"
 
 export function NotificationDropdown() {
   const navigate = useNavigate()
-  const { user, activeViewMode } = useAuthStore()
+  const { user, activeViewMode } = useAuthStore(
+    useShallow((s) => ({ user: s.user, activeViewMode: s.activeViewMode }))
+  )
   const {
     notifications,
     unreadCount,
@@ -29,7 +32,19 @@ export function NotificationDropdown() {
     markAllAsRead,
     markAsActioned,
     addNotification,
-  } = useNotificationStore()
+  } = useNotificationStore(
+    useShallow((s) => ({
+      notifications: s.notifications,
+      unreadCount: s.unreadCount,
+      isLoading: s.isLoading,
+      fetchNotifications: s.fetchNotifications,
+      fetchUnreadCount: s.fetchUnreadCount,
+      markAsRead: s.markAsRead,
+      markAllAsRead: s.markAllAsRead,
+      markAsActioned: s.markAsActioned,
+      addNotification: s.addNotification,
+    }))
+  )
 
   const [isOpen, setIsOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")

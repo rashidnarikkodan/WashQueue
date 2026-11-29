@@ -1,3 +1,4 @@
+import { memo } from "react"
 import { Check } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 import type { Vehicle } from "../types"
@@ -77,6 +78,8 @@ const VehicleCard = ({
         <img
           src={displayImage}
           alt={`${vehicle.brand} ${vehicle.model}`}
+          loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
 
@@ -177,4 +180,4 @@ const VehicleCard = ({
   )
 }
 
-export default VehicleCard
+export default memo(VehicleCard)

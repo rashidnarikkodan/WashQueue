@@ -12,7 +12,7 @@ import { OwnerController } from "./presentation/owner.controller"
 import { createOwnerRouter } from "./presentation/owner.routes"
 import { StorageFactory } from "@/shared/infrastructure/storage/storage.factory"
 import { MediaUploadService } from "@/shared/application/services/media-upload.service"
-import { MailService } from "@/shared/application/services/mail.service"
+import { MailService } from "@/shared/infrastructure/mail/mail.service"
 import { razorpayXPayoutProvider } from "@/shared/infrastructure/payment/razorpayx-payout.service"
 import { OnboardingStepRequestMapper } from "./application/mappers/onboarding-step.mapper"
 

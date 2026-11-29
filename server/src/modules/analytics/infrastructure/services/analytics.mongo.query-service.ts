@@ -382,7 +382,7 @@ export class AnalyticsMongoQueryService implements IAnalyticsQueryService {
             $sum: { $cond: [{ $eq: ["$status", "APPROVED"] }, 1, 0] },
           },
           pendingApprovals: {
-            $sum: { $cond: [{ $eq: ["$status", "PENDING_APPROVAL"] }, 1, 0] },
+            $sum: { $cond: [{ $eq: ["$status", "PENDING_REVIEW"] }, 1, 0] },
           },
         },
       },

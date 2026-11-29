@@ -183,19 +183,6 @@ export default function VehicleCatelog() {
   const selectFilters = useMemo(
     () => [
       {
-        id: "categoryFilter",
-        label: "Filter by Category",
-        value: selectedCategoryId,
-        onChange: (val: string) => {
-          setSelectedCategoryId(val)
-          setPage(1)
-        },
-        options: [
-          { label: "All Categories", value: "ALL" },
-          ...categories.map((c) => ({ label: c.name, value: c.id })),
-        ],
-      },
-      {
         id: "statusFilter",
         label: "Filter by Status",
         value: selectedStatus,

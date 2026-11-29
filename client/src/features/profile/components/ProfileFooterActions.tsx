@@ -24,7 +24,7 @@ export default function ProfileFooterActions({
   role = "customer",
 }: ProfileFooterActionsProps) {
   return (
-    <div className="bg-card border border-border rounded-xl sm:rounded-2xl p-4 sm:p-8 space-y-4 sm:space-y-6 shadow-xs sm:shadow-xl text-card-foreground">
+    <div className="bg-card border border-border rounded-xl sm:rounded-2xl p-4 sm:p-5 lg:p-6 space-y-3.5 sm:space-y-4 shadow-xs sm:shadow-xl text-card-foreground">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
         <div>
           <h3 className="text-lg sm:text-xl font-bold text-foreground">
@@ -50,7 +50,7 @@ export default function ProfileFooterActions({
           <button
             type="button"
             onClick={onSignOutClick}
-            className="flex-1 sm:flex-initial px-3.5 py-2 sm:px-5 sm:py-2.5 rounded-lg sm:rounded-xl border border-red-500/30 bg-red-500/5 hover:bg-red-500/10 text-red-500 font-extrabold text-xs transition-colors flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer"
+            className="flex-1 sm:flex-initial px-3.5 py-2 sm:px-5 sm:py-2.5 rounded-lg sm:rounded-xl border border-destructive/30 bg-destructive/5 hover:bg-destructive/10 text-destructive font-extrabold text-xs transition-colors flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             <span>Sign Out</span>
@@ -70,14 +70,14 @@ export default function ProfileFooterActions({
                 to="/owner/stations"
                 className="p-3.5 rounded-xl bg-muted/40 hover:bg-muted/70 border border-border/60 flex items-center gap-3 transition-colors group"
               >
-                <Fuel className="w-4 h-4 text-amber-500 group-hover:scale-110 transition-transform" />
+                <Fuel className="w-4 h-4 text-primary group-hover:scale-110 transition-transform" />
                 <span className="text-xs font-bold text-foreground">My Stations</span>
               </Link>
               <Link
                 to="/owner/financial-records"
                 className="p-3.5 rounded-xl bg-muted/40 hover:bg-muted/70 border border-border/60 flex items-center gap-3 transition-colors group"
               >
-                <CreditCard className="w-4 h-4 text-emerald-500 group-hover:scale-110 transition-transform" />
+                <CreditCard className="w-4 h-4 text-success group-hover:scale-110 transition-transform" />
                 <span className="text-xs font-bold text-foreground">Financials</span>
               </Link>
               <Link
@@ -91,7 +91,7 @@ export default function ProfileFooterActions({
                 to="/owner/queues"
                 className="p-3.5 rounded-xl bg-muted/40 hover:bg-muted/70 border border-border/60 flex items-center gap-3 transition-colors group"
               >
-                <Wrench className="w-4 h-4 text-blue-500 group-hover:scale-110 transition-transform" />
+                <Wrench className="w-4 h-4 text-primary group-hover:scale-110 transition-transform" />
                 <span className="text-xs font-bold text-foreground">Queue Board</span>
               </Link>
             </>
@@ -103,21 +103,21 @@ export default function ProfileFooterActions({
                 to="/manager/queues"
                 className="p-3.5 rounded-xl bg-muted/40 hover:bg-muted/70 border border-border/60 flex items-center gap-3 transition-colors group"
               >
-                <Wrench className="w-4 h-4 text-blue-500 group-hover:scale-110 transition-transform" />
+                <Wrench className="w-4 h-4 text-primary group-hover:scale-110 transition-transform" />
                 <span className="text-xs font-bold text-foreground">Queue Desk</span>
               </Link>
               <Link
                 to="/manager/check-in"
                 className="p-3.5 rounded-xl bg-muted/40 hover:bg-muted/70 border border-border/60 flex items-center gap-3 transition-colors group"
               >
-                <Calendar className="w-4 h-4 text-emerald-500 group-hover:scale-110 transition-transform" />
+                <Calendar className="w-4 h-4 text-success group-hover:scale-110 transition-transform" />
                 <span className="text-xs font-bold text-foreground">Check-in</span>
               </Link>
               <Link
                 to="/manager/pre-inspection"
                 className="p-3.5 rounded-xl bg-muted/40 hover:bg-muted/70 border border-border/60 flex items-center gap-3 transition-colors group"
               >
-                <BarChart3 className="w-4 h-4 text-amber-500 group-hover:scale-110 transition-transform" />
+                <BarChart3 className="w-4 h-4 text-primary group-hover:scale-110 transition-transform" />
                 <span className="text-xs font-bold text-foreground">Inspections</span>
               </Link>
               <Link
@@ -136,7 +136,7 @@ export default function ProfileFooterActions({
                 to="/admin/users"
                 className="p-3.5 rounded-xl bg-muted/40 hover:bg-muted/70 border border-border/60 flex items-center gap-3 transition-colors group"
               >
-                <Users className="w-4 h-4 text-purple-500 group-hover:scale-110 transition-transform" />
+                <Users className="w-4 h-4 text-primary group-hover:scale-110 transition-transform" />
                 <span className="text-xs font-bold text-foreground">Users</span>
               </Link>
               <Link
@@ -150,14 +150,14 @@ export default function ProfileFooterActions({
                 to="/admin/settlements"
                 className="p-3.5 rounded-xl bg-muted/40 hover:bg-muted/70 border border-border/60 flex items-center gap-3 transition-colors group"
               >
-                <CreditCard className="w-4 h-4 text-emerald-500 group-hover:scale-110 transition-transform" />
+                <CreditCard className="w-4 h-4 text-success group-hover:scale-110 transition-transform" />
                 <span className="text-xs font-bold text-foreground">Settlements</span>
               </Link>
               <Link
                 to="/admin/reports"
                 className="p-3.5 rounded-xl bg-muted/40 hover:bg-muted/70 border border-border/60 flex items-center gap-3 transition-colors group"
               >
-                <BarChart3 className="w-4 h-4 text-amber-500 group-hover:scale-110 transition-transform" />
+                <BarChart3 className="w-4 h-4 text-primary group-hover:scale-110 transition-transform" />
                 <span className="text-xs font-bold text-foreground">Reports</span>
               </Link>
             </>
@@ -176,21 +176,21 @@ export default function ProfileFooterActions({
                 to="/stations"
                 className="p-3.5 rounded-xl bg-muted/40 hover:bg-muted/70 border border-border/60 flex items-center gap-3 transition-colors group"
               >
-                <Fuel className="w-4 h-4 text-emerald-500 group-hover:scale-110 transition-transform" />
+                <Fuel className="w-4 h-4 text-success group-hover:scale-110 transition-transform" />
                 <span className="text-xs font-bold text-foreground">Explore Stations</span>
               </Link>
               <Link
                 to="/wallet"
                 className="p-3.5 rounded-xl bg-muted/40 hover:bg-muted/70 border border-border/60 flex items-center gap-3 transition-colors group"
               >
-                <CreditCard className="w-4 h-4 text-amber-500 group-hover:scale-110 transition-transform" />
+                <CreditCard className="w-4 h-4 text-primary group-hover:scale-110 transition-transform" />
                 <span className="text-xs font-bold text-foreground">My Wallet</span>
               </Link>
               <Link
                 to="/issues"
                 className="p-3.5 rounded-xl bg-muted/40 hover:bg-muted/70 border border-border/60 flex items-center gap-3 transition-colors group"
               >
-                <Wrench className="w-4 h-4 text-blue-500 group-hover:scale-110 transition-transform" />
+                <Wrench className="w-4 h-4 text-primary group-hover:scale-110 transition-transform" />
                 <span className="text-xs font-bold text-foreground">Support Tickets</span>
               </Link>
             </>

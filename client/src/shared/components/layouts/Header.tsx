@@ -11,7 +11,7 @@ export default function Header({ role }: { role?: string }) {
   const location = useLocation()
   const pathname = location.pathname
   const navigate = useNavigate()
-  const { isAuthenticated } = useAuthStore()
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
 
   const currentRole =
     (role?.toLowerCase() as "admin" | "manager" | "owner" | "customer") || "customer"
@@ -56,8 +56,8 @@ export default function Header({ role }: { role?: string }) {
   const activeBadge = roleBadges[currentRole as keyof typeof roleBadges]
 
   return (
-    <header className="fixed top-0 sm:top-1 z-[100] w-full sm:w-[calc(100%-1rem)] sm:left-1/2 sm:-translate-x-1/2 rounded-none sm:rounded-[3rem] border-b sm:border border-border bg-card/95 sm:bg-card/90 backdrop-blur-md transition-all duration-300 shadow-xs sm:shadow-md">
-      <div className="mx-auto w-full px-3 sm:px-6 py-2.5 sm:py-3.5 flex items-center justify-between">
+    <header className="fixed top-0 sm:top-1.5 z-[100] w-full sm:w-[calc(100%-1rem)] sm:left-1/2 sm:-translate-x-1/2 rounded-none sm:rounded-[3rem] border-b sm:border border-border bg-card/95 sm:bg-card/90 backdrop-blur-md transition-all duration-300 shadow-xs sm:shadow-md">
+      <div className="mx-auto w-full px-3 sm:px-5 py-2 sm:py-2.5 flex items-center justify-between">
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <Link to="/" className="flex items-center gap-1.5 sm:gap-2 group">
             <span className="text-lg sm:text-xl font-bold italic tracking-tight text-primary">
@@ -115,7 +115,7 @@ export default function Header({ role }: { role?: string }) {
           ) : (
             <button
               onClick={() => navigate(APP_ROUTES.AUTH.LOGIN)}
-              className="flex items-center justify-center px-4 sm:px-5 py-2 sm:py-2.5 bg-gradient-to-r from-[#60A5FA] to-blue-600 hover:from-sky-400 hover:to-blue-500 text-foreground font-bold rounded-full transition-all duration-200 cursor-pointer shadow-md text-xs"
+              className="flex items-center justify-center px-4 sm:px-5 py-2 sm:py-2.5 bg-primary text-background font-bold rounded-full transition-all duration-200 cursor-pointer shadow-md text-xs"
             >
               Login
             </button>

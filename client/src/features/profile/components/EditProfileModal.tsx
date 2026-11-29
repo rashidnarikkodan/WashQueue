@@ -4,10 +4,31 @@ import type { UserProfile, UpdateProfileInput } from "../types"
 import { getInitials } from "@/shared/utils/avatar"
 import SelectInput from "@/shared/components/form/SelectInput"
 
+export type EditProfileInitialValues = Pick<
+  UserProfile,
+  | "role"
+  | "name"
+  | "email"
+  | "phone"
+  | "avatar"
+  | "bio"
+  | "emergencyContact"
+  | "businessName"
+  | "businessEmail"
+  | "taxId"
+  | "whatsapp"
+  | "headquarters"
+  | "assignedStationName"
+  | "shiftSchedule"
+  | "managerBadgeId"
+  | "adminTier"
+  | "department"
+>
+
 interface EditProfileModalProps {
   isOpen: boolean
   onClose: () => void
-  profile: UserProfile | null
+  initialValues: EditProfileInitialValues | null
   onSubmit: (input: UpdateProfileInput) => Promise<boolean>
   isSubmitting?: boolean
 }
@@ -15,7 +36,7 @@ interface EditProfileModalProps {
 export default function EditProfileModal({
   isOpen,
   onClose,
-  profile,
+  initialValues,
   onSubmit,
   isSubmitting = false,
 }: EditProfileModalProps) {
@@ -46,57 +67,57 @@ export default function EditProfileModal({
 
   const [errors, setErrors] = useState<Record<string, string>>({})
 
-  const role = profile?.role || "customer"
+  const role = initialValues?.role || "customer"
 
   const resetForm = () => {
-    if (profile) {
-      setName(profile.name || "")
-      setPhone(profile.phone || "")
-      setAvatar(profile.avatar || "")
-      setBio(profile.bio || "")
-      setEmergencyContact(profile.emergencyContact || "")
+    if (initialValues) {
+      setName(initialValues.name || "")
+      setPhone(initialValues.phone || "")
+      setAvatar(initialValues.avatar || "")
+      setBio(initialValues.bio || "")
+      setEmergencyContact(initialValues.emergencyContact || "")
 
-      setBusinessName(profile.businessName || "")
-      setBusinessEmail(profile.businessEmail || profile.email || "")
-      setTaxId(profile.taxId || "")
-      setWhatsapp(profile.whatsapp || profile.phone || "")
-      setHeadquarters(profile.headquarters || "")
+      setBusinessName(initialValues.businessName || "")
+      setBusinessEmail(initialValues.businessEmail || initialValues.email || "")
+      setTaxId(initialValues.taxId || "")
+      setWhatsapp(initialValues.whatsapp || initialValues.phone || "")
+      setHeadquarters(initialValues.headquarters || "")
 
-      setAssignedStationName(profile.assignedStationName || "")
-      setShiftSchedule(profile.shiftSchedule || "Morning Shift (08:00 AM - 04:00 PM)")
-      setManagerBadgeId(profile.managerBadgeId || "")
+      setAssignedStationName(initialValues.assignedStationName || "")
+      setShiftSchedule(initialValues.shiftSchedule || "Morning Shift (08:00 AM - 04:00 PM)")
+      setManagerBadgeId(initialValues.managerBadgeId || "")
 
-      setAdminTier(profile.adminTier || "Super Administrator")
-      setDepartment(profile.department || "Platform Operations & Security")
+      setAdminTier(initialValues.adminTier || "Super Administrator")
+      setDepartment(initialValues.department || "Platform Operations & Security")
     }
     setErrors({})
   }
 
   useEffect(() => {
-    if (isOpen && profile) {
+    if (isOpen && initialValues) {
       queueMicrotask(() => {
-        setName(profile.name || "")
-        setPhone(profile.phone || "")
-        setAvatar(profile.avatar || "")
-        setBio(profile.bio || "")
-        setEmergencyContact(profile.emergencyContact || "")
+        setName(initialValues.name || "")
+        setPhone(initialValues.phone || "")
+        setAvatar(initialValues.avatar || "")
+        setBio(initialValues.bio || "")
+        setEmergencyContact(initialValues.emergencyContact || "")
 
-        setBusinessName(profile.businessName || "")
-        setBusinessEmail(profile.businessEmail || profile.email || "")
-        setTaxId(profile.taxId || "")
-        setWhatsapp(profile.whatsapp || profile.phone || "")
-        setHeadquarters(profile.headquarters || "")
+        setBusinessName(initialValues.businessName || "")
+        setBusinessEmail(initialValues.businessEmail || initialValues.email || "")
+        setTaxId(initialValues.taxId || "")
+        setWhatsapp(initialValues.whatsapp || initialValues.phone || "")
+        setHeadquarters(initialValues.headquarters || "")
 
-        setAssignedStationName(profile.assignedStationName || "")
-        setShiftSchedule(profile.shiftSchedule || "Morning Shift (08:00 AM - 04:00 PM)")
-        setManagerBadgeId(profile.managerBadgeId || "")
+        setAssignedStationName(initialValues.assignedStationName || "")
+        setShiftSchedule(initialValues.shiftSchedule || "Morning Shift (08:00 AM - 04:00 PM)")
+        setManagerBadgeId(initialValues.managerBadgeId || "")
 
-        setAdminTier(profile.adminTier || "Super Administrator")
-        setDepartment(profile.department || "Platform Operations & Security")
+        setAdminTier(initialValues.adminTier || "Super Administrator")
+        setDepartment(initialValues.department || "Platform Operations & Security")
         setErrors({})
       })
     }
-  }, [isOpen, profile])
+  }, [isOpen, initialValues])
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -170,7 +191,7 @@ export default function EditProfileModal({
   }
 
   const [imgError, setImgError] = useState(false)
-  const avatarInitials = getInitials(name || profile?.name)
+  const avatarInitials = getInitials(name || initialValues?.name)
 
   const shiftOptions = [
     { value: "Morning Shift (08:00 AM - 04:00 PM)", label: "Morning Shift (08:00 AM - 04:00 PM)" },
@@ -256,9 +277,9 @@ export default function EditProfileModal({
                 </button>
               </div>
 
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                <span className="text-xs font-bold uppercase tracking-wider text-emerald-500">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success/10 border border-success/20">
+                <span className="w-1.5 h-1.5 rounded-full bg-success" />
+                <span className="text-xs font-bold uppercase tracking-wider text-success">
                   Verified Account
                 </span>
               </div>
@@ -278,7 +299,9 @@ export default function EditProfileModal({
                     placeholder="Enter full name"
                     required
                   />
-                  {errors.name && <p className="text-xs text-red-400 font-medium">{errors.name}</p>}
+                  {errors.name && (
+                    <p className="text-xs text-destructive font-medium">{errors.name}</p>
+                  )}
                 </div>
 
                 <div className="space-y-2 relative">
@@ -288,11 +311,11 @@ export default function EditProfileModal({
                   <div className="relative">
                     <input
                       type="email"
-                      value={profile?.email || ""}
+                      value={initialValues?.email || ""}
                       disabled
                       className="w-full px-4 py-3 pr-10 rounded-xl bg-muted/40 text-muted-foreground text-sm font-semibold border border-border cursor-not-allowed opacity-90"
                     />
-                    <div className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full bg-emerald-500/10 text-emerald-500">
+                    <div className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full bg-success/10 text-success">
                       <Check className="w-3.5 h-3.5" />
                     </div>
                   </div>
@@ -343,7 +366,7 @@ export default function EditProfileModal({
               {/* Owner Specific Section */}
               {role === "owner" && (
                 <div className="pt-6 border-t border-border space-y-6">
-                  <div className="flex items-center gap-2 text-amber-500">
+                  <div className="flex items-center gap-2 text-primary">
                     <Briefcase className="w-4 h-4" />
                     <span className="text-xs font-extrabold uppercase tracking-wider">
                       Business & Station Operations Details
@@ -424,7 +447,7 @@ export default function EditProfileModal({
               {/* Manager Specific Section */}
               {role === "manager" && (
                 <div className="pt-6 border-t border-border space-y-6">
-                  <div className="flex items-center gap-2 text-blue-500">
+                  <div className="flex items-center gap-2 text-primary">
                     <Wrench className="w-4 h-4" />
                     <span className="text-xs font-extrabold uppercase tracking-wider">
                       Manager Station & Shift Settings
@@ -476,7 +499,7 @@ export default function EditProfileModal({
               {/* Admin Specific Section */}
               {role === "admin" && (
                 <div className="pt-6 border-t border-border space-y-6">
-                  <div className="flex items-center gap-2 text-purple-500">
+                  <div className="flex items-center gap-2 text-primary">
                     <Shield className="w-4 h-4" />
                     <span className="text-xs font-extrabold uppercase tracking-wider">
                       Admin Governance & Clearance Tier

@@ -48,7 +48,7 @@ const CustomTooltip: React.FC<CustomTooltipProps> = ({ active, payload }) => {
   return null
 }
 
-export const StationComparisonBarChart: React.FC<StationComparisonBarChartProps> = ({
+const StationComparisonBarChartBase: React.FC<StationComparisonBarChartProps> = ({
   data,
   height = 280,
   valueType = "revenue",
@@ -124,5 +124,7 @@ export const StationComparisonBarChart: React.FC<StationComparisonBarChartProps>
     </div>
   )
 }
+
+export const StationComparisonBarChart = React.memo(StationComparisonBarChartBase)
 
 export default StationComparisonBarChart

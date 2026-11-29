@@ -57,7 +57,7 @@ const CustomTooltip: React.FC<CustomTooltipProps> = ({ active, payload }) => {
   return null
 }
 
-export const DistributionDonutChart: React.FC<DistributionDonutChartProps> = ({
+const DistributionDonutChartBase: React.FC<DistributionDonutChartProps> = ({
   data,
   height = 260,
   centerLabel,
@@ -151,5 +151,7 @@ export const DistributionDonutChart: React.FC<DistributionDonutChartProps> = ({
     </div>
   )
 }
+
+export const DistributionDonutChart = React.memo(DistributionDonutChartBase)
 
 export default DistributionDonutChart

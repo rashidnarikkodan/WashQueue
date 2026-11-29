@@ -168,7 +168,7 @@ const StationDiscovery = () => {
     <div className="min-h-screen pt-3 sm:pt-8 pb-24 px-3 sm:px-12 lg:px-16 w-full max-w-full space-y-4 sm:space-y-8 relative">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 sm:gap-6 border-b border-border/60 pb-4 sm:pb-6 text-left">
         <div className="shrink-0 space-y-1">
-          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-foreground whitespace-nowrap">
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground whitespace-nowrap">
             Find Wash Stations
           </h1>
           <p className="text-muted-foreground text-xs sm:text-base font-medium">
