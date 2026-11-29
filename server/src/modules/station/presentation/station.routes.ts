@@ -1,12 +1,15 @@
 import { Router } from "express"
 import { StationController } from "./station.controller"
-import asyncHandler from "@/common/utils/async-handler"
-import { authenticate, optionalAuthenticate } from "@/infrastructure/http/middleware/authenticate"
-import { validateRequest } from "@/infrastructure/http/middleware/validation.middleware"
+import asyncHandler from "@/shared/utils/async-handler"
+import {
+  authenticate,
+  optionalAuthenticate,
+} from "@/shared/infrastructure/http/middleware/authenticate"
+import { validateRequest } from "@/shared/infrastructure/http/middleware/validation.middleware"
 import { createStationSchema, getStationsQuery, patchStationSchema } from "./schema/station.schema"
-import { authorize } from "@/infrastructure/http/middleware/authorize"
-import { stationUpload } from "@/infrastructure/multer/multer.middleware"
-import { API_ROUTES } from "@/common/constants/route.constants"
+import { authorize } from "@/shared/infrastructure/http/middleware/authorize"
+import { stationUpload } from "@/shared/infrastructure/multer/multer.middleware"
+import { API_ROUTES } from "@/shared/constants/route.constants"
 
 export const createRouter = (stationController: StationController): Router => {
   const router = Router()

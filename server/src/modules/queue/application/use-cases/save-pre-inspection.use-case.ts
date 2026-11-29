@@ -1,6 +1,6 @@
 import { ISavePreInspectionAndCheckInUseCase } from "../interfaces/queue-usecases.interface"
-import { AppError } from "@/common/errors/app-error"
-import { HTTP_STATUS } from "@/common/constants/http.constants"
+import { AppError } from "@/shared/domain/errors/app-error"
+import { HTTP_STATUS } from "@/shared/constants/http.constants"
 import { BookingStatus } from "@/modules/booking/domain/entities/Booking"
 import { IBookingRepository } from "@/modules/booking/domain/repositories/booking.repository"
 import { IBookingStatusLogRepository } from "@/modules/booking/domain/repositories/booking-status-log.repository"

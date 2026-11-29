@@ -2,9 +2,9 @@ import { IStationRepository } from "@/modules/station/domain/repositories/statio
 import { ISelfAssignManagerUseCase } from "../interfaces/manager-usecases.interface"
 import { IOwnerRepository } from "@/modules/owner/domain/repositories/owner.repository"
 import { IManagerAssignmentRepository } from "../../domain/repositories/manager-assignment.repository"
-import { ForbiddenError } from "@/common/errors/forbidden-error"
-import { NotFoundError } from "@/common/errors/not-found-error"
-import { ConflictError } from "@/common/errors/conflict-error"
+import { ForbiddenError } from "@/shared/domain/errors/forbidden-error"
+import { NotFoundError } from "@/shared/domain/errors/not-found-error"
+import { ConflictError } from "@/shared/domain/errors/conflict-error"
 import { StationProps } from "@/modules/station/domain/entities/Station"
 import {
   ManagerAssignment,

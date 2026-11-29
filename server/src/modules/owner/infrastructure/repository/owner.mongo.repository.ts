@@ -2,7 +2,7 @@ import { Owner as OwnerModel, IOwner } from "../model/owner.model"
 import { Owner } from "../../domain/entities/Owner"
 import { OwnerMapper } from "../mappers/owner.mapper"
 import { IOwnerRepository } from "../../domain/repositories/owner.repository"
-import { BaseRepository } from "@/infrastructure/database/repository/base.repository"
+import { BaseRepository } from "@/shared/infrastructure/database/repository/base.repository"
 import { Types } from "mongoose"
 
 export class OwnerMongoRepository

@@ -1,8 +1,8 @@
 import { User } from "../../domain/entities/User"
 import { IUserRepository } from "../../domain/repositories/user.repository"
 import { IToggleBookmarkUseCase } from "../interfaces/user-usecases.interfaces"
-import { NotFoundError } from "@/common/errors/not-found-error"
-import { ERROR_MESSAGES } from "@/common/constants/error.constants"
+import { NotFoundError } from "@/shared/domain/errors/not-found-error"
+import { ERROR_MESSAGES } from "@/shared/constants/error.constants"
 
 export class ToggleBookmarkUseCase implements IToggleBookmarkUseCase {
   constructor(private readonly userRepository: IUserRepository) {}

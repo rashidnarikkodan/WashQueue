@@ -1,4 +1,4 @@
-import { NotFoundError } from "@/common/errors/not-found-error"
+import { NotFoundError } from "@/shared/domain/errors/not-found-error"
 import { IKnowledgeDocumentRepository } from "../../../domain/repositories/knowledge-document.repository"
 import { IEmbeddingProvider } from "../../ports/ai-provider.interface"
 import { IChunkerService } from "../../ports/chunker.interface"

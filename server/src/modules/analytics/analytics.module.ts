@@ -10,7 +10,7 @@ import { GetAdminDashboardUseCase } from "./application/use-cases/get-admin-dash
 import { GetOwnerDashboardUseCase } from "./application/use-cases/get-owner-dashboard.use-case"
 import { GetManagerDashboardUseCase } from "./application/use-cases/get-manager-dashboard.use-case"
 import { ExportOwnerAnalyticsUseCase } from "./application/use-cases/export-owner-analytics.use-case"
-import { CsvExportService } from "@/infrastructure/export/csv-export.service"
+import { CsvExportService } from "@/shared/infrastructure/export/csv-export.service"
 import { AnalyticsController } from "./presentation/analytics.controller"
 import { createAnalyticsRouter } from "./presentation/analytics.routes"
 

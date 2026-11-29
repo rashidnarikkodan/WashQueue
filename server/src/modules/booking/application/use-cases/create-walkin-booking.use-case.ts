@@ -1,5 +1,5 @@
-import { AppError } from "@/common/errors/app-error"
-import { HTTP_STATUS } from "@/common/constants/http.constants"
+import { AppError } from "@/shared/domain/errors/app-error"
+import { HTTP_STATUS } from "@/shared/constants/http.constants"
 import { IStationRepository } from "@/modules/station/domain/repositories/station.repository"
 import { IStationPricingRepository } from "@/modules/station/domain/repositories/station-pricing.repository"
 import { IExtraServiceRepository } from "@/modules/station/domain/repositories/extra-service.repository"

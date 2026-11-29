@@ -1,9 +1,9 @@
 import { Response } from "express"
-import { AuthenticatedRequest } from "@/infrastructure/http/middleware/authenticate"
-import { HTTP_STATUS } from "@/common/constants/http.constants"
-import { ERROR_MESSAGES } from "@/common/constants/error.constants"
-import success from "@/common/utils/success"
-import { UnauthorizedError } from "@/common/errors/unauthorized-error"
+import { AuthenticatedRequest } from "@/shared/infrastructure/http/middleware/authenticate"
+import { HTTP_STATUS } from "@/shared/constants/http.constants"
+import { ERROR_MESSAGES } from "@/shared/constants/error.constants"
+import success from "@/shared/utils/success"
+import { UnauthorizedError } from "@/shared/domain/errors/unauthorized-error"
 import {
   ICancelBookingUseCase,
   IRescheduleBookingUseCase,

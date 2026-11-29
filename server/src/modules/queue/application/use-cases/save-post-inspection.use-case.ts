@@ -1,6 +1,6 @@
 import { ISavePostInspectionUseCase } from "../interfaces/queue-usecases.interface"
-import { AppError } from "@/common/errors/app-error"
-import { HTTP_STATUS } from "@/common/constants/http.constants"
+import { AppError } from "@/shared/domain/errors/app-error"
+import { HTTP_STATUS } from "@/shared/constants/http.constants"
 import { BookingStatus } from "@/modules/booking/domain/entities/Booking"
 import { IBookingRepository } from "@/modules/booking/domain/repositories/booking.repository"
 import { IBookingStatusLogRepository } from "@/modules/booking/domain/repositories/booking-status-log.repository"
@@ -13,7 +13,8 @@ import { IManagerAssignmentRepository } from "@/modules/manager/domain/repositor
 import { IStationRepository } from "@/modules/station/domain/repositories/station.repository"
 
 import { ICreateSettlementUseCase } from "@/modules/settlement/settlement.module"
-import logger from "@/configs/logger.config"
+import { IVehicleRepository } from "@/modules/vehicle/domain/repositories/vehicle.repository"
+import logger from "@/shared/config/logger.config"
 
 import { SavePostInspectionInput } from "../dtos/queue-operations.dto"
 import { isStaffAuthorizedForStation } from "../utils/queue-authorization.util"
@@ -39,7 +40,8 @@ export class SavePostInspectionUseCase implements ISavePostInspectionUseCase {
     private readonly managerAssignmentRepository: IManagerAssignmentRepository,
     private readonly redisQueueService: IBookingQueueService,
     private readonly notificationService: IBookingNotificationService,
-    private readonly createSettlementUseCase: ICreateSettlementUseCase
+    private readonly createSettlementUseCase: ICreateSettlementUseCase,
+    private readonly vehicleRepository?: IVehicleRepository
   ) {}
 
   async execute(
@@ -149,6 +151,17 @@ export class SavePostInspectionUseCase implements ISavePostInspectionUseCase {
       createdAt: now,
     })
     await this.bookingStatusLogRepository.save(statusLog)
+
+    if (this.vehicleRepository && domainBooking.vehicleId) {
+      try {
+        await this.vehicleRepository.updateLastWashAt(domainBooking.vehicleId, now)
+      } catch (err) {
+        logger.warn(
+          { err, bookingId: domainBooking.id, vehicleId: domainBooking.vehicleId },
+          "Failed to update vehicle lastWashAt on post-inspection completion"
+        )
+      }
+    }
 
     await this.redisQueueService.updateQueueStatus(domainBooking)
 

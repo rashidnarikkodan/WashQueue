@@ -1,9 +1,9 @@
 import os from "os"
 import mongoose from "mongoose"
-import env from "@/configs/env.config"
-import redis from "@/infrastructure/cache/redis.client"
-import { qdrant } from "@/infrastructure/database/qdrant/connect"
-import { SocketServerService } from "@/infrastructure/websocket/socket-server.service"
+import env from "@/shared/config/env.config"
+import redis from "@/shared/infrastructure/cache/redis.client"
+import { qdrant } from "@/shared/infrastructure/database/qdrant/connect"
+import { SocketServerService } from "@/shared/infrastructure/websocket/socket-server.service"
 
 export interface ServiceHealth {
   status:

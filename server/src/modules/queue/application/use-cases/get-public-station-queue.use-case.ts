@@ -1,6 +1,6 @@
 import { IGetPublicStationQueueUseCase } from "../interfaces/queue-usecases.interface"
-import { AppError } from "@/common/errors/app-error"
-import { HTTP_STATUS } from "@/common/constants/http.constants"
+import { AppError } from "@/shared/domain/errors/app-error"
+import { HTTP_STATUS } from "@/shared/constants/http.constants"
 import { IBookingQueueService } from "../interfaces/booking-queue.interface"
 import { IStationRepository } from "@/modules/station/domain/repositories/station.repository"
 

@@ -1,17 +1,17 @@
-import { AppError } from "@/common/errors/app-error"
-import { HTTP_STATUS } from "@/common/constants/http.constants"
-import { ERROR_MESSAGES } from "@/common/constants/error.constants"
+import { AppError } from "@/shared/domain/errors/app-error"
+import { HTTP_STATUS } from "@/shared/constants/http.constants"
+import { ERROR_MESSAGES } from "@/shared/constants/error.constants"
 import { ITokenService } from "@/modules/auth/application/interfaces"
 import { IUserRepository } from "@/modules/user/domain/repositories/user.repository"
 import { ISubmitOnboardingUseCase } from "../interfaces/owner-usecases.interfaces"
 import { IOwnerRepository } from "../../domain/repositories/owner.repository"
 import { Owner } from "../../domain/entities/Owner"
 import { ONBOARDING_STEP } from "../../domain/constants/onboarding-step.constants"
-import { ROLE } from "@/common/constants/role.constants"
+import { ROLE } from "@/shared/constants/role.constants"
 import { INotificationDispatcherService } from "@/modules/notification/notification.module"
-import { IPayoutProvider } from "@/core/application/interfaces/payout-provider.interface"
+import { IPayoutProvider } from "@/shared/application/interfaces/payout-provider.interface"
 import { ensureOwnerPayoutAccount } from "../services/ensure-owner-payout-account.service"
-import logger from "@/configs/logger.config"
+import logger from "@/shared/config/logger.config"
 
 export class SubmitOnboardingUseCase implements ISubmitOnboardingUseCase {
   constructor(

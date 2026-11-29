@@ -1,5 +1,5 @@
-import { AppError } from "@/common/errors/app-error"
-import { HTTP_STATUS } from "@/common/constants/http.constants"
+import { AppError } from "@/shared/domain/errors/app-error"
+import { HTTP_STATUS } from "@/shared/constants/http.constants"
 import {
   BookingStatus,
   PaymentStatus,
@@ -17,7 +17,8 @@ import { ICompleteHandoverUseCase } from "../interfaces/queue-usecases.interface
 import { isStaffAuthorizedForStation } from "../utils/queue-authorization.util"
 import { BookingResponseDTO } from "@/modules/booking/application/dtos/booking-response.dto"
 import { ICreateSettlementUseCase } from "@/modules/settlement/settlement.module"
-import logger from "@/configs/logger.config"
+import { IVehicleRepository } from "@/modules/vehicle/domain/repositories/vehicle.repository"
+import logger from "@/shared/config/logger.config"
 
 export class CompleteHandoverUseCase implements ICompleteHandoverUseCase {
   constructor(
@@ -27,7 +28,8 @@ export class CompleteHandoverUseCase implements ICompleteHandoverUseCase {
     private readonly managerAssignmentRepository: IManagerAssignmentRepository,
     private readonly redisQueueService: IBookingQueueService,
     private readonly notificationService: IBookingNotificationService,
-    private readonly createSettlementUseCase: ICreateSettlementUseCase
+    private readonly createSettlementUseCase: ICreateSettlementUseCase,
+    private readonly vehicleRepository?: IVehicleRepository
   ) {}
 
   async execute(
@@ -114,6 +116,20 @@ export class CompleteHandoverUseCase implements ICompleteHandoverUseCase {
       createdAt: domainBooking.completedAt || new Date(),
     })
     await this.bookingStatusLogRepository.save(statusLog)
+
+    if (this.vehicleRepository && domainBooking.vehicleId) {
+      try {
+        await this.vehicleRepository.updateLastWashAt(
+          domainBooking.vehicleId,
+          domainBooking.completedAt || new Date()
+        )
+      } catch (err) {
+        logger.warn(
+          { err, bookingId: domainBooking.id, vehicleId: domainBooking.vehicleId },
+          "Failed to update vehicle lastWashAt on handover completion"
+        )
+      }
+    }
 
     await this.redisQueueService.updateQueueStatus(domainBooking)
 

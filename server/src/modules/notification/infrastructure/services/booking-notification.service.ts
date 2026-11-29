@@ -1,5 +1,5 @@
-import env from "@/configs/env.config"
-import logger from "@/configs/logger.config"
+import env from "@/shared/config/env.config"
+import logger from "@/shared/config/logger.config"
 import { Booking } from "@/modules/booking/domain/entities/Booking"
 import {
   IBookingNotificationService,
@@ -8,11 +8,11 @@ import {
 } from "../../application/interfaces/notification-services.interface"
 import { IRealtimeEventPublisher } from "../../application/interfaces/realtime-event-publisher.interface"
 import { NotificationType } from "../../domain/types/notification.types"
-import { IMailService } from "@/core/application/interfaces/mail.interface"
+import { IMailService } from "@/shared/application/interfaces/mail.interface"
 import { IUserRepository } from "@/modules/user/domain/repositories/user.repository"
 import { IStationRepository } from "@/modules/station/domain/repositories/station.repository"
 
-import { SOCKET_EVENTS } from "@/common/constants/socket-events.constants"
+import { SOCKET_EVENTS } from "@/shared/constants/socket-events.constants"
 
 export type { NotificationEventType }
 

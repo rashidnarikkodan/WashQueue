@@ -12,13 +12,13 @@ import {
   IChangePasswordUseCase,
   IResendOtpUseCase,
 } from "../application/interfaces/auth-usecases.interfaces"
-import success from "@/common/utils/success"
-import { AuthenticatedRequest } from "@/infrastructure/http/middleware/authenticate"
-import { HTTP_STATUS } from "@/common/constants/http.constants"
-import { setAuthCookies, clearAuthCookies } from "@/common/utils/cookies"
-import { SUCCESS_MESSAGES } from "@/common/constants/success.constants"
-import { ERROR_MESSAGES } from "@/common/constants/error.constants"
-import { UnauthorizedError } from "@/common/errors/unauthorized-error"
+import success from "@/shared/utils/success"
+import { AuthenticatedRequest } from "@/shared/infrastructure/http/middleware/authenticate"
+import { HTTP_STATUS } from "@/shared/constants/http.constants"
+import { setAuthCookies, clearAuthCookies } from "@/shared/utils/cookies"
+import { SUCCESS_MESSAGES } from "@/shared/constants/success.constants"
+import { ERROR_MESSAGES } from "@/shared/constants/error.constants"
+import { UnauthorizedError } from "@/shared/domain/errors/unauthorized-error"
 
 export class AuthController {
   constructor(

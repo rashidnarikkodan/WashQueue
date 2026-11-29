@@ -1,5 +1,5 @@
-import { AppError } from "@/common/errors/app-error"
-import { HTTP_STATUS } from "@/common/constants/http.constants"
+import { AppError } from "@/shared/domain/errors/app-error"
+import { HTTP_STATUS } from "@/shared/constants/http.constants"
 import { PaymentStatus } from "@/modules/booking/domain/entities/Booking"
 import {
   IBookingRepository,
@@ -9,7 +9,7 @@ import { CreditWalletUseCase } from "@/modules/wallet/application/use-cases/cred
 import { IBookingNotificationService } from "@/modules/notification/notification.module"
 import { RefundPolicyEngine } from "../../domain/services/RefundPolicyEngine"
 import { RefundPolicyResult } from "../../domain/types/refund-policy.types"
-import logger from "@/configs/logger.config"
+import logger from "@/shared/config/logger.config"
 
 import { ProcessRefundInput } from "../dtos/payment.dto"
 

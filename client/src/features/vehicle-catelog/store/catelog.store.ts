@@ -10,15 +10,19 @@ import type {
 } from "../types"
 import { vehicleCatelogApi } from "@/shared/apis"
 
+const CATALOG_STALE_MS = 5 * 60 * 1000
+let inFlightCatalogLoad: Promise<void> | null = null
+
 interface VehicleCatelogStore {
   categories: VehicleCategory[]
   classes: VehicleClass[]
   isLoading: boolean
+  lastFetchedAt: number | null
   viewMode: "tree" | "table"
   expandedCategories: Record<string, boolean>
   searchQuery: string
 
-  loadData: () => Promise<void>
+  loadData: (force?: boolean) => Promise<void>
   setViewMode: (mode: "tree" | "table") => void
   toggleCategoryExpand: (id: string) => void
   setSearchQuery: (query: string) => void
@@ -40,36 +44,57 @@ export const useVehicleCatelogStore = create<VehicleCatelogStore>((set, get) => 
   categories: [],
   classes: [],
   isLoading: true,
+  lastFetchedAt: null,
   viewMode: "tree",
   expandedCategories: {},
   searchQuery: "",
 
-  loadData: async () => {
-    set({ isLoading: true })
-    try {
-      const [catsData, classesData] = await Promise.all([
-        vehicleCatelogApi.getCategories(),
-        vehicleCatelogApi.getClasses(),
-      ])
-
-      const sortedCats = (catsData || []).sort((a, b) => a.order - b.order)
-      const sortedClasses = (classesData || []).sort((a, b) => a.order - b.order)
-
-      set({
-        categories: sortedCats,
-        classes: sortedClasses,
-      })
-
-      if (sortedCats.length > 0 && Object.keys(get().expandedCategories).length === 0) {
-        set({
-          expandedCategories: { [sortedCats[0].id]: true },
-        })
-      }
-    } catch {
-      toast.error("Failed to load vehicle catalog data")
-    } finally {
-      set({ isLoading: false })
+  loadData: async (force = false) => {
+    const { lastFetchedAt, categories } = get()
+    if (
+      !force &&
+      lastFetchedAt !== null &&
+      categories.length > 0 &&
+      Date.now() - lastFetchedAt < CATALOG_STALE_MS
+    ) {
+      return
     }
+
+    if (inFlightCatalogLoad) {
+      return inFlightCatalogLoad
+    }
+
+    inFlightCatalogLoad = (async () => {
+      set({ isLoading: categories.length === 0 })
+      try {
+        const [catsData, classesData] = await Promise.all([
+          vehicleCatelogApi.getCategories(),
+          vehicleCatelogApi.getClasses(),
+        ])
+
+        const sortedCats = (catsData || []).sort((a, b) => a.order - b.order)
+        const sortedClasses = (classesData || []).sort((a, b) => a.order - b.order)
+
+        set({
+          categories: sortedCats,
+          classes: sortedClasses,
+          lastFetchedAt: Date.now(),
+        })
+
+        if (sortedCats.length > 0 && Object.keys(get().expandedCategories).length === 0) {
+          set({
+            expandedCategories: { [sortedCats[0].id]: true },
+          })
+        }
+      } catch {
+        toast.error("Failed to load vehicle catalog data")
+      } finally {
+        inFlightCatalogLoad = null
+        set({ isLoading: false })
+      }
+    })()
+
+    return inFlightCatalogLoad
   },
 
   setViewMode: (mode) => set({ viewMode: mode }),

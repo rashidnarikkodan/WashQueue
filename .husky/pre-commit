@@ -1,3 +1,19 @@
-pnpm --dir client run lint
-pnpm --dir client format:check
-pnpm --dir client typecheck
+STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACMR)
+
+if [ -z "$STAGED_FILES" ]; then
+  exit 0
+fi
+
+if echo "$STAGED_FILES" | grep -q "^client/"; then
+  echo "[pre-commit] Running client checks..."
+  pnpm --dir client run lint
+  pnpm --dir client run format:check
+  pnpm --dir client run typecheck
+fi
+
+if echo "$STAGED_FILES" | grep -q "^server/"; then
+  echo "[pre-commit] Running server checks..."
+  pnpm --dir server run lint
+  pnpm --dir server run format:check
+  pnpm --dir server run typecheck
+fi

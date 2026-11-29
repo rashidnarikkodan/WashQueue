@@ -35,7 +35,7 @@ const RATING_SENTIMENTS = [
   {
     stars: 5,
     label: "Excellent",
-    desc: "Outstanding wash & service! ✨",
+    desc: "Outstanding wash & service!",
     color: "text-emerald-600 dark:text-emerald-400",
   },
 ]

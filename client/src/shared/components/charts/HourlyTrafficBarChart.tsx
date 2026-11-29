@@ -40,7 +40,7 @@ const CustomTooltip: React.FC<CustomTooltipProps> = ({ active, payload, label })
   return null
 }
 
-export const HourlyTrafficBarChart: React.FC<HourlyTrafficBarChartProps> = ({
+const HourlyTrafficBarChartBase: React.FC<HourlyTrafficBarChartProps> = ({
   data,
   height = 240,
 }) => {
@@ -90,5 +90,7 @@ export const HourlyTrafficBarChart: React.FC<HourlyTrafficBarChartProps> = ({
     </div>
   )
 }
+
+export const HourlyTrafficBarChart = React.memo(HourlyTrafficBarChartBase)
 
 export default HourlyTrafficBarChart

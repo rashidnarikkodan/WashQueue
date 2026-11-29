@@ -204,7 +204,7 @@ export default function BookingSummaryCard({
         onClick={handleMainCTA}
         className={`w-full py-4 rounded-full font-bold text-base flex items-center justify-center gap-2 shadow-xl transition-all cursor-pointer ${
           canSubmit && !isSubmitting
-            ? "bg-gradient-to-r from-blue-400 to-blue-600 hover:from-blue-500 hover:to-blue-700 text-slate-950 shadow-blue-500/25 active:scale-98"
+            ? "bg-primary hover:from-blue-500 text-slate-950 active:scale-98"
             : "bg-muted text-muted-foreground border border-border cursor-not-allowed"
         }`}
       >

@@ -17,7 +17,7 @@ const MainLayout = () => {
     >
       <Header role={ROLE.CUSTOMER} />
       <main
-        className={`flex-1 min-h-0 w-full max-w-full min-w-0 ${isAIAssistant ? "pt-16 sm:pt-20 overflow-hidden flex flex-col" : "pt-16 sm:pt-20"}`}
+        className={`flex-1 min-h-0 w-full max-w-full min-w-0 ${isAIAssistant ? "pt-14 sm:pt-[62px] overflow-hidden flex flex-col" : "pt-14 sm:pt-[62px]"}`}
       >
         <Suspense fallback={<Loading text="Loading..." />}>
           <Outlet />

@@ -1,7 +1,7 @@
 import { WalletMongoRepository } from "./infrastructure/repositories/wallet.mongo.repository"
 import { WalletTransactionMongoRepository } from "./infrastructure/repositories/wallet-transaction.mongo.repository"
-import { sharedRazorpayService } from "@/infrastructure/payment/razorpay.service"
-import { MailService } from "@/core/application/services/mail.service"
+import { sharedRazorpayService } from "@/shared/infrastructure/payment/razorpay.service"
+import { MailService } from "@/shared/infrastructure/mail/mail.service"
 import { UserRepository } from "../user/infrastructure/repository/user.mongo.repository"
 
 import { GetWalletBalanceUseCase } from "./application/use-cases/get-wallet-balance.use-case"

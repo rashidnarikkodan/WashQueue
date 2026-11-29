@@ -1,6 +1,6 @@
-import env from "@/configs/env.config"
-import { AppError } from "@/common/errors/app-error"
-import { HTTP_STATUS } from "@/common/constants/http.constants"
+import env from "@/shared/config/env.config"
+import { AppError } from "@/shared/domain/errors/app-error"
+import { HTTP_STATUS } from "@/shared/constants/http.constants"
 
 import {
   ILLMProvider,

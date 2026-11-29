@@ -1,13 +1,13 @@
-import { AppError } from "@/common/errors/app-error"
-import { NotFoundError } from "@/common/errors/not-found-error"
-import { ForbiddenError } from "@/common/errors/forbidden-error"
-import { HTTP_STATUS } from "@/common/constants/http.constants"
+import { AppError } from "@/shared/domain/errors/app-error"
+import { NotFoundError } from "@/shared/domain/errors/not-found-error"
+import { ForbiddenError } from "@/shared/domain/errors/forbidden-error"
+import { HTTP_STATUS } from "@/shared/constants/http.constants"
 import { StationStatus } from "../../domain/entities/Station"
 import { IStationRepository } from "../../domain/repositories/station.repository"
 import { IStationPricingRepository } from "../../domain/repositories/station-pricing.repository"
 import { IExtraServiceRepository } from "../../domain/repositories/extra-service.repository"
 import { IDeleteStationUseCase } from "../interfaces/station-usecases.interface"
-import { ITransactionRunner } from "@/core/domain/transaction.interface"
+import { ITransactionRunner } from "@/shared/domain/transaction.interface"
 
 export class DeleteStationUseCase implements IDeleteStationUseCase {
   constructor(

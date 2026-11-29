@@ -11,6 +11,8 @@ export interface VehicleProps {
   isPrimary: boolean
   isActive: boolean
   image?: { url: string; publicId: string }
+  lastWashAt?: Date | null
+  washIntervalDays?: number
   createdAt: Date
 }
 
@@ -43,6 +45,10 @@ export class Vehicle {
 
   activate() {
     this.props.isActive = true
+  }
+
+  recordLastWash(washedAt: Date = new Date()) {
+    this.props.lastWashAt = washedAt
   }
 
   get data() {

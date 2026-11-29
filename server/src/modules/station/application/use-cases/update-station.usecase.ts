@@ -1,5 +1,5 @@
-import { NotFoundError } from "@/common/errors/not-found-error"
-import { ForbiddenError } from "@/common/errors/forbidden-error"
+import { NotFoundError } from "@/shared/domain/errors/not-found-error"
+import { ForbiddenError } from "@/shared/domain/errors/forbidden-error"
 import { IStationRepository } from "../../domain/repositories/station.repository"
 import { IStationPricingRepository } from "../../domain/repositories/station-pricing.repository"
 import { IExtraServiceRepository } from "../../domain/repositories/extra-service.repository"
@@ -10,10 +10,10 @@ import { IUpdateStationUseCase } from "../interfaces/station-usecases.interface"
 import { IOwnerRepository } from "@/modules/owner/domain/repositories/owner.repository"
 import { IManagerAssignmentRepository } from "@/modules/manager/domain/repositories/manager-assignment.repository"
 import { ManagerPermission } from "@/modules/manager/domain/entities/ManagerAssignment"
-import { IMediaStorage } from "@/core/application/interfaces/media.interface"
-import { MediaUploadService } from "@/core/application/services/media-upload.service"
+import { IMediaStorage } from "@/shared/application/interfaces/media.interface"
+import { MediaUploadService } from "@/shared/application/services/media-upload.service"
 import { StationImage, StationStatus } from "../../domain/entities/Station"
-import { ITransactionRunner } from "@/core/domain/transaction.interface"
+import { ITransactionRunner } from "@/shared/domain/transaction.interface"
 
 const slugify = (text: string): string => {
   return text

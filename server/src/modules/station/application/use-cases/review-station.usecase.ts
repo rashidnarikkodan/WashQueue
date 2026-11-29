@@ -1,6 +1,6 @@
-import { NotFoundError } from "@/common/errors/not-found-error"
-import { AppError } from "@/common/errors/app-error"
-import { HTTP_STATUS } from "@/common/constants/http.constants"
+import { NotFoundError } from "@/shared/domain/errors/not-found-error"
+import { AppError } from "@/shared/domain/errors/app-error"
+import { HTTP_STATUS } from "@/shared/constants/http.constants"
 import { Station } from "../../domain/entities/Station"
 import { IStationRepository } from "../../domain/repositories/station.repository"
 import { IReviewStationUseCase } from "../interfaces/station-usecases.interface"
@@ -47,7 +47,7 @@ export class ReviewStationUseCase implements IReviewStationUseCase {
             notifyManagers: true,
             defaultPayload: {
               type: "SYSTEM",
-              title: "Station Approved! 🎉",
+              title: "Station Approved!",
               message: `Station '${savedStation.name}' has been approved and is now live on WashQueue.`,
               data: {
                 stationId: savedStation.id,

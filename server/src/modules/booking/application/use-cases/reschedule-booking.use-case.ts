@@ -1,5 +1,5 @@
-import { AppError } from "@/common/errors/app-error"
-import { HTTP_STATUS } from "@/common/constants/http.constants"
+import { AppError } from "@/shared/domain/errors/app-error"
+import { HTTP_STATUS } from "@/shared/constants/http.constants"
 import { BookingStatus } from "../../domain/entities/Booking"
 import { IBookingRepository } from "../../domain/repositories/booking.repository"
 import { IBookingStatusLogRepository } from "../../domain/repositories/booking-status-log.repository"
@@ -10,7 +10,7 @@ import { BookingDTOMapper } from "../mappers/booking-dto.mapper"
 import { RescheduleBookingInput } from "../dtos/reschedule-booking.dto"
 import { BookingResponseDTO } from "../dtos/booking-response.dto"
 import { IRescheduleBookingUseCase } from "../interfaces/booking-usecases.interface"
-import { ITransactionRunner } from "@/core/domain/transaction.interface"
+import { ITransactionRunner } from "@/shared/domain/transaction.interface"
 
 export class RescheduleBookingUseCase implements IRescheduleBookingUseCase {
   constructor(

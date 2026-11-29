@@ -1,7 +1,7 @@
 import { IDeleteVehicleUseCase } from "../interfaces/vehicle-usecases.interface"
 import { IVehicleRepository } from "../../domain/repositories/vehicle.repository"
-import { NotFoundError } from "@/common/errors/not-found-error"
-import { ForbiddenError } from "@/common/errors/forbidden-error"
+import { NotFoundError } from "@/shared/domain/errors/not-found-error"
+import { ForbiddenError } from "@/shared/domain/errors/forbidden-error"
 
 export class DeleteVehicleUseCase implements IDeleteVehicleUseCase {
   constructor(private readonly vehicleRepository: IVehicleRepository) {}

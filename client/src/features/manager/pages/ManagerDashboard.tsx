@@ -129,7 +129,7 @@ export default function ManagerDashboard() {
   ]
 
   return (
-    <div className="space-y-6 pb-12">
+    <div className="space-y-6 pb-12 pt-5">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 p-5 rounded-2xl border border-border/80 bg-linear-to-r from-card/80 via-card/50 to-primary/10 backdrop-blur-sm shadow-xs">
         <div>
           <div className="flex items-center gap-2">

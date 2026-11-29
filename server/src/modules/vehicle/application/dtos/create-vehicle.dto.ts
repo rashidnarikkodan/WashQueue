@@ -7,5 +7,6 @@ export interface CreateVehicleDto {
   categoryId: string
   classId: string
   isPrimary?: boolean
+  washIntervalDays?: number
   image?: { url: string; publicId: string }
 }

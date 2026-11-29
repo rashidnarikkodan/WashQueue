@@ -1,6 +1,6 @@
 import { IResolveStalledBookingUseCase } from "../interfaces/queue-usecases.interface"
-import { AppError } from "@/common/errors/app-error"
-import { HTTP_STATUS } from "@/common/constants/http.constants"
+import { AppError } from "@/shared/domain/errors/app-error"
+import { HTTP_STATUS } from "@/shared/constants/http.constants"
 import { BookingStatus } from "@/modules/booking/domain/entities/Booking"
 import { IBookingRepository } from "@/modules/booking/domain/repositories/booking.repository"
 import { IBookingStatusLogRepository } from "@/modules/booking/domain/repositories/booking-status-log.repository"
@@ -10,7 +10,7 @@ import { IBookingNotificationService } from "@/modules/notification/notification
 import { BookingDTOMapper } from "@/modules/booking/application/mappers/booking-dto.mapper"
 import { BookingResponseDTO } from "@/modules/booking/application/dtos/booking-response.dto"
 import type { IEvaluateAndProcessRefundUseCase } from "@/modules/payment/application/interfaces/payment-usecases.interface"
-import logger from "@/configs/logger.config"
+import logger from "@/shared/config/logger.config"
 
 import { ResolveStalledBookingInput } from "../dtos/queue-operations.dto"
 

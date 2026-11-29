@@ -1,5 +1,5 @@
-import type { RoleType } from "@/common/constants/role.constants"
-import { AuthProvider, AUTH_PROVIDER } from "@/common/constants/authProvider"
+import type { RoleType } from "@/shared/constants/role.constants"
+import { AuthProvider, AUTH_PROVIDER } from "@/shared/constants/authProvider"
 
 export interface UserProps {
   id?: string | undefined

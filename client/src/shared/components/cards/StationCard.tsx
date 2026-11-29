@@ -172,6 +172,8 @@ const StationCard: React.FC<StationCardProps> = ({
           <img
             src={image}
             alt={name}
+            loading="lazy"
+            decoding="async"
             onError={() => setImgError(true)}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
           />
@@ -315,4 +317,4 @@ const StationCard: React.FC<StationCardProps> = ({
   )
 }
 
-export default StationCard
+export default React.memo(StationCard)

@@ -4,11 +4,12 @@ import { useAuthStore } from "@/features/auth/store/auth.store"
 import { APP_ROUTES } from "@/shared/constants/appRoutes.const"
 import AuthRequiredModal from "@/shared/components/modals/AuthRequiredModal"
 import { AIRainEffect } from "./AIRainEffect"
+import { QynAiLogo } from "./QynAiLogo"
 
 export const AIFloatingTrigger: React.FC = () => {
   const location = useLocation()
   const navigate = useNavigate()
-  const { isAuthenticated } = useAuthStore()
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false)
   const [isHovered, setIsHovered] = useState(false)
 
@@ -43,12 +44,7 @@ export const AIFloatingTrigger: React.FC = () => {
           title="Open Qyn AI Assistant"
           className="p-0 border-0 bg-transparent shadow-none outline-none focus:outline-none cursor-pointer transition-transform duration-300 hover:scale-110 active:scale-95 flex items-center justify-center"
         >
-          <img
-            src="/QynAi.png"
-            alt="Qyn AI"
-            className="w-12 h-12 sm:w-16 sm:h-16 object-contain drop-shadow-lg sm:drop-shadow-2xl"
-            draggable={false}
-          />
+          <QynAiLogo size="lg" className="mt-[9px]" />
         </button>
       </div>
 

@@ -1,4 +1,4 @@
-import env from "@/configs/env.config"
+import env from "@/shared/config/env.config"
 
 export interface CommissionCalculationResult {
   platformCommission: number

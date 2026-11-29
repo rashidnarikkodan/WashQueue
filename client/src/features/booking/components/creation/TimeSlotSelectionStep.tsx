@@ -77,8 +77,8 @@ export default function TimeSlotSelectionStep({
           </div>
 
           {isLoadingSlots ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-              {[1, 2, 3].map((i) => (
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+              {[1, 2].map((i) => (
                 <div
                   key={i}
                   className="h-20 rounded-2xl border border-border bg-card/50 animate-pulse p-4"
@@ -90,7 +90,7 @@ export default function TimeSlotSelectionStep({
               No available booking windows for this date.
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
               {slots.map((slot) => {
                 const isSelected = selectedSlotId === slot.id
                 const isFull = slot.status === "FULL"

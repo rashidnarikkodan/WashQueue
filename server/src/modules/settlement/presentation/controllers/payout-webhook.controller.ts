@@ -1,7 +1,7 @@
 import { Request, Response } from "express"
-import { HTTP_STATUS } from "@/common/constants/http.constants"
-import { BadRequestError } from "@/common/errors/bad-request-error"
-import success from "@/common/utils/success"
+import { HTTP_STATUS } from "@/shared/constants/http.constants"
+import { BadRequestError } from "@/shared/domain/errors/bad-request-error"
+import success from "@/shared/utils/success"
 import { IHandlePayoutWebhookUseCase } from "../../application/interfaces/payout-usecases.interface"
 
 export class PayoutWebhookController {

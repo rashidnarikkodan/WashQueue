@@ -1,5 +1,6 @@
 import React from "react"
 import { Navigate, Outlet } from "react-router-dom"
+import { useShallow } from "zustand/react/shallow"
 import { useAuthStore } from "@/features/auth/store/auth.store"
 import Loading from "@/shared/components/ui/Loading"
 
@@ -9,7 +10,13 @@ interface ProtectedRouteProps {
 }
 
 export default function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) {
-  const { isAuthenticated, user, isLoading } = useAuthStore()
+  const { isAuthenticated, user, isLoading } = useAuthStore(
+    useShallow((s) => ({
+      isAuthenticated: s.isAuthenticated,
+      user: s.user,
+      isLoading: s.isLoading,
+    }))
+  )
 
   if (isLoading) {
     return <Loading fullScreen text="Verifying session..." />

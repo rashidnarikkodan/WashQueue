@@ -1,12 +1,12 @@
-import env from "@/configs/env.config"
-import logger from "@/configs/logger.config"
+import env from "@/shared/config/env.config"
+import logger from "@/shared/config/logger.config"
 import { IWalletRepository } from "../../domain/repositories/wallet.repository.interface"
 import { Money } from "../../domain/value-objects/money.vo"
 import { CreditWalletInputDTO, WalletTransactionDTO } from "../dtos/wallet.dto"
 import { WalletMapper } from "../mappers/wallet.mapper"
 import { ICreditWalletUseCase } from "../interfaces/wallet.use-cases"
 import { INotificationDispatcherService } from "@/modules/notification/notification.module"
-import { IMailService } from "@/core/application/interfaces/mail.interface"
+import { IMailService } from "@/shared/application/interfaces/mail.interface"
 import { IUserRepository } from "@/modules/user/domain/repositories/user.repository"
 
 export class CreditWalletUseCase implements ICreditWalletUseCase {

@@ -1,6 +1,6 @@
 import { Response } from "express"
 import { DateRange } from "../domain/types/analytics.types"
-import { AuthenticatedRequest } from "@/infrastructure/http/middleware/authenticate"
+import { AuthenticatedRequest } from "@/shared/infrastructure/http/middleware/authenticate"
 import {
   IGetAdminDashboardUseCase,
   IGetManagerDashboardUseCase,
@@ -8,9 +8,9 @@ import {
 } from "../application/interfaces/analytics-usecases.interface"
 import { IExportOwnerAnalyticsUseCase } from "../application/use-cases/export-owner-analytics.use-case"
 import { AnalyticsDTOMapper } from "../application/mappers/analytics-dto.mapper"
-import success from "@/common/utils/success"
-import { HTTP_STATUS } from "@/common/constants/http.constants"
-import { UnauthorizedError } from "@/common/errors/unauthorized-error"
+import success from "@/shared/utils/success"
+import { HTTP_STATUS } from "@/shared/constants/http.constants"
+import { UnauthorizedError } from "@/shared/domain/errors/unauthorized-error"
 
 export class AnalyticsController {
   constructor(

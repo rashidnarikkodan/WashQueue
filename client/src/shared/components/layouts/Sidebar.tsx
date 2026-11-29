@@ -123,8 +123,8 @@ const Sidebar = ({ items }: Props) => {
           overflow-y-auto
           scrollbar-none
 
-          md:w-[76px]
-          md:hover:w-[280px]
+          md:w-[68px]
+          md:hover:w-[250px]
           md:translate-x-0
 
           ${isOpenMobile ? "w-[240px] translate-x-0" : "-translate-x-full w-[240px] md:translate-x-0"}
@@ -167,7 +167,7 @@ const Sidebar = ({ items }: Props) => {
                   rounded-xl
                   md:rounded-2xl
                   p-2
-                  sm:p-3
+                  sm:p-2
                   [@media(max-height:800px)]:p-1.5
                   sm:[@media(max-height:800px)]:p-2
                   px-3

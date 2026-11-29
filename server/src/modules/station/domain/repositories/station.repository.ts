@@ -1,4 +1,4 @@
-import { IBaseRepository } from "@/core/domain/repository.interface"
+import { IBaseRepository } from "@/shared/domain/repository.interface"
 import { Station } from "../entities/Station"
 import { GetStationsQuery } from "../../application/dtos/get-stations.dto"
 
@@ -30,6 +30,7 @@ import { StationStatusCounts } from "../../application/dtos/get-stations.dto"
 
 export interface IStationRepository extends IBaseRepository<Station> {
   findByOwnerId(ownerId: string): Promise<Station[]>
+  countByOwnerId(ownerId: string): Promise<number>
   findByManagerId(managerId: string): Promise<Station[]>
   setManagerId(stationId: string, managerId: string | null): Promise<void>
   findByName(name: string): Promise<Station | null>

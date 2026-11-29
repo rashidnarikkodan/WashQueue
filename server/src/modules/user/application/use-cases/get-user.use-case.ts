@@ -2,7 +2,7 @@ import { IUserRepository } from "../../domain/repositories/user.repository"
 import { IOwnerRepository } from "@/modules/owner/domain/repositories/owner.repository"
 import { UserProfileDto } from "../dto"
 import { IGetUserUseCase } from "../interfaces"
-import { ROLE } from "@/common/constants/role.constants"
+import { ROLE } from "@/shared/constants/role.constants"
 import { UserDTOMapper } from "../mappers/user-dto.mapper"
 
 export class GetUserUseCase implements IGetUserUseCase {

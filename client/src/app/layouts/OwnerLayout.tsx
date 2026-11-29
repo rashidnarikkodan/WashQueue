@@ -4,12 +4,20 @@ import Sidebar from "../../shared/components/layouts/Sidebar"
 import Header from "../../shared/components/layouts/Header"
 import { ownerSideBarItems } from "../../shared/config/sidebar.config"
 import { ROLE, VIEW_MODE } from "../../shared/constants/role.const"
+import { useShallow } from "zustand/react/shallow"
 import { useAuthStore } from "../../features/auth/store/auth.store"
 import Loading from "../../shared/components/ui/Loading"
 import Banner from "../../shared/components/ui/Banner"
 
 const OwnerLayout = () => {
-  const { isAuthenticated, user, isLoading, setActiveViewMode } = useAuthStore()
+  const { isAuthenticated, user, isLoading, setActiveViewMode } = useAuthStore(
+    useShallow((s) => ({
+      isAuthenticated: s.isAuthenticated,
+      user: s.user,
+      isLoading: s.isLoading,
+      setActiveViewMode: s.setActiveViewMode,
+    }))
+  )
 
   const location = useLocation()
   const isOnboarding = location.pathname === "/owner/onboarding"
@@ -84,9 +92,9 @@ const OwnerLayout = () => {
   return (
     <div className="flex flex-col min-h-screen bg-background">
       <Header role={ROLE.OWNER} />
-      <div className="flex flex-1 pt-16 sm:pt-20 px-3 sm:px-6 w-full max-w-full min-w-0">
+      <div className="flex flex-1 pt-14 sm:pt-[64px] w-full max-w-full min-w-0">
         <Sidebar items={sidebarItems} />
-        <main className="flex-1 md:pl-24 pl-0 pb-20 md:pb-6 overflow-y-auto w-full max-w-full min-w-0">
+        <main className="flex-1 md:pl-[92px] px-3 sm:px-5 pb-16 md:pb-6 overflow-y-auto w-full max-w-full min-w-0">
           {user && !user.isVerified && (
             <Banner
               status="warn"

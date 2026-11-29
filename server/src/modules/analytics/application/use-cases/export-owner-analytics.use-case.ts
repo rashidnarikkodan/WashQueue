@@ -1,6 +1,6 @@
 import { DateRange } from "../../domain/types/analytics.types"
 import { IAnalyticsQueryService } from "../interfaces/analytics-query.interface"
-import { IExportService } from "@/core/application/interfaces/export-service.interface"
+import { IExportService } from "@/shared/application/interfaces/export-service.interface"
 
 export interface IExportOwnerAnalyticsUseCase {
   execute(

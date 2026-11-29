@@ -1,5 +1,5 @@
 import { Router } from "express"
-import asyncHandler from "@/common/utils/async-handler"
+import asyncHandler from "@/shared/utils/async-handler"
 import { HealthController } from "./health.controller"
 
 export const createHealthRoutes = (controller: HealthController): Router => {

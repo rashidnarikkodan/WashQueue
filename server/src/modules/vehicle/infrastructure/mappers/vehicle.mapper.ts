@@ -1,4 +1,4 @@
-import { IMapper } from "@/core/domain/repository.interface"
+import { IMapper } from "@/shared/domain/repository.interface"
 import { Vehicle, VehicleProps } from "../../domain/entities/Vehicle"
 import { IVehicle } from "../models/vehicle.model"
 import { Types } from "mongoose"
@@ -18,6 +18,8 @@ export class VehicleMapper implements IMapper<Vehicle, IVehicle> {
       isPrimary: raw.isPrimary,
       isActive: raw.isActive,
       image: raw.image,
+      lastWashAt: raw.lastWashAt ?? null,
+      washIntervalDays: raw.washIntervalDays ?? 15,
       createdAt: raw.createdAt,
     }
     return new Vehicle(props)
@@ -41,6 +43,8 @@ export class VehicleMapper implements IMapper<Vehicle, IVehicle> {
       if (data.isPrimary !== undefined) persist.isPrimary = data.isPrimary
       if (data.isActive !== undefined) persist.isActive = data.isActive
       if (data.image !== undefined) persist.image = data.image
+      if (data.lastWashAt !== undefined) persist.lastWashAt = data.lastWashAt
+      if (data.washIntervalDays !== undefined) persist.washIntervalDays = data.washIntervalDays
     }
 
     return persist

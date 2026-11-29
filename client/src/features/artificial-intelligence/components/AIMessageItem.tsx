@@ -2,6 +2,7 @@ import React, { useState } from "react"
 import { Copy, Check, AlertCircle, RotateCcw } from "lucide-react"
 import type { ChatMessage } from "../types/ai.types"
 import { toast } from "sonner"
+import { QynAiLogo } from "./QynAiLogo"
 
 interface AIMessageItemProps {
   message: ChatMessage
@@ -122,12 +123,7 @@ export const AIMessageItem: React.FC<AIMessageItemProps> = ({ message, onRetry }
   return (
     <div className="group flex items-start gap-3 sm:gap-3.5 my-4 sm:my-4.5 animate-in fade-in slide-in-from-bottom-2 duration-150">
       {/* Standalone large Qyn avatar */}
-      <img
-        src="/QynAi.png"
-        alt="Qyn"
-        className="w-7 h-7 sm:w-8 sm:h-8 object-contain shrink-0 mt-0.5"
-        draggable={false}
-      />
+      <QynAiLogo size="sm" className="mt-0.5" />
 
       {/* Content */}
       <div className="flex-1 min-w-0 pt-0.5">

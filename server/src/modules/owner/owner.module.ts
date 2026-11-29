@@ -10,10 +10,10 @@ import { SubmitOnboardingUseCase } from "./application/use-cases/submit-onboardi
 import { ApproveOwnerUseCase } from "./application/use-cases/approve-owner.use-case"
 import { OwnerController } from "./presentation/owner.controller"
 import { createOwnerRouter } from "./presentation/owner.routes"
-import { StorageFactory } from "@/infrastructure/storage/storage.factory"
-import { MediaUploadService } from "@/core/application/services/media-upload.service"
-import { MailService } from "@/core/application/services/mail.service"
-import { razorpayXPayoutProvider } from "@/infrastructure/payment/razorpayx-payout.service"
+import { StorageFactory } from "@/shared/infrastructure/storage/storage.factory"
+import { MediaUploadService } from "@/shared/application/services/media-upload.service"
+import { MailService } from "@/shared/infrastructure/mail/mail.service"
+import { razorpayXPayoutProvider } from "@/shared/infrastructure/payment/razorpayx-payout.service"
 import { OnboardingStepRequestMapper } from "./application/mappers/onboarding-step.mapper"
 
 export const ownerRepository = new OwnerMongoRepository()

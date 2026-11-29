@@ -1,8 +1,8 @@
 import crypto from "crypto"
-import { NotFoundError } from "@/common/errors/not-found-error"
-import { ForbiddenError } from "@/common/errors/forbidden-error"
-import { ConflictError } from "@/common/errors/conflict-error"
-import { ROLE } from "@/common/constants/role.constants"
+import { NotFoundError } from "@/shared/domain/errors/not-found-error"
+import { ForbiddenError } from "@/shared/domain/errors/forbidden-error"
+import { ConflictError } from "@/shared/domain/errors/conflict-error"
+import { ROLE } from "@/shared/constants/role.constants"
 import { IUserRepository } from "@/modules/user/domain/repositories/user.repository"
 import { IStationRepository } from "@/modules/station/domain/repositories/station.repository"
 import { IManagerAssignmentRepository } from "../../domain/repositories/manager-assignment.repository"
@@ -16,7 +16,7 @@ import {
 } from "../interfaces/manager-usecases.interface"
 
 import { IOwnerRepository } from "@/modules/owner/domain/repositories/owner.repository"
-import { IMailService } from "@/core/application/interfaces/mail.interface"
+import { IMailService } from "@/shared/application/interfaces/mail.interface"
 import { INotificationDispatcherService } from "@/modules/notification/notification.module"
 
 const isDuplicateKeyError = (error: unknown): boolean =>

@@ -4,6 +4,7 @@ import type { LiveQueueData } from "./types"
 interface KpiCardsGridProps {
   isLoading: boolean
   bookingsCount: number
+  bookingsChangePercent: number
   liveQueueData: LiveQueueData | null
   activeQueueCount: number
   estimatedWaitMinutes: number
@@ -13,11 +14,26 @@ interface KpiCardsGridProps {
 export function KpiCardsGrid({
   isLoading,
   bookingsCount,
+  bookingsChangePercent,
   liveQueueData,
   activeQueueCount,
   estimatedWaitMinutes,
   onCheckInClick,
 }: KpiCardsGridProps) {
+  const changeColorClass = isLoading
+    ? "text-muted-foreground"
+    : bookingsChangePercent > 0
+      ? "text-emerald-500"
+      : bookingsChangePercent < 0
+        ? "text-destructive"
+        : "text-muted-foreground"
+
+  const changeLabel = isLoading
+    ? "..."
+    : bookingsChangePercent > 0
+      ? `+${bookingsChangePercent}%`
+      : `${bookingsChangePercent}%`
+
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
       <div className="rounded-xl sm:rounded-3xl bg-card text-card-foreground p-3.5 sm:p-6 border border-border space-y-1.5 sm:space-y-3 flex flex-col justify-between shadow-xs sm:shadow-sm">
@@ -27,8 +43,10 @@ export function KpiCardsGrid({
         <div className="text-2xl sm:text-4xl font-extrabold text-primary">
           {isLoading ? "..." : bookingsCount}
         </div>
-        <p className="text-[10px] sm:text-xs text-emerald-500 font-semibold flex items-center gap-1 truncate">
-          <span>+12% from yesterday</span>
+        <p
+          className={`text-[10px] sm:text-xs font-semibold flex items-center gap-1 truncate ${changeColorClass}`}
+        >
+          <span>{changeLabel} from yesterday</span>
         </p>
       </div>
 

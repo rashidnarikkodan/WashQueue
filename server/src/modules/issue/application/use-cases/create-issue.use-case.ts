@@ -7,9 +7,9 @@ import { IssueCategory } from "../../domain/value-objects/issue-category.vo"
 import { IIssueRepository } from "../../domain/repositories/issue.repository.interface"
 import { IBookingRepository } from "@/modules/booking/domain/repositories/booking.repository"
 import { INotificationDispatcherService } from "@/modules/notification/notification.module"
-import { NotFoundError } from "@/common/errors/not-found-error"
-import { ForbiddenError } from "@/common/errors/forbidden-error"
-import { ConflictError } from "@/common/errors/conflict-error"
+import { NotFoundError } from "@/shared/domain/errors/not-found-error"
+import { ForbiddenError } from "@/shared/domain/errors/forbidden-error"
+import { ConflictError } from "@/shared/domain/errors/conflict-error"
 
 export class CreateIssueUseCase implements ICreateIssueUseCase {
   constructor(

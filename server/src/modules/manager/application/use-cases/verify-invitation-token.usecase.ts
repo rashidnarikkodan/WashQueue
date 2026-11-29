@@ -1,5 +1,5 @@
-import { NotFoundError } from "@/common/errors/not-found-error"
-import { BadRequestError } from "@/common/errors/bad-request-error"
+import { NotFoundError } from "@/shared/domain/errors/not-found-error"
+import { BadRequestError } from "@/shared/domain/errors/bad-request-error"
 import { IManagerInvitationRepository } from "../../domain/repositories/manager-invitation.repository"
 import { ManagerInvitation } from "../../domain/entities/ManagerInvitation"
 import { IVerifyInvitationTokenUseCase } from "../interfaces/manager-usecases.interface"

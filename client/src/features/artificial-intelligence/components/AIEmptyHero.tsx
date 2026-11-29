@@ -1,14 +1,11 @@
+import { QynAiLogo } from "./QynAiLogo"
+
 export function AIEmptyHero() {
   return (
     <div className="flex flex-col items-center text-center px-4 pb-2 animate-in fade-in duration-200">
       {/* Standalone large Qyn logo */}
       <div className="mb-5 flex items-center justify-center">
-        <img
-          src="/QynAi.png"
-          alt="Qyn"
-          className="w-16 h-16 sm:w-20 sm:h-20 object-contain drop-shadow-lg"
-          draggable={false}
-        />
+        <QynAiLogo size="xl" />
       </div>
 
       {/* Title with Gemini/ChatGPT style gradient accent */}

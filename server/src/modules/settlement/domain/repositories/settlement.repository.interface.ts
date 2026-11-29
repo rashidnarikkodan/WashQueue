@@ -1,4 +1,4 @@
-import { IBaseRepository } from "@/core/domain/repository.interface"
+import { IBaseRepository } from "@/shared/domain/repository.interface"
 import { Settlement, SettlementProps, SettlementStatus } from "../entities/Settlement"
 import {
   AdminSettlementMetricsDTO,

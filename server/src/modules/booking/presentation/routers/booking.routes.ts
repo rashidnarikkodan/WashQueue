@@ -1,8 +1,8 @@
 import { Router } from "express"
 import { BookingController } from "../controllers/booking.controller"
-import asyncHandler from "@/common/utils/async-handler"
-import { authenticate } from "@/infrastructure/http/middleware/authenticate"
-import { validateRequest } from "@/infrastructure/http/middleware/validation.middleware"
+import asyncHandler from "@/shared/utils/async-handler"
+import { authenticate } from "@/shared/infrastructure/http/middleware/authenticate"
+import { validateRequest } from "@/shared/infrastructure/http/middleware/validation.middleware"
 import {
   cancelBookingSchema,
   rescheduleBookingSchema,
@@ -11,8 +11,8 @@ import {
   getBookingListQuerySchema,
   bookingIdParamSchema,
 } from "../schema/booking.schema"
-import { ROLE } from "@/common/constants/role.constants"
-import { authorize } from "@/infrastructure/http/middleware/authorize"
+import { ROLE } from "@/shared/constants/role.constants"
+import { authorize } from "@/shared/infrastructure/http/middleware/authorize"
 
 export const createBookingRouter = (bookingController: BookingController): Router => {
   const router = Router()

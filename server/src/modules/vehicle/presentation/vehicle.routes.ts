@@ -1,11 +1,11 @@
 import { Router } from "express"
 import { VehicleController } from "./vehicle.controller"
-import asyncHandler from "@/common/utils/async-handler"
-import { authenticate } from "@/infrastructure/http/middleware/authenticate"
-import { validateRequest } from "@/infrastructure/http/middleware/validation.middleware"
+import asyncHandler from "@/shared/utils/async-handler"
+import { authenticate } from "@/shared/infrastructure/http/middleware/authenticate"
+import { validateRequest } from "@/shared/infrastructure/http/middleware/validation.middleware"
 import { createVehicleSchema, updateVehicleSchema } from "./schema/vehicle.schema"
-import { vehicleUpload } from "@/infrastructure/multer/multer.middleware"
-import { API_ROUTES } from "@/common/constants/route.constants"
+import { vehicleUpload } from "@/shared/infrastructure/multer/multer.middleware"
+import { API_ROUTES } from "@/shared/constants/route.constants"
 
 export const createVehicleRouter = (vehicleController: VehicleController): Router => {
   const router = Router()

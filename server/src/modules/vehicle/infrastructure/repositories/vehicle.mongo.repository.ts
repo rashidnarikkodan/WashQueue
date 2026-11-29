@@ -1,4 +1,4 @@
-import { BaseRepository } from "@/infrastructure/database/repository/base.repository"
+import { BaseRepository } from "@/shared/infrastructure/database/repository/base.repository"
 import { IVehicle, VehicleModel } from "../models/vehicle.model"
 import { Vehicle } from "../../domain/entities/Vehicle"
 import { IVehicleRepository } from "../../domain/repositories/vehicle.repository"
@@ -35,5 +35,10 @@ export class VehicleMongoRepository
         { $set: { isPrimary: false } }
       )
       .exec()
+  }
+
+  async updateLastWashAt(vehicleId: string, washedAt: Date): Promise<void> {
+    if (!Types.ObjectId.isValid(vehicleId)) return
+    await this.model.findByIdAndUpdate(vehicleId, { $set: { lastWashAt: washedAt } }).exec()
   }
 }

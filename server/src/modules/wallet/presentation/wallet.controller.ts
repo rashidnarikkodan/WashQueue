@@ -6,9 +6,9 @@ import { GetTransactionLedgerUseCase } from "../application/use-cases/get-transa
 import { CreateTopUpOrderUseCase } from "../application/use-cases/create-topup-order.use-case"
 import { VerifyTopUpPaymentUseCase } from "../application/use-cases/verify-topup-payment.use-case"
 import { PayWithWalletUseCase } from "../application/use-cases/pay-with-wallet.use-case"
-import { UnauthorizedError } from "@/common/errors/unauthorized-error"
-import { HTTP_STATUS } from "@/common/constants/http.constants"
-import success from "@/common/utils/success"
+import { UnauthorizedError } from "@/shared/domain/errors/unauthorized-error"
+import { HTTP_STATUS } from "@/shared/constants/http.constants"
+import success from "@/shared/utils/success"
 import { TransactionCategory, TransactionType } from "../domain/entities/wallet-transaction.entity"
 
 interface AuthenticatedRequest extends Request {

@@ -2,8 +2,8 @@ import { IUpdateVehicleUseCase } from "../interfaces/vehicle-usecases.interface"
 import { UpdateVehicleDto } from "../dtos/update-vehicle.dto"
 import { VehicleResponseDto } from "../dtos/get-vehicle.dto"
 import { IVehicleRepository } from "../../domain/repositories/vehicle.repository"
-import { NotFoundError } from "@/common/errors/not-found-error"
-import { ForbiddenError } from "@/common/errors/forbidden-error"
+import { NotFoundError } from "@/shared/domain/errors/not-found-error"
+import { ForbiddenError } from "@/shared/domain/errors/forbidden-error"
 
 import { VehicleProps } from "../../domain/entities/Vehicle"
 import { VehicleDTOMapper } from "../mappers/vehicle-dto.mapper"
@@ -33,6 +33,7 @@ export class UpdateVehicleUseCase implements IUpdateVehicleUseCase {
     if (dto.registrationNumber !== undefined) updates.registrationNumber = dto.registrationNumber
     if (dto.categoryId !== undefined) updates.categoryId = dto.categoryId
     if (dto.classId !== undefined) updates.classId = dto.classId
+    if (dto.washIntervalDays !== undefined) updates.washIntervalDays = dto.washIntervalDays
 
     const updatedVehicle = await this.vehicleRepository.update(vehicleId, updates)
     if (!updatedVehicle) {

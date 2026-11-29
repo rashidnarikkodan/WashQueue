@@ -1,13 +1,13 @@
 import { IOwnerRepository } from "../../domain/repositories/owner.repository"
 import { IUserRepository } from "@/modules/user/domain/repositories/user.repository"
-import { IMailService } from "@/core/application/interfaces/mail.interface"
-import { NotFoundError } from "@/common/errors/not-found-error"
+import { IMailService } from "@/shared/application/interfaces/mail.interface"
+import { NotFoundError } from "@/shared/domain/errors/not-found-error"
 import { Owner } from "../../domain/entities/Owner"
 import { ONBOARDING_STEP } from "../../domain/constants/onboarding-step.constants"
 import { IApproveOwnerUseCase } from "../interfaces/owner-usecases.interfaces"
 import { ApproveOwnerInput } from "../dto/approve-owner.dto"
 import { INotificationDispatcherService } from "@/modules/notification/notification.module"
-import { IPayoutProvider } from "@/core/application/interfaces/payout-provider.interface"
+import { IPayoutProvider } from "@/shared/application/interfaces/payout-provider.interface"
 import { ensureOwnerPayoutAccount } from "../services/ensure-owner-payout-account.service"
 
 export class ApproveOwnerUseCase implements IApproveOwnerUseCase {
@@ -61,7 +61,7 @@ export class ApproveOwnerUseCase implements IApproveOwnerUseCase {
           await this.notificationDispatcher.dispatch({
             recipientId: owner.userId,
             type: "SYSTEM",
-            title: "Partner Application Approved! 🚀",
+            title: "Partner Application Approved!",
             message:
               "Welcome to the WashQueue Partner network! Your onboarding application has been verified and approved. You can now configure and submit your stations.",
             data: {

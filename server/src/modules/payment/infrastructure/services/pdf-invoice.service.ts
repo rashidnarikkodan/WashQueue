@@ -1,7 +1,7 @@
 import PDFDocument from "pdfkit"
 import { BookingResponseDTO } from "@/modules/booking/application/dtos/booking-response.dto"
-import { IVehicleCategoryRepository } from "@/modules/vehicle-catelog/domain/repositories/vehicle-category.repsoitory"
-import { IVehicleClassRepository } from "@/modules/vehicle-catelog/domain/repositories/vehicle-class.repsoitory"
+import { IVehicleCategoryRepository } from "@/modules/vehicle-catalog/domain/repositories/vehicle-category.repsoitory"
+import { IVehicleClassRepository } from "@/modules/vehicle-catalog/domain/repositories/vehicle-class.repsoitory"
 import { IPDFInvoiceService } from "../../application/interfaces/pdf-invoice.interface"
 
 export class PDFInvoiceService implements IPDFInvoiceService {

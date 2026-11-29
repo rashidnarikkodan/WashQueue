@@ -1,12 +1,13 @@
 import { create } from "zustand"
 import type { AuthFormStore, FormErrors } from "../types"
+import { clearOtpDraft, getOtpDraft, saveOtpDraft } from "../utils/verification-storage"
 
 export const useAuthFormStore = create<AuthFormStore>((set, get) => ({
   name: "",
   email: "",
   password: "",
   confirmPassword: "",
-  otpDigits: Array(6).fill(""),
+  otpDigits: getOtpDraft(),
   forgotEmail: "",
   errors: {},
 
@@ -19,10 +20,14 @@ export const useAuthFormStore = create<AuthFormStore>((set, get) => ({
     set((state: AuthFormStore) => {
       const nextDigits = [...state.otpDigits]
       nextDigits[index] = value
+      saveOtpDraft(nextDigits)
       return { otpDigits: nextDigits }
     }),
 
-  setOtpDigits: (digits: string[]) => set({ otpDigits: digits }),
+  setOtpDigits: (digits: string[]) => {
+    saveOtpDraft(digits)
+    set({ otpDigits: digits })
+  },
 
   setError: (field: keyof FormErrors, message: string) =>
     set((state: AuthFormStore) => ({
@@ -38,7 +43,8 @@ export const useAuthFormStore = create<AuthFormStore>((set, get) => ({
 
   clearErrors: () => set({ errors: {} }),
 
-  resetForm: () =>
+  resetForm: () => {
+    clearOtpDraft()
     set({
       name: "",
       email: "",
@@ -47,7 +53,8 @@ export const useAuthFormStore = create<AuthFormStore>((set, get) => ({
       otpDigits: Array(6).fill(""),
       forgotEmail: "",
       errors: {},
-    }),
+    })
+  },
 
   validateLogin: () => {
     const { email, password } = get()

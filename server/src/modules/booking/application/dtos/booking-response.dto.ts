@@ -1,4 +1,4 @@
-import { PaginationMeta } from "@/common/types/pagination"
+import { PaginationMeta } from "@/shared/types/pagination"
 import {
   BookingStatus,
   PaymentStatus,

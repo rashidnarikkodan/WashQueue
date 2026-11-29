@@ -18,7 +18,7 @@ import {
   PaymentStatus,
   ServiceType,
 } from "../../../domain/entities/Booking"
-import { AppError } from "@/common/errors/app-error"
+import { AppError } from "@/shared/domain/errors/app-error"
 
 describe("Booking Authorization and Capacity Release", () => {
   let bookingRepository: Mocked<IBookingRepository>

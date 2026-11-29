@@ -1,4 +1,4 @@
-import { BaseRepository } from "@/infrastructure/database/repository/base.repository"
+import { BaseRepository } from "@/shared/infrastructure/database/repository/base.repository"
 import { Settlement, SettlementProps, SettlementStatus } from "../../domain/entities/Settlement"
 import SettlementModel, { ISettlementDocument } from "../models/settlement.model"
 import { SettlementMapper } from "../mappers/settlement.mapper"
