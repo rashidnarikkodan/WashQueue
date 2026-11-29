@@ -54,7 +54,11 @@ export function useBookingList({
   const activeTab = (searchParams.get("tab") as BookingStatus) ?? "ALL"
   const selectedStationId = searchParams.get("stationId") ?? "ALL"
   const dateFilter = searchParams.get("dateFilter") ?? "ALL"
-  const page = Number(searchParams.get("page") ?? "1")
+  const rawPage = Number(searchParams.get("page") ?? "1")
+  const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1
+  const rawLimit = Number(searchParams.get("limit") ?? LIMIT)
+  const limit =
+    Number.isFinite(rawLimit) && rawLimit >= 1 ? Math.min(Math.floor(rawLimit), 100) : LIMIT
   const refetch = searchParams.get("refetch")
 
   const { startDate, endDate } = useMemo(() => {
@@ -173,7 +177,7 @@ export function useBookingList({
       stationId: selectedStationId,
       q: searchQuery,
       page,
-      limit: LIMIT,
+      limit,
       userName: user?.name,
       userPhone: user?.phone,
       mine,
@@ -186,6 +190,7 @@ export function useBookingList({
     selectedStationId,
     searchQuery,
     page,
+    limit,
     user?.name,
     user?.phone,
     mine,
@@ -200,20 +205,26 @@ export function useBookingList({
     }
   }, [isManager, loadManagerStation])
 
-  const updateParams = (params: Record<string, string | number | undefined>) => {
-    setSearchParams((current) => {
-      const next = new URLSearchParams(current)
+  const updateParams = (
+    params: Record<string, string | number | undefined>,
+    options?: { replace?: boolean }
+  ) => {
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current)
 
-      Object.entries(params).forEach(([key, value]) => {
-        if (value === undefined || value === "" || value === 1 || value === "ALL") {
-          next.delete(key)
-        } else {
-          next.set(key, String(value))
-        }
-      })
+        Object.entries(params).forEach(([key, value]) => {
+          if (value === undefined || value === "" || value === 1 || value === "ALL") {
+            next.delete(key)
+          } else {
+            next.set(key, String(value))
+          }
+        })
 
-      return next
-    })
+        return next
+      },
+      { replace: options?.replace ?? false }
+    )
   }
 
   const handleConfirmCancel = async () => {
@@ -227,7 +238,7 @@ export function useBookingList({
         stationId: selectedStationId,
         q: searchQuery,
         page,
-        limit: LIMIT,
+        limit,
         userName: user?.name,
         userPhone: user?.phone,
         mine,

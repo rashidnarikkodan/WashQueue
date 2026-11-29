@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom"
-import { Mail, Shield, Calendar, Ban, Check, Eye } from "lucide-react"
+import { Mail, Shield, Calendar, Eye } from "lucide-react"
 import type { Column } from "@/shared/components/data-table"
 import type { User } from "../types"
 import { ROLE, type RoleType } from "@/shared/constants/role.const"
@@ -111,13 +111,13 @@ export function getUserColumns(onToggleClick: (user: User) => void): Column<User
             <button
               onClick={() => onToggleClick(user)}
               title={!user.isBlocked ? "Block User" : "Activate User"}
-              className={`p-2 rounded-lg border transition-all cursor-pointer ${
+              className={`px-2.5 py-1 rounded-lg border transition-all cursor-pointer font-bold ${
                 !user.isBlocked
                   ? "border-rose-500/20 text-rose-500 bg-rose-500/5 hover:bg-rose-500 hover:text-foreground"
                   : "border-emerald-500/20 text-emerald-500 bg-emerald-500/5 hover:bg-emerald-500 hover:text-foreground"
               }`}
             >
-              {!user.isBlocked ? <Ban size={15} /> : <Check size={15} />}
+              {!user.isBlocked ? <span>Block</span> : <span>Activate</span>}
             </button>
           )}
         </div>

@@ -27,7 +27,7 @@ export default function ManagerStationDetailsCard({
 
         <span className="flex items-center gap-1.5 px-3 py-1 sm:px-4 sm:py-2 rounded-full text-[11px] sm:text-xs font-bold uppercase tracking-wider bg-primary/10 text-primary border border-primary/20 w-fit">
           <BadgeCheck className="w-3.5 h-3.5" />
-          Manager ID: {managerBadgeId || "MGR-8821"}
+          Manager ID: {managerBadgeId || "N/A"}
         </span>
       </div>
 
@@ -38,7 +38,7 @@ export default function ManagerStationDetailsCard({
         <div className="flex items-center gap-2 pt-0.5 sm:pt-1">
           <MapPin className="w-4 h-4 sm:w-5 sm:h-5 text-primary shrink-0" />
           <p className="text-lg sm:text-xl lg:text-2xl font-black text-primary tracking-tight">
-            {assignedStationName || "Metro Central Wash Station"}
+            {assignedStationName || "Not assigned"}
           </p>
         </div>
       </div>
@@ -51,7 +51,7 @@ export default function ManagerStationDetailsCard({
           <div className="flex items-center gap-2">
             <Clock className="w-4 h-4 text-muted-foreground" />
             <p className="text-sm sm:text-base font-semibold text-foreground">
-              {shiftSchedule || "Morning Shift (08:00 AM - 04:00 PM)"}
+              {shiftSchedule || "Not configured"}
             </p>
           </div>
         </div>
@@ -61,7 +61,7 @@ export default function ManagerStationDetailsCard({
             EMERGENCY CONTACT
           </span>
           <p className="text-sm sm:text-base font-semibold text-foreground">
-            {emergencyContact || "+1 (555) 998-1122"}
+            {emergencyContact || "Not provided"}
           </p>
         </div>
       </div>

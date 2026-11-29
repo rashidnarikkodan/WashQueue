@@ -1,5 +1,6 @@
-import { useState, useEffect, useCallback, useMemo } from "react"
-import { useNavigate } from "react-router-dom"
+import { useState, useEffect, useCallback, useMemo, useRef } from "react"
+import { Link } from "react-router-dom"
+import { useUrlListingParams } from "@/shared/hooks/useUrlListingParams"
 import {
   Plus,
   RefreshCw,
@@ -8,7 +9,6 @@ import {
   ExternalLink,
   CheckCircle2,
   Clock,
-  Eye,
   Layers,
 } from "lucide-react"
 import { toast } from "sonner"
@@ -42,18 +42,19 @@ const STATUS_TABS: TabConfig[] = [
 ]
 
 export default function KnowledgeDocumentListPage() {
-  const navigate = useNavigate()
+  const { getParam, getPageParam, getLimitParam, updateParams } = useUrlListingParams()
   const [documents, setDocuments] = useState<KnowledgeDocument[]>([])
   const [totalCount, setTotalCount] = useState<number>(0)
-  const [page, setPage] = useState<number>(1)
-  const [limit] = useState<number>(10)
   const [isLoading, setIsLoading] = useState<boolean>(true)
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false)
+  const latestRequestRef = useRef(0)
 
-  // Filters
-  const [searchQuery, setSearchQuery] = useState<string>("")
-  const [activeTab, setActiveTab] = useState<string>("ALL")
-  const [categoryFilter, setCategoryFilter] = useState<string>("ALL")
+  // URL-driven Filters & Pagination
+  const page = getPageParam("page", 1)
+  const limit = getLimitParam(10)
+  const searchQuery = getParam("q", "")
+  const activeTab = getParam("tab", "ALL")
+  const categoryFilter = getParam("category", "ALL")
 
   // Modals
   const [isCreateModalOpen, setIsCreateModalOpen] = useState<boolean>(false)
@@ -62,6 +63,7 @@ export default function KnowledgeDocumentListPage() {
 
   const fetchDocuments = useCallback(
     async (isManualRefresh = false) => {
+      const requestId = ++latestRequestRef.current
       if (isManualRefresh) {
         setIsRefreshing(true)
       } else {
@@ -77,13 +79,17 @@ export default function KnowledgeDocumentListPage() {
           category: categoryFilter !== "ALL" ? categoryFilter : undefined,
         })
 
+        if (latestRequestRef.current !== requestId) return
         setDocuments(res.data || [])
         setTotalCount(res.total || 0)
       } catch {
+        if (latestRequestRef.current !== requestId) return
         toast.error("Failed to load knowledge documents")
       } finally {
-        setIsLoading(false)
-        setIsRefreshing(false)
+        if (latestRequestRef.current === requestId) {
+          setIsLoading(false)
+          setIsRefreshing(false)
+        }
       }
     },
     [page, limit, searchQuery, activeTab, categoryFilter]
@@ -165,8 +171,7 @@ export default function KnowledgeDocumentListPage() {
         label: "Domain / Category",
         value: categoryFilter,
         onChange: (val) => {
-          setCategoryFilter(val)
-          setPage(1)
+          updateParams({ category: val === "ALL" ? null : val })
         },
         options: [
           { label: "All Categories", value: "ALL" },
@@ -180,7 +185,7 @@ export default function KnowledgeDocumentListPage() {
         ],
       },
     ]
-  }, [categoryFilter])
+  }, [categoryFilter, updateParams])
 
   // Table Columns
   const columns: Column<KnowledgeDocument>[] = useMemo(() => {
@@ -190,13 +195,13 @@ export default function KnowledgeDocumentListPage() {
         header: "Document Title & Snippet",
         cell: (doc) => (
           <div className="py-1">
-            <button
-              onClick={() => navigate(APP_ROUTES.ADMIN.KNOWLEDGE_DOC_DETAILS(doc.id))}
-              className="font-bold text-xs sm:text-sm text-foreground hover:text-primary transition-colors text-left cursor-pointer flex items-center gap-1.5 group"
+            <Link
+              to={APP_ROUTES.ADMIN.KNOWLEDGE_DOC_DETAILS(doc.id)}
+              className="font-bold text-xs sm:text-sm text-foreground hover:text-primary transition-colors duration-150 text-left inline-flex items-center gap-1.5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
             >
               <span className="line-clamp-1">{doc.title}</span>
               <ExternalLink className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 text-primary transition-opacity shrink-0" />
-            </button>
+            </Link>
             <p className="text-[11px] text-muted-foreground line-clamp-1 mt-0.5 max-w-lg">
               {doc.content}
             </p>
@@ -242,14 +247,6 @@ export default function KnowledgeDocumentListPage() {
         cell: (doc) => (
           <div className="flex items-center justify-end gap-1.5 py-1">
             <button
-              onClick={() => navigate(APP_ROUTES.ADMIN.KNOWLEDGE_DOC_DETAILS(doc.id))}
-              title="View document content"
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-muted hover:bg-muted/80 text-foreground font-semibold text-xs transition-all cursor-pointer border border-border"
-            >
-              <Eye className="w-3.5 h-3.5 text-muted-foreground" />
-              View
-            </button>
-            <button
               onClick={() => setDeleteTarget(doc)}
               title="Delete document"
               className="p-1.5 rounded-lg border border-border bg-card hover:bg-rose-500/10 text-muted-foreground hover:text-rose-500 transition-colors cursor-pointer"
@@ -260,7 +257,7 @@ export default function KnowledgeDocumentListPage() {
         ),
       },
     ]
-  }, [navigate])
+  }, [])
 
   const totalPages = Math.ceil(totalCount / limit) || 1
   const paginationMeta: PaginationMeta = {
@@ -323,13 +320,11 @@ export default function KnowledgeDocumentListPage() {
         tabs={STATUS_TABS}
         activeTab={activeTab}
         onTabChange={(tab) => {
-          setActiveTab(tab)
-          setPage(1)
+          updateParams({ tab: tab === "ALL" ? null : tab })
         }}
         searchQuery={searchQuery}
         onSearchChange={(q) => {
-          setSearchQuery(q)
-          setPage(1)
+          updateParams({ q }, { replace: true })
         }}
         searchPlaceholder="Search knowledge documents by title or content..."
         selectFilters={selectFilters}
@@ -344,7 +339,7 @@ export default function KnowledgeDocumentListPage() {
         loadingText="Loading knowledge documents..."
         emptyMessage="No knowledge documents found matching your filter criteria."
         pagination={paginationMeta}
-        onPageChange={(p) => setPage(p)}
+        onPageChange={(p) => updateParams({ page: p }, { resetPage: false })}
       />
 
       {/* Create Modal */}

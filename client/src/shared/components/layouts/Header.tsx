@@ -1,6 +1,5 @@
-import { useState, useEffect } from "react"
 import { Link, useLocation, useNavigate } from "react-router-dom"
-import { Menu, X, Heart } from "lucide-react"
+import { Heart } from "lucide-react"
 import { NotificationDropdown } from "@/features/notification"
 import ProfileDropdown from "../header/ProfileDropdown"
 import { useAuthStore } from "../../../features/auth/store/auth.store"
@@ -17,13 +16,6 @@ export default function Header({ role }: { role?: string }) {
     (role?.toLowerCase() as "admin" | "manager" | "owner" | "customer") || "customer"
 
   const isCustomer = currentRole === "customer"
-
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setIsMobileMenuOpen(false)
-  }, [pathname])
 
   const navLinks = {
     admin: [],
@@ -56,7 +48,7 @@ export default function Header({ role }: { role?: string }) {
   const activeBadge = roleBadges[currentRole as keyof typeof roleBadges]
 
   return (
-    <header className="fixed top-0 sm:top-1.5 z-[100] w-full sm:w-[calc(100%-1rem)] sm:left-1/2 sm:-translate-x-1/2 rounded-none sm:rounded-[3rem] border-b sm:border border-border bg-card/95 sm:bg-card/90 backdrop-blur-md transition-all duration-300 shadow-xs sm:shadow-md">
+    <header className="fixed top-0 sm:top-1.5 z-[100] w-full sm:w-[calc(100%-1rem)] sm:left-1/2 sm:-translate-x-1/2 rounded-b-3xl sm:rounded-[3rem] border-b sm:border border-border bg-card/95 sm:bg-card/90 backdrop-blur-md transition-all duration-300 shadow-xs sm:shadow-md">
       <div className="mx-auto w-full px-3 sm:px-5 py-2 sm:py-2.5 flex items-center justify-between">
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <Link to="/" className="flex items-center gap-1.5 sm:gap-2 group">
@@ -101,7 +93,7 @@ export default function Header({ role }: { role?: string }) {
           {isAuthenticated && isCustomer && (
             <Link
               to={APP_ROUTES.BOOKMARKS}
-              className="text-muted-foreground hover:text-foreground p-1.5 sm:p-2 hover:bg-muted/50 rounded-full transition-colors cursor-pointer"
+              className="text-muted-foreground hidden sm:block hover:text-foreground p-1.5 sm:p-2 hover:bg-muted/50 rounded-full transition-colors cursor-pointer"
               aria-label="View Bookmarks"
             >
               <Heart className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
@@ -120,41 +112,8 @@ export default function Header({ role }: { role?: string }) {
               Login
             </button>
           )}
-
-          {activeLinks.length > 0 && (
-            <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-border bg-card hover:bg-muted/50 transition-colors md:hidden text-muted-foreground hover:text-foreground cursor-pointer"
-              aria-label="Toggle Navigation Menu"
-            >
-              {isMobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-            </button>
-          )}
         </div>
       </div>
-
-      {isMobileMenuOpen && activeLinks.length > 0 && (
-        <div className="md:hidden border-t border-border bg-card/95 rounded-b-xl sm:rounded-b-[3rem] backdrop-blur-md p-3 sm:p-4 shadow-xl animate-in slide-in-from-top-4 duration-200">
-          <div className="space-y-1 px-1">
-            {activeLinks.map((link) => {
-              const isActive = pathname === link.path
-              return (
-                <Link
-                  key={link.path}
-                  to={link.path}
-                  className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                    isActive
-                      ? "bg-primary/10 text-primary font-semibold"
-                      : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
-                  }`}
-                >
-                  <span>{link.name}</span>
-                </Link>
-              )
-            })}
-          </div>
-        </div>
-      )}
     </header>
   )
 }

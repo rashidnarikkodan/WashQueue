@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useCallback, useMemo } from "react"
+import React, { useEffect, useCallback, useMemo } from "react"
 import { useNavigate } from "react-router-dom"
+import { useUrlListingParams } from "@/shared/hooks/useUrlListingParams"
 import { useNotificationStore } from "../store/notification.store"
 import { useAuthStore } from "@/features/auth/store/auth.store"
 import { ROLE, VIEW_MODE } from "@/shared/constants/role.const"
@@ -43,16 +44,17 @@ export function NotificationCenterPage() {
     addNotification,
   } = useNotificationStore()
 
-  const [activeTab, setActiveTab] = useState<string>("all")
-  const [searchQuery, setSearchQuery] = useState<string>("")
-  const [currentPage, setCurrentPage] = useState<number>(1)
-  const [limit, setLimit] = useState<number>(20)
-  const [typeFilter, setTypeFilter] = useState<string>("ALL")
-  const [statusFilter, setStatusFilter] = useState<string>("ALL")
+  const { getParam, getPageParam, getNumberParam, updateParams } = useUrlListingParams()
+
+  const activeTab = getParam("tab", "all")
+  const searchQuery = getParam("q", "")
+  const currentPage = getPageParam("page", 1)
+  const limit = getNumberParam("limit", 20, 5, 100)
+  const typeFilter = getParam("type", "ALL")
+  const statusFilter = getParam("status", "ALL")
 
   const handleTabChange = (tabId: string) => {
-    setActiveTab(tabId)
-    setCurrentPage(1)
+    updateParams({ tab: tabId === "all" ? null : tabId })
   }
 
   const loadData = useCallback(() => {
@@ -117,8 +119,7 @@ export function NotificationCenterPage() {
       label: "Category",
       value: typeFilter,
       onChange: (val) => {
-        setTypeFilter(val)
-        setCurrentPage(1)
+        updateParams({ type: val === "ALL" ? null : val })
       },
       options: [
         { label: "All Categories", value: "ALL" },
@@ -133,8 +134,7 @@ export function NotificationCenterPage() {
       label: "Read Status",
       value: statusFilter,
       onChange: (val) => {
-        setStatusFilter(val)
-        setCurrentPage(1)
+        updateParams({ status: val === "ALL" ? null : val })
       },
       options: [
         { label: "All Status", value: "ALL" },
@@ -253,7 +253,7 @@ export function NotificationCenterPage() {
       {/* Search & Filter Toolbar */}
       <DataTableToolbar
         searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
+        onSearchChange={(q) => updateParams({ q }, { replace: true })}
         searchPlaceholder="Search by booking ID, station, or message..."
         searchLabel="Search Notifications"
         tabs={NOTIFICATION_TABS}
@@ -299,10 +299,9 @@ export function NotificationCenterPage() {
               hasNextPage: currentPage < totalPages,
               hasPrevPage: currentPage > 1,
             }}
-            onPageChange={(p) => setCurrentPage(p)}
+            onPageChange={(p) => updateParams({ page: p }, { resetPage: false })}
             onLimitChange={(l) => {
-              setLimit(l)
-              setCurrentPage(1)
+              updateParams({ limit: l === 20 ? null : l })
             }}
             pageSizeOptions={[10, 20, 50]}
             showFirstLast

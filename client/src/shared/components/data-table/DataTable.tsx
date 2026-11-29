@@ -123,16 +123,16 @@ function DataTable<T>({
             />
           )}
 
-      {isLoading ? (
+      {isLoading && data.length === 0 ? (
         <Loading size="lg" text={loadingText} className="py-16 sm:py-20 gap-3" />
       ) : (
         <div
           key={activeTab ?? "__default__"}
-          className={
+          className={`${
             variant === "widget"
               ? "overflow-hidden w-full max-w-full min-w-0"
               : "border border-border bg-card rounded-xl sm:rounded-2xl shadow-xs sm:shadow-sm overflow-hidden animate-in fade-in slide-from-bottom-2 duration-200 w-full max-w-full min-w-0"
-          }
+          } ${isLoading ? "opacity-60 pointer-events-none transition-opacity duration-150" : ""}`}
         >
           {/* Mobile Card List (md:hidden) */}
           <div className="md:hidden divide-y divide-border/60">

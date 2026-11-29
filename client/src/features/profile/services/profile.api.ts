@@ -3,6 +3,13 @@ import { usersApi } from "@/shared/apis/users.api"
 import { vehicleApi } from "@/shared/apis/vehicle.api"
 import { stationApi } from "@/shared/apis/station.api"
 import { ownerApi } from "@/shared/apis/owner.api"
+import { bookingApi } from "@/shared/apis/booking.api"
+import { settlementApi } from "@/shared/apis/settlement.api"
+import { managerApi } from "@/shared/apis/manager.api"
+import { issueApi } from "@/shared/apis/issue.api"
+import { IssueStatus } from "@/features/issue/types/issue.types"
+import { STATION_STATUS } from "@/features/station/types"
+import { useAuthStore } from "@/features/auth/store/auth.store"
 import { handleApiError } from "@/shared/utils/handleApiError"
 import type { UserProfile, UpdateProfileInput, ProfileStats } from "../types"
 
@@ -11,39 +18,57 @@ export const profileApi = {
     try {
       const authUser = await authApi.me()
 
-      let businessName: string | undefined = "WashQueue Enterprise"
-      let whatsapp: string | undefined = authUser.phone || "+1 555-019-2831"
-      let headquarters: string | undefined = "100 Grand Avenue, Suite 400, NY"
-      let taxId: string | undefined = "US-TAX-8849201"
+      let businessName: string | undefined
+      let whatsapp: string | undefined = authUser.phone
+      let headquarters: string | undefined
+      let taxId: string | undefined
+      let payoutAccount: string | undefined
       const businessEmail: string | undefined = authUser.email
-      const businessDescription: string | undefined =
-        "Premium auto wash & detailing service operations provider."
-      const payoutAccount: string | undefined = "Chase Bank •••• 4829"
 
-      const assignedStationName: string | undefined = "Metro Central Wash Station"
-      const shiftSchedule: string | undefined = "Morning Shift (08:00 AM - 04:00 PM)"
-      const managerBadgeId: string | undefined = "MGR-8821"
+      let assignedStationId: string | undefined
+      let assignedStationName: string | undefined
+      let managerBadgeId: string | undefined
 
-      const adminTier: string | undefined = "Super Administrator"
-      const department: string | undefined = "Platform Infrastructure & Security"
-      const securityClearance: string | undefined = "Level 5 - Unrestricted Access"
+      if (authUser.role === "owner") {
+        const ownerId = authUser.ownerId || authUser.id
+        const [onboardingRes, stationsRes] = await Promise.all([
+          ownerApi.getOnboardingStatus().catch(() => null),
+          ownerId
+            ? stationApi.getStations({ ownerId, page: 1, limit: 1 }).catch(() => null)
+            : Promise.resolve(null),
+        ])
 
-      if (authUser.role === "owner" || authUser.role === "admin") {
+        if (onboardingRes && onboardingRes.details) {
+          const details = onboardingRes.details
+          businessName = details.businessName || businessName
+          whatsapp = details.whatsapp || whatsapp
+          taxId = details.gstNumber || taxId
+          if (details.phone && !authUser.phone) {
+            authUser.phone = details.phone
+          }
+          const maskedAccount = details.accountNumber
+            ? `•••• ${details.accountNumber.slice(-4)}`
+            : ""
+          payoutAccount = [details.bankName, maskedAccount].filter(Boolean).join(" ") || undefined
+        }
+
+        const primaryStation = stationsRes?.stations?.[0]
+        if (primaryStation?.address) {
+          const { street, city, state } = primaryStation.address
+          headquarters = [street, city, state].filter(Boolean).join(", ") || undefined
+        }
+      }
+
+      if (authUser.role === "manager") {
+        managerBadgeId = authUser.id ? `MGR-${authUser.id.slice(-6).toUpperCase()}` : undefined
         try {
-          const onboarding = await ownerApi.getOnboardingStatus()
-          if (onboarding && onboarding.details) {
-            businessName = onboarding.details.businessName || businessName
-            whatsapp = onboarding.details.whatsapp || whatsapp
-            const detailsObj = onboarding.details as Record<string, string | undefined>
-            if (detailsObj.headquarters) headquarters = detailsObj.headquarters
-            if (detailsObj.taxId || detailsObj.gstNumber)
-              taxId = detailsObj.taxId || detailsObj.gstNumber
-            if (onboarding.details.phone && !authUser.phone) {
-              authUser.phone = onboarding.details.phone
-            }
+          const managedList = await managerApi.getManagedStation()
+          if (managedList && managedList.length > 0) {
+            assignedStationId = managedList[0].stationId
+            assignedStationName = managedList[0].stationName
           }
         } catch {
-          // Onboarding status fallback
+          // Managed station unavailable
         }
       }
 
@@ -51,14 +76,12 @@ export const profileApi = {
         id: authUser.id,
         name: authUser.name || "User",
         email: authUser.email,
-        phone: authUser.phone || "+1 (555) 234-5678",
+        phone: authUser.phone,
         role: authUser.role || "customer",
         avatar: authUser.avatar,
-        isVerified: authUser.isVerified ?? true,
-        createdAt: authUser.createdAt || "2026-01-04T00:00:00.000Z",
+        isVerified: authUser.isVerified ?? false,
+        createdAt: authUser.createdAt || "",
         authProvider: authUser.authProvider || "local",
-        bio: "Dedicated WashQueue user focused on high quality vehicle care and efficient station management.",
-        emergencyContact: "+1 (555) 998-1122",
 
         // Owner fields
         businessName,
@@ -66,19 +89,12 @@ export const profileApi = {
         taxId,
         whatsapp,
         headquarters,
-        businessDescription,
         payoutAccount,
 
         // Manager fields
-        assignedStationId: "stn-1",
+        assignedStationId,
         assignedStationName,
-        shiftSchedule,
         managerBadgeId,
-
-        // Admin fields
-        adminTier,
-        department,
-        securityClearance,
       }
     } catch (error) {
       throw handleApiError(error, "Failed to load user profile")
@@ -102,7 +118,7 @@ export const profileApi = {
       return {
         id: userId,
         name: input.name || updatedUser?.name || currentAuthUser?.name || "User",
-        email: updatedUser?.email || currentAuthUser?.email || "user@washqueue.com",
+        email: updatedUser?.email || currentAuthUser?.email || "",
         phone: input.phone || updatedUser?.phone || currentAuthUser?.phone,
         role: updatedUser?.role || currentAuthUser?.role || "customer",
         avatar: input.avatar || updatedUser?.avatar || currentAuthUser?.avatar,
@@ -134,35 +150,140 @@ export const profileApi = {
     }
   },
 
-  getStats: async (): Promise<ProfileStats> => {
+  getStats: async (profile?: UserProfile): Promise<ProfileStats> => {
     try {
-      const vehiclesPromise = vehicleApi.getVehicles().catch(() => [])
-      const stationsPromise = stationApi.getStations({ page: 1, limit: 100 }).catch(() => null)
+      const authUser = useAuthStore.getState().user
+      const role = profile?.role || authUser?.role || "customer"
+      const userId = profile?.id || authUser?.id
 
-      const [vehicles, stationsRes] = await Promise.all([vehiclesPromise, stationsPromise])
+      if (role === "owner") {
+        const ownerId = authUser?.ownerId || userId
+        const [stationsRes, summaryRes, managersRes] = await Promise.all([
+          ownerId
+            ? stationApi
+                .getStations({ ownerId, status: STATION_STATUS.ACTIVE, page: 1, limit: 1 })
+                .catch(() => null)
+            : Promise.resolve(null),
+          settlementApi.getOwnerSummary({}).catch(() => null),
+          managerApi.getOwnerManagers({ status: "ACTIVE", page: 1, limit: 1 }).catch(() => null),
+        ])
 
-      const vehiclesCount = vehicles ? vehicles.length : 0
-      const stationsCount = stationsRes && stationsRes.stations ? stationsRes.stations.length : 0
+        const activeStations =
+          stationsRes?.statusCounts?.active ??
+          stationsRes?.pagination?.total ??
+          stationsRes?.stations?.length ??
+          0
+        const revenue = summaryRes?.totalGrossRevenue ?? 0
+        const activeStaff = managersRes?.total ?? managersRes?.managers?.length ?? 0
+
+        return {
+          totalBookings: 0,
+          favoriteStations: 0,
+          vehiclesAdded: 0,
+          activeStations,
+          totalRevenueProcessed: `₹${Math.round(revenue).toLocaleString("en-IN")}`,
+          activeStaff,
+        }
+      }
+
+      if (role === "manager") {
+        const managedList = await managerApi.getManagedStation().catch(() => [])
+        const stationId = managedList?.[0]?.stationId
+
+        if (!stationId) {
+          return {
+            totalBookings: 0,
+            favoriteStations: 0,
+            vehiclesAdded: 0,
+            todayQueuesHandled: 0,
+            inspectionsCompleted: 0,
+          }
+        }
+
+        const now = new Date()
+        const todayStart = new Date(
+          now.getFullYear(),
+          now.getMonth(),
+          now.getDate(),
+          0,
+          0,
+          0,
+          0
+        ).toISOString()
+        const todayEnd = new Date(
+          now.getFullYear(),
+          now.getMonth(),
+          now.getDate(),
+          23,
+          59,
+          59,
+          999
+        ).toISOString()
+
+        const [todayRes, allStationBookingsRes] = await Promise.all([
+          bookingApi
+            .getUserBookings({
+              stationId,
+              startDate: todayStart,
+              endDate: todayEnd,
+              page: 1,
+              limit: 100,
+            })
+            .catch(() => null),
+          bookingApi.getUserBookings({ stationId, page: 1, limit: 100 }).catch(() => null),
+        ])
+
+        const todayBookings = (todayRes?.bookings || []).filter((b) => b.status !== "CANCELLED")
+        const allBookings = allStationBookingsRes?.bookings || []
+        const inspectionsCompleted = allBookings.filter(
+          (b) => Boolean(b.preServiceInspection) || Boolean(b.postServiceInspection)
+        ).length
+
+        return {
+          totalBookings: allStationBookingsRes?.pagination?.total ?? allBookings.length,
+          favoriteStations: 0,
+          vehiclesAdded: 0,
+          todayQueuesHandled: todayBookings.length,
+          inspectionsCompleted,
+        }
+      }
+
+      if (role === "admin") {
+        const [usersRes, stationsRes, issuesRes] = await Promise.all([
+          usersApi.getUsers({ page: 1, limit: 1 }).catch(() => null),
+          stationApi
+            .getStations({ status: STATION_STATUS.ACTIVE, page: 1, limit: 1 })
+            .catch(() => null),
+          issueApi
+            .getAdminIssues({ status: IssueStatus.OPEN, page: 1, limit: 1 })
+            .catch(() => null),
+        ])
+
+        return {
+          totalBookings: 0,
+          favoriteStations: 0,
+          vehiclesAdded: 0,
+          systemUsersCount: usersRes?.stats?.total ?? usersRes?.pagination?.total ?? 0,
+          platformStationsCount:
+            stationsRes?.statusCounts?.active ??
+            stationsRes?.pagination?.total ??
+            stationsRes?.stations?.length ??
+            0,
+          openTicketsCount: issuesRes?.total ?? issuesRes?.issues?.length ?? 0,
+        }
+      }
+
+      // Customer
+      const [bookingsRes, bookmarks, vehicles] = await Promise.all([
+        bookingApi.getUserBookings({ mine: true, page: 1, limit: 1 }).catch(() => null),
+        usersApi.getBookmarks().catch(() => []),
+        vehicleApi.getVehicles().catch(() => []),
+      ])
 
       return {
-        // Customer
-        totalBookings: 12,
-        favoriteStations: stationsCount || 4,
-        vehiclesAdded: vehiclesCount || 2,
-
-        // Owner
-        activeStations: stationsCount || 3,
-        totalRevenueProcessed: "$24,850",
-        activeStaff: 8,
-
-        // Manager
-        todayQueuesHandled: 28,
-        inspectionsCompleted: 42,
-
-        // Admin
-        systemUsersCount: 1240,
-        platformStationsCount: stationsCount || 48,
-        openTicketsCount: 3,
+        totalBookings: bookingsRes?.pagination?.total ?? bookingsRes?.bookings?.length ?? 0,
+        favoriteStations: Array.isArray(bookmarks) ? bookmarks.length : 0,
+        vehiclesAdded: Array.isArray(vehicles) ? vehicles.length : 0,
       }
     } catch (error) {
       throw handleApiError(error, "Failed to load profile statistics")

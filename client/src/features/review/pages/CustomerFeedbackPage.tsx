@@ -1,7 +1,7 @@
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect, useCallback, useMemo, useRef } from "react"
+import { useUrlListingParams } from "@/shared/hooks/useUrlListingParams"
 import {
   Star,
-  Search,
   Building2,
   Calendar,
   X,
@@ -21,7 +21,16 @@ import type {
   ReviewDto,
 } from "@/shared/types/review.types"
 import { Pagination, type PaginationMeta } from "@/shared/components/ui/Pagination"
-import SelectInput from "@/shared/components/form/SelectInput"
+import { DataTableToolbar, type TabConfig, type SelectFilter } from "@/shared/components/data-table"
+
+const FEEDBACK_TABS: TabConfig[] = [
+  { id: "ALL", label: "All Reviews" },
+  {
+    id: "LOW_RATED",
+    label: "Low Rated",
+    activeColor: "border-destructive text-destructive",
+  },
+]
 
 const REPORT_REASONS = [
   { id: "DEFAMATION", label: "Defamatory or false claim" },
@@ -32,10 +41,9 @@ const REPORT_REASONS = [
 ]
 
 export default function CustomerFeedbackPage() {
+  const { getParam, getPageParam, getLimitParam, updateParams } = useUrlListingParams()
   const [reviews, setReviews] = useState<ReviewDto[]>([])
   const [stations, setStations] = useState<ProviderStationOption[]>([])
-  const [page, setPage] = useState<number>(1)
-  const [limit] = useState<number>(10)
   const [isLoading, setIsLoading] = useState<boolean>(true)
   const [paginationMeta, setPaginationMeta] = useState<PaginationMeta>({
     total: 0,
@@ -45,12 +53,50 @@ export default function CustomerFeedbackPage() {
     hasNextPage: false,
     hasPrevPage: false,
   })
+  const latestRequestRef = useRef(0)
 
-  // Filters
-  const [search, setSearch] = useState<string>("")
-  const [ratingFilter, setRatingFilter] = useState<number | "ALL">("ALL")
-  const [stationFilter, setStationFilter] = useState<string>("ALL")
-  const [pillFilter, setPillFilter] = useState<"ALL" | "LOW_RATED">("ALL")
+  // URL-driven Filters & Pagination
+  const page = getPageParam("page", 1)
+  const limit = getLimitParam(10)
+  const search = getParam("q", "")
+  const rawRating = getParam("rating", "ALL")
+  const ratingFilter: number | "ALL" = rawRating === "ALL" ? "ALL" : Number(rawRating) || "ALL"
+  const stationFilter = getParam("stationId", "ALL")
+  const pillFilter = (getParam("tab", "ALL") as "ALL" | "LOW_RATED") || "ALL"
+
+  const selectFilters: SelectFilter[] = useMemo(
+    () => [
+      {
+        id: "ratingFilter",
+        label: "Rating",
+        value: String(ratingFilter),
+        onChange: (val) => {
+          updateParams({ rating: val === "ALL" ? null : val })
+        },
+        options: [
+          { label: "All Ratings", value: "ALL" },
+          { label: "5 Stars", value: "5" },
+          { label: "4 Stars", value: "4" },
+          { label: "3 Stars", value: "3" },
+          { label: "2 Stars", value: "2" },
+          { label: "1 Star", value: "1" },
+        ],
+      },
+      {
+        id: "stationFilter",
+        label: "Station",
+        value: stationFilter,
+        onChange: (val) => {
+          updateParams({ stationId: val === "ALL" ? null : val })
+        },
+        options: [
+          { label: "All Stations", value: "ALL" },
+          ...stations.map((st) => ({ label: st.name, value: st.id })),
+        ],
+      },
+    ],
+    [ratingFilter, stationFilter, stations, updateParams]
+  )
 
   // Report Modal State
   const [reportTargetReview, setReportTargetReview] = useState<ReviewDto | null>(null)
@@ -60,6 +106,7 @@ export default function CustomerFeedbackPage() {
   const [reportedIds, setReportedIds] = useState<Set<string>>(new Set())
 
   const fetchReviews = useCallback(async () => {
+    const requestId = ++latestRequestRef.current
     setIsLoading(true)
     try {
       const params: FindProviderFeedbackParams = {
@@ -72,6 +119,7 @@ export default function CustomerFeedbackPage() {
       }
 
       const res = await reviewApi.getProviderFeedback(params)
+      if (latestRequestRef.current !== requestId) return
       setReviews(res.reviews || [])
       if (res.stations && res.stations.length > 0) {
         setStations(res.stations)
@@ -88,9 +136,10 @@ export default function CustomerFeedbackPage() {
         hasPrevPage: page > 1,
       })
     } catch {
+      if (latestRequestRef.current !== requestId) return
       toast.error("Failed to load customer feedback")
     } finally {
-      setIsLoading(false)
+      if (latestRequestRef.current === requestId) setIsLoading(false)
     }
   }, [page, limit, search, stationFilter, ratingFilter, pillFilter])
 
@@ -106,8 +155,7 @@ export default function CustomerFeedbackPage() {
   }, [fetchReviews])
 
   const handlePillChange = (tab: "ALL" | "LOW_RATED") => {
-    setPillFilter(tab)
-    setPage(1)
+    updateParams({ tab: tab === "ALL" ? null : tab })
   }
 
   const handleOpenReportModal = (review: ReviewDto) => {
@@ -177,8 +225,11 @@ export default function CustomerFeedbackPage() {
           <button
             type="button"
             onClick={() => {
-              setPage(1)
-              void fetchReviews()
+              if (page !== 1) {
+                updateParams({ page: 1 }, { resetPage: false })
+              } else {
+                void fetchReviews()
+              }
             }}
             disabled={isLoading}
             className="px-4 py-2.5 rounded-xl border border-border bg-card text-foreground hover:bg-muted font-bold text-xs sm:text-sm flex items-center gap-2 transition-all shadow-xs cursor-pointer"
@@ -193,84 +244,16 @@ export default function CustomerFeedbackPage() {
       </div>
 
       {/* Filters and Controls */}
-      <div>
-        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
-          {/* Search bar & Dropdowns */}
-          <div className="flex flex-wrap items-center gap-2.5 flex-1">
-            {/* Search */}
-            <div className="relative flex-1 min-w-[220px] max-w-sm">
-              <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                placeholder="Search by customer, station, ID..."
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value)
-                  setPage(1)
-                }}
-                className="w-full pl-9 pr-3 py-2 bg-card/80 border border-border rounded-xl text-xs text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
-              />
-            </div>
-
-            {/* Ratings dropdown */}
-            <SelectInput
-              value={ratingFilter}
-              onChange={(val) => {
-                const parsed = val === "ALL" ? "ALL" : Number(val)
-                setRatingFilter(parsed)
-                setPage(1)
-              }}
-              options={[
-                { label: "All Ratings", value: "ALL" },
-                { label: "5 Stars", value: 5 },
-                { label: "4 Stars", value: 4 },
-                { label: "3 Stars", value: 3 },
-                { label: "2 Stars", value: 2 },
-                { label: "1 Star", value: 1 },
-              ]}
-              className="w-32"
-            />
-
-            {/* Stations dropdown */}
-            <SelectInput
-              value={stationFilter}
-              onChange={(val) => {
-                setStationFilter(String(val))
-                setPage(1)
-              }}
-              options={[
-                { label: "All Stations", value: "ALL" },
-                ...stations.map((st) => ({ label: st.name, value: st.id })),
-              ]}
-              className="w-44"
-            />
-          </div>
-
-          {/* Pill Switcher */}
-          <div className="flex items-center bg-card/80 border border-border p-1 rounded-xl self-start lg:self-auto">
-            <button
-              onClick={() => handlePillChange("ALL")}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                pillFilter === "ALL"
-                  ? "bg-primary text-primary-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              All Reviews
-            </button>
-            <button
-              onClick={() => handlePillChange("LOW_RATED")}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                pillFilter === "LOW_RATED"
-                  ? "bg-destructive text-destructive-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              Low Rated
-            </button>
-          </div>
-        </div>
-      </div>
+      <DataTableToolbar
+        tabs={FEEDBACK_TABS}
+        activeTab={pillFilter}
+        onTabChange={(tab) => handlePillChange(tab as "ALL" | "LOW_RATED")}
+        searchQuery={search}
+        onSearchChange={(q) => updateParams({ q }, { replace: true })}
+        searchLabel="Search Reviews"
+        searchPlaceholder="Search by customer, station, ID..."
+        selectFilters={selectFilters}
+      />
 
       {/* Main Review Cards Feed */}
       <div className="space-y-4">
@@ -425,7 +408,10 @@ export default function CustomerFeedbackPage() {
       {/* Pagination */}
       {!isLoading && paginationMeta.totalPages > 1 && (
         <div className="mt-6 border-t border-border/80 pt-3">
-          <Pagination meta={paginationMeta} onPageChange={(p) => setPage(p)} />
+          <Pagination
+            meta={paginationMeta}
+            onPageChange={(p) => updateParams({ page: p }, { resetPage: false })}
+          />
         </div>
       )}
 

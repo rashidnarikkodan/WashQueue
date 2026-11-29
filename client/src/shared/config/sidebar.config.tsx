@@ -17,12 +17,17 @@ import {
   LifeBuoy,
   BookOpen,
   User,
+  Home,
+  Compass,
+  Heart,
+  LogIn,
 } from "lucide-react"
 
 import type { LucideIcon } from "lucide-react"
 
 export type SidebarItem = {
   name: string
+  shortName?: string
   path: string
   icon: LucideIcon
 }
@@ -35,16 +40,19 @@ export const adminSideBarItems: SidebarItem[] = [
   },
   {
     name: "Booking Monitoring",
+    shortName: "Bookings",
     path: "/admin/bookings",
     icon: ReceiptText,
   },
   {
     name: "Issue Management",
+    shortName: "Issues",
     path: "/admin/issues",
     icon: LifeBuoy,
   },
   {
     name: "Station Management",
+    shortName: "Stations",
     path: "/admin/stations",
     icon: Fuel,
   },
@@ -98,11 +106,11 @@ export const adminSideBarItems: SidebarItem[] = [
     path: "/admin/settings",
     icon: Settings,
   },
-  {
-    name: "My Profile",
-    path: "/admin/profile",
-    icon: User,
-  },
+  // {
+  //   name: "My Profile",
+  //   path: "/admin/profile",
+  //   icon: User,
+  // },
 ]
 
 export const ownerSideBarItems: SidebarItem[] = [
@@ -113,6 +121,7 @@ export const ownerSideBarItems: SidebarItem[] = [
   },
   {
     name: "Queue Management",
+    shortName: "Queues",
     path: "/owner/queues",
     icon: Hourglass,
   },
@@ -122,14 +131,16 @@ export const ownerSideBarItems: SidebarItem[] = [
     icon: Calendar,
   },
   {
-    name: "Issue Management",
-    path: "/owner/issues",
-    icon: LifeBuoy,
-  },
-  {
     name: "My Stations",
+    shortName: "Stations",
     path: "/owner/stations",
     icon: Fuel,
+  },
+  {
+    name: "Issue Management",
+    shortName: "Issues",
+    path: "/owner/issues",
+    icon: LifeBuoy,
   },
   {
     name: "Financial Records",
@@ -143,6 +154,7 @@ export const ownerSideBarItems: SidebarItem[] = [
   },
   {
     name: "Customer Feedback",
+    shortName: "Feedback",
     path: "/owner/feedback",
     icon: MessageSquareMore,
   },
@@ -151,11 +163,11 @@ export const ownerSideBarItems: SidebarItem[] = [
     path: "/owner/notifications",
     icon: Bell,
   },
-  {
-    name: "My Profile",
-    path: "/owner/profile",
-    icon: User,
-  },
+  // {
+  //   name: "My Profile",
+  //   path: "/owner/profile",
+  //   icon: User,
+  // },
 ]
 
 export const managerSideBarItems: SidebarItem[] = [
@@ -166,6 +178,7 @@ export const managerSideBarItems: SidebarItem[] = [
   },
   {
     name: "Queue Management",
+    shortName: "Queues",
     path: "/manager/queues",
     icon: Hourglass,
   },
@@ -175,12 +188,19 @@ export const managerSideBarItems: SidebarItem[] = [
     icon: Calendar,
   },
   {
+    name: "Station",
+    path: "/manager/station",
+    icon: Car,
+  },
+  {
     name: "Issue Management",
+    shortName: "Issues",
     path: "/manager/issues",
     icon: LifeBuoy,
   },
   {
     name: "Customer Feedback",
+    shortName: "Feedback",
     path: "/manager/feedback",
     icon: MessageSquareMore,
   },
@@ -189,14 +209,55 @@ export const managerSideBarItems: SidebarItem[] = [
     path: "/manager/notifications",
     icon: Bell,
   },
+  // {
+  //   name: "My Profile",
+  //   path: "/manager/profile",
+  //   icon: User,
+  // },
+]
+
+export const customerBottomNavItems: SidebarItem[] = [
   {
-    name: "Station",
-    path: "/manager/station",
-    icon: Car,
+    name: "Home",
+    path: "/",
+    icon: Home,
   },
   {
-    name: "My Profile",
-    path: "/manager/profile",
+    name: "Stations",
+    path: "/stations",
+    icon: Compass,
+  },
+  {
+    name: "Bookings",
+    path: "/bookings",
+    icon: Calendar,
+  },
+  {
+    name: "Bookmarks",
+    path: "/bookmarks",
+    icon: Heart,
+  },
+  {
+    name: "Profile",
+    path: "/profile",
     icon: User,
+  },
+]
+
+export const guestBottomNavItems: SidebarItem[] = [
+  {
+    name: "Home",
+    path: "/",
+    icon: Home,
+  },
+  {
+    name: "Stations",
+    path: "/stations",
+    icon: Compass,
+  },
+  {
+    name: "Login",
+    path: "/login",
+    icon: LogIn,
   },
 ]

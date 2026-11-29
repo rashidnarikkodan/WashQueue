@@ -165,12 +165,12 @@ export default function ProfileDropdown({ currentRole }: ProfileDropdownProps) {
         <>
           {/* Mobile backdrop */}
           <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-xs z-40 sm:hidden"
+            className="fixed inset-0 bg-black/30 z-40 sm:hidden"
             onClick={() => setIsOpen(false)}
             aria-hidden="true"
           />
 
-          <div className="fixed inset-x-3 top-14 sm:absolute sm:inset-x-auto sm:right-0 sm:top-11 z-50 w-auto sm:w-88 max-w-sm max-h-[calc(100vh-4.5rem)] overflow-y-auto custom-scrollbar mx-auto sm:mx-0 rounded-2xl sm:rounded-3xl border border-border bg-card/98 sm:bg-card/95 backdrop-blur-md shadow-2xl animate-in fade-in zoom-in-95 duration-200 text-card-foreground">
+          <div className="fixed inset-x-3 top-14 sm:absolute sm:inset-x-auto sm:right-0 sm:top-11 z-50 w-auto sm:w-88 max-w-sm max-h-[calc(100vh-4.5rem)] overflow-y-auto custom-scrollbar mx-auto sm:mx-0 rounded-2xl sm:rounded-3xl border border-border bg-card shadow-2xl animate-in fade-in zoom-in-95 duration-200 text-card-foreground">
             <Link
               to={currentRole === "customer" ? "/profile" : `/${currentRole}/profile`}
               onClick={() => setIsOpen(false)}

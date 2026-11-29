@@ -23,10 +23,10 @@ const Search = ({
   const debouncedValue = useDebounce(localValue, debounceDelay)
 
   useEffect(() => {
-    if (debouncedValue !== value) {
+    if (debouncedValue === localValue && debouncedValue !== value) {
       onChange(debouncedValue)
     }
-  }, [debouncedValue, onChange, value])
+  }, [debouncedValue, localValue, onChange, value])
 
   useEffect(() => {
     if (value !== localValue) {
@@ -51,7 +51,7 @@ const Search = ({
           placeholder={placeholder}
           value={localValue}
           onChange={(e) => setLocalValue(e.target.value)}
-          className="w-full bg-muted border border-transparent rounded-lg sm:rounded-xl pl-9 sm:pl-10 pr-3 sm:pr-4 py-2 sm:py-2.5 text-xs sm:text-sm text-[#DCE1FB] focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all placeholder:text-muted-foreground/75"
+          className="w-full bg-muted border border-transparent rounded-lg sm:rounded-xl pl-9 sm:pl-10 pr-3 sm:pr-4 py-2 sm:py-2.5 text-xs sm:text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all placeholder:text-muted-foreground/75"
         />
       </div>
     </div>
