@@ -222,7 +222,7 @@ const OwnerApproval = () => {
                 <>
                   <button
                     onClick={() => handleApprove(selectedOwner.id)}
-                    className="flex-grow inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-500 text-slate-950 hover:bg-emerald-400 font-black text-xs tracking-wider uppercase transition-all cursor-pointer shadow-lg shadow-emerald-500/10"
+                    className="flex-grow inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-success text-success-foreground hover:opacity-90 font-black text-xs tracking-wider uppercase transition-all cursor-pointer shadow-lg shadow-success/10"
                   >
                     <CheckCircle2 size={14} />
                     Approve Application
@@ -289,7 +289,7 @@ const OwnerApproval = () => {
                 <button
                   disabled={!rejectionReasonInput.trim()}
                   onClick={() => handleReject(rejectingOwnerId, rejectionReasonInput.trim())}
-                  className="flex-1 py-3 bg-red-500 hover:bg-red-400 text-slate-950 disabled:opacity-50 disabled:cursor-not-allowed rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer"
+                  className="flex-1 py-3 bg-destructive hover:opacity-90 text-destructive-foreground disabled:opacity-50 disabled:cursor-not-allowed rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer"
                 >
                   Reject &amp; Send Email
                 </button>

@@ -98,8 +98,8 @@ export const UserMobileCard: React.FC<UserMobileCardProps> = ({ user, onToggleCl
               title={!user.isBlocked ? "Block User" : "Activate User"}
               className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold flex items-center gap-1 transition-all cursor-pointer ${
                 !user.isBlocked
-                  ? "border-rose-500/30 text-rose-400 bg-rose-500/10 hover:bg-rose-500 hover:text-white"
-                  : "border-emerald-500/30 text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500 hover:text-white"
+                  ? "border-destructive/30 text-destructive bg-destructive/10 hover:bg-destructive hover:text-destructive-foreground"
+                  : "border-success/30 text-success bg-success/10 hover:bg-success hover:text-success-foreground"
               }`}
             >
               {!user.isBlocked ? <Ban size={11} /> : <Check size={11} />}

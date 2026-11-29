@@ -1,4 +1,4 @@
-import { Mail, Phone, Shield, User as UserIcon, Send, UserCheck, UserX } from "lucide-react"
+import { Mail, Phone, Shield, User as UserIcon, UserCheck, UserX } from "lucide-react"
 import Loading from "../../../../shared/components/ui/Loading"
 import { ROLE } from "../../../../shared/constants/role.const"
 import type { User } from "../../types"
@@ -7,14 +7,12 @@ interface UserDetailsHeaderProps {
   user: User
   isSuspending: boolean
   onToggleBlock: () => void
-  onScrollToNotification: () => void
 }
 
 export default function UserDetailsHeader({
   user,
   isSuspending,
   onToggleBlock,
-  onScrollToNotification,
 }: UserDetailsHeaderProps) {
   const getInitials = (name: string) => {
     if (!name) return "US"
@@ -114,20 +112,12 @@ export default function UserDetailsHeader({
       <div className="flex flex-col sm:flex-row xl:flex-col items-start sm:items-center xl:items-end gap-4 w-full xl:w-auto pt-4 xl:pt-0 border-t border-border/40 xl:border-t-0 shrink-0">
         <div className="flex flex-wrap items-center gap-2">
           <button
-            onClick={onScrollToNotification}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-muted border border-border hover:bg-muted/80 text-foreground font-semibold text-xs transition-all cursor-pointer"
-          >
-            <Send size={13} />
-            <span>Send Notification</span>
-          </button>
-
-          <button
             onClick={onToggleBlock}
             disabled={isSuspending}
             className={`inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
               user.isBlocked
-                ? "border-emerald-500/20 text-emerald-400 bg-emerald-500/5 hover:bg-emerald-500 hover:text-slate-950"
-                : "border-rose-500/20 text-rose-400 bg-rose-500/5 hover:bg-rose-500 hover:text-foreground"
+                ? "border-success/30 text-success bg-success/10 hover:bg-success hover:text-success-foreground"
+                : "border-destructive/30 text-destructive bg-destructive/10 hover:bg-destructive hover:text-destructive-foreground"
             }`}
           >
             {isSuspending ? (

@@ -35,10 +35,10 @@ export default function OwnerProfileOverviewCard({
           <span
             className={`inline-flex items-center px-2 py-0.5 rounded font-bold border text-[9px] uppercase ${
               s.status === "ONLINE"
-                ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+                ? "bg-success/10 text-success border-success/20"
                 : s.status === "MAINTENANCE"
-                  ? "bg-amber-500/10 text-amber-400 border-amber-500/20"
-                  : "bg-slate-500/10 text-muted-foreground border-slate-500/20"
+                  ? "bg-warning/10 text-warning border-warning/20"
+                  : "bg-muted text-muted-foreground border-border"
             }`}
           >
             {s.status}
@@ -58,7 +58,7 @@ export default function OwnerProfileOverviewCard({
   )
 
   return (
-    <div className="border border-border bg-card/60 backdrop-blur-md rounded-3xl p-5 xl:p-6 shadow-xl space-y-6 text-left">
+    <div className="border border-border bg-card rounded-3xl p-5 xl:p-6 shadow-xl space-y-6 text-left">
       <div className="space-y-1">
         <div className="flex items-center gap-2">
           <Building size={16} className="text-primary" />
@@ -71,19 +71,23 @@ export default function OwnerProfileOverviewCard({
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div className="lg:col-span-12">
-          <div className="flex items-center gap-2 mb-4">
+      <div className="space-y-6">
+        <div className="space-y-3">
+          <div className="flex items-center gap-2">
             <Shield size={14} className="text-primary" />
             <h3 className="text-xs font-black uppercase tracking-wider text-foreground">
               Submitted KYC &amp; Verification Details
             </h3>
           </div>
 
-          <OnboardingDetailsSummary details={user.onboardingDetails || {}} email={user.email} />
+          <OnboardingDetailsSummary
+            details={user.onboardingDetails || {}}
+            email={user.email}
+            flat
+          />
         </div>
 
-        <div className="lg:col-span-12 space-y-3.5 pt-4 border-t border-border/40">
+        <div className="space-y-3.5 pt-4 border-t border-border/60">
           <h4 className="text-[10px] text-muted-foreground font-black tracking-widest uppercase">
             Registered Service Stations ({stations.length})
           </h4>

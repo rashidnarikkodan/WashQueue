@@ -125,16 +125,8 @@ const UserDetails = () => {
     }
   }
 
-  const handleScrollToNotification = () => {
-    const element = document.getElementById("quick-notification-form")
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" })
-      toast.info("Scrolled to Quick Notification form.")
-    }
-  }
-
   return (
-    <div className="space-y-6 max-w-7xl xl:max-w-350 mx-auto px-4 sm:px-6 pb-12 text-[#f8fafc]">
+    <div className="space-y-6 max-w-7xl xl:max-w-350 mx-auto px-4 sm:px-6 pb-12 pt-3 text-foreground">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <Breadcrumbs
           items={[
@@ -157,7 +149,6 @@ const UserDetails = () => {
         user={user}
         isSuspending={isSuspending}
         onToggleBlock={handleToggleBlockStatus}
-        onScrollToNotification={handleScrollToNotification}
       />
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 xl:gap-8 items-start">
@@ -174,7 +165,11 @@ const UserDetails = () => {
         </div>
 
         <div className="xl:col-span-4 space-y-6">
-          <QuickNotificationCard userEmail={user.email} userName={user.name || "User"} />
+          <QuickNotificationCard
+            userId={user.id}
+            userEmail={user.email}
+            userName={user.name || "User"}
+          />
 
           <FeatureLock message="Loyalty Tier">
             <LoyaltyTierCard />

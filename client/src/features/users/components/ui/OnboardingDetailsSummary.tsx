@@ -23,6 +23,7 @@ interface OnboardingDetailsSummaryProps {
   businessLicenseFile?: File | null
   gstCertificateFile?: File | null
   onEditStep?: (step: number) => void
+  flat?: boolean
 }
 
 const getApiUrl = (path?: string) => {
@@ -40,7 +41,11 @@ const OnboardingDetailsSummary = ({
   businessLicenseFile = null,
   gstCertificateFile = null,
   onEditStep,
+  flat = false,
 }: OnboardingDetailsSummaryProps) => {
+  const sectionClass = flat
+    ? "space-y-4 pt-4 border-t border-border/60 first:pt-0 first:border-t-0"
+    : "border border-border rounded-2xl bg-muted/20 p-5 space-y-4"
   const renderDocumentPreview = (label: string, file: File | null, url?: string) => {
     const previewUrl = file ? URL.createObjectURL(file) : url ? getApiUrl(url) : null
     const fileName = file ? file.name : url ? "Attached Document" : null
@@ -78,7 +83,7 @@ const OnboardingDetailsSummary = ({
 
   return (
     <div className="space-y-6 pt-2 text-left">
-      <div className="border border-border rounded-2xl bg-muted/20 p-5 space-y-4">
+      <div className={sectionClass}>
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center border border-primary/20 text-primary">
@@ -175,7 +180,7 @@ const OnboardingDetailsSummary = ({
         </div>
       </div>
 
-      <div className="border border-border rounded-2xl bg-muted/20 p-5 space-y-4">
+      <div className={sectionClass}>
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg bg-success/10 flex items-center justify-center border border-success/20 text-success">
@@ -256,7 +261,7 @@ const OnboardingDetailsSummary = ({
         details.gstCertificateUrl ||
         businessLicenseFile ||
         gstCertificateFile) && (
-        <div className="border border-border rounded-2xl bg-muted/20 p-5 space-y-4">
+        <div className={sectionClass}>
           <div className="flex justify-between items-center">
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-lg bg-warning/10 flex items-center justify-center border border-warning/20 text-warning">

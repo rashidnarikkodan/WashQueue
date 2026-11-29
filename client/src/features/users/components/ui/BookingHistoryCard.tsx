@@ -127,7 +127,7 @@ export default function BookingHistoryCard({ bookings }: BookingHistoryCardProps
                         ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
                         : b.status === "CANCELLED"
                           ? "bg-rose-500/10 text-rose-400 border-rose-500/20"
-                          : "bg-slate-500/10 text-muted-foreground border-slate-500/20"
+                          : "bg-muted text-muted-foreground border-border"
                     }`}
                   >
                     {b.status}
