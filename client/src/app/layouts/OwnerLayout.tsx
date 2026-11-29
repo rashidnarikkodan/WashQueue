@@ -94,7 +94,7 @@ const OwnerLayout = () => {
       <Header role={ROLE.OWNER} />
       <div className="flex flex-1 pt-14 sm:pt-[64px] w-full max-w-full min-w-0">
         <Sidebar items={sidebarItems} />
-        <main className="flex-1 md:pl-[92px] px-3 sm:px-5 pb-16 md:pb-6 overflow-y-auto w-full max-w-full min-w-0">
+        <main className="flex-1 md:pl-[92px] px-3 sm:px-5 pb-20 md:pb-6 overflow-y-auto w-full max-w-full min-w-0">
           {user && !user.isVerified && (
             <Banner
               status="warn"

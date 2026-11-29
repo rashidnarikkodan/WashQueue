@@ -529,7 +529,7 @@ const StationDiscovery = () => {
         </div>
       )}
 
-      <div className="fixed bottom-3.5 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 w-auto max-w-[92vw]">
+      <div className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-40 w-auto max-w-[92vw]">
         <div
           onClick={() => setIsFilterModalOpen(true)}
           className="flex items-center justify-center gap-2.5 sm:gap-4 px-4 sm:px-6 py-2 sm:py-3.5 rounded-full bg-card/95 hover:bg-card border border-border hover:border-primary/50 text-foreground shadow-2xl backdrop-blur-md cursor-pointer hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 select-none group whitespace-nowrap"
