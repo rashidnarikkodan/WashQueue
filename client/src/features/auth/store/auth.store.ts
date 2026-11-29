@@ -5,6 +5,12 @@ import { registerAuthFailureHandler } from "../../../shared/config/axios"
 import type { ViewModeType } from "../../../shared/constants/role.const"
 import { ROLE, VIEW_MODE } from "../../../shared/constants/role.const"
 import { getErrorMessage } from "../../../shared/utils/error"
+import {
+  clearVerificationContext,
+  getVerificationContext,
+  refreshVerificationExpiry,
+  saveVerificationContext,
+} from "../utils/verification-storage"
 import type { AuthUser } from "../types"
 
 interface AuthStore {
@@ -67,6 +73,7 @@ const getInitialState = (): {
 }
 
 const initialState = getInitialState()
+let inFlightOtpVerify: { code: string; promise: Promise<boolean> } | null = null
 
 export const useAuthStore = create<AuthStore>((set, get) => ({
   user: initialState.user,
@@ -140,7 +147,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
         tempUser: { name, email },
         isLoading: false,
       })
-      localStorage.setItem("wq_temp_email", email)
+      saveVerificationContext({ email, name })
       toast.success("Verification OTP code sent successfully!")
       return true
     } catch (e: unknown) {
@@ -151,39 +158,59 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   },
 
   verifyOTP: async (code) => {
-    set({ isLoading: true })
-    const tempUser = get().tempUser
-    const email = tempUser?.email || localStorage.getItem("wq_temp_email") || get().user?.email
+    if (inFlightOtpVerify && inFlightOtpVerify.code === code) {
+      return inFlightOtpVerify.promise
+    }
+    if (inFlightOtpVerify) {
+      return false
+    }
+
+    const context = getVerificationContext()
+    const email = get().tempUser?.email || context?.email || get().user?.email
     if (!email) {
-      toast.error("Verification email context not found. Please signup again.")
+      toast.error("Verification email context not found. Please sign up again.")
       set({ isLoading: false })
       return false
     }
 
-    try {
-      const user = await authApi.verifyOTP(email, code)
-      if (user) {
-        const resolvedMode = resolveViewModeForUser(user)
-        set({
-          user,
-          isAuthenticated: true,
-          isLoading: false,
-          tempUser: null,
-          activeViewMode: resolvedMode,
-        })
-        localStorage.setItem("wq_user", JSON.stringify(user))
-        localStorage.setItem("wq_auth", "true")
-        localStorage.setItem("wq_view_mode", resolvedMode)
-        localStorage.removeItem("wq_temp_email")
-        return true
-      }
-      set({ isLoading: false })
-      return false
-    } catch (e: unknown) {
-      toast.error(getErrorMessage(e, "OTP verification failed"))
+    if (context?.isExpired) {
+      toast.error("Your verification code has expired. Please request a new code.")
       set({ isLoading: false })
       return false
     }
+
+    const run = (async () => {
+      set({ isLoading: true })
+      try {
+        const user = await authApi.verifyOTP(email, code)
+        if (user) {
+          const resolvedMode = resolveViewModeForUser(user)
+          set({
+            user,
+            isAuthenticated: true,
+            isLoading: false,
+            tempUser: null,
+            activeViewMode: resolvedMode,
+          })
+          localStorage.setItem("wq_user", JSON.stringify(user))
+          localStorage.setItem("wq_auth", "true")
+          localStorage.setItem("wq_view_mode", resolvedMode)
+          clearVerificationContext()
+          return true
+        }
+        set({ isLoading: false })
+        return false
+      } catch (e: unknown) {
+        toast.error(getErrorMessage(e, "OTP verification failed"))
+        set({ isLoading: false })
+        return false
+      } finally {
+        inFlightOtpVerify = null
+      }
+    })()
+
+    inFlightOtpVerify = { code, promise: run }
+    return run
   },
 
   logout: async () => {
@@ -238,6 +265,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   resendOTP: async (email) => {
     try {
       await authApi.resendOTP(email)
+      refreshVerificationExpiry()
       return true
     } catch (e: unknown) {
       toast.error(getErrorMessage(e, "Failed to resend verification code"))
@@ -270,7 +298,6 @@ registerAuthFailureHandler((msg) => {
   localStorage.removeItem("wq_auth")
   localStorage.removeItem("wq_view_mode")
   localStorage.removeItem("wq_token")
-  localStorage.removeItem("wq_temp_email")
   localStorage.removeItem("wq_reset_email")
   if (msg && (msg.includes("suspended") || msg.includes("blocked"))) {
     toast.error(msg, { id: "suspension-toast" })
