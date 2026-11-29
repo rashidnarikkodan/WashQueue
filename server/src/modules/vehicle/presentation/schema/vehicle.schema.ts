@@ -22,6 +22,21 @@ export const createVehicleSchema = z.object({
     (val) => (typeof val === "string" ? val === "true" : val),
     z.boolean().optional().default(false)
   ),
+  washIntervalDays: z.preprocess(
+    (val) =>
+      val === "" || val === undefined
+        ? undefined
+        : typeof val === "string"
+          ? parseInt(val, 10)
+          : val,
+    z
+      .number({ message: "Wash interval must be a number" })
+      .int()
+      .min(1)
+      .max(365)
+      .optional()
+      .default(15)
+  ),
 })
 
 export const updateVehicleSchema = z.object({
@@ -52,5 +67,14 @@ export const updateVehicleSchema = z.object({
   isPrimary: z.preprocess(
     (val) => (typeof val === "string" ? val === "true" : val),
     z.boolean().optional()
+  ),
+  washIntervalDays: z.preprocess(
+    (val) =>
+      val === "" || val === undefined
+        ? undefined
+        : typeof val === "string"
+          ? parseInt(val, 10)
+          : val,
+    z.number({ message: "Wash interval must be a number" }).int().min(1).max(365).optional()
   ),
 })

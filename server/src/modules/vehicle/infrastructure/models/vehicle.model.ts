@@ -12,6 +12,8 @@ export interface IVehicle extends Document {
   isPrimary: boolean
   isActive: boolean
   image?: { url: string; publicId: string }
+  lastWashAt?: Date | null
+  washIntervalDays: number
   createdAt: Date
   updatedAt: Date
 }
@@ -32,6 +34,8 @@ const vehicleSchema = new Schema<IVehicle>(
       url: { type: String },
       publicId: { type: String },
     },
+    lastWashAt: { type: Date, default: null },
+    washIntervalDays: { type: Number, default: 15, min: 1, max: 365 },
   },
   {
     timestamps: true,

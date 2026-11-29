@@ -30,6 +30,7 @@ export class CreateVehicleUseCase implements ICreateVehicleUseCase {
       isPrimary: shouldBePrimary,
       isActive: true,
       image: dto.image,
+      washIntervalDays: dto.washIntervalDays ?? 15,
       createdAt: new Date(),
     })
 

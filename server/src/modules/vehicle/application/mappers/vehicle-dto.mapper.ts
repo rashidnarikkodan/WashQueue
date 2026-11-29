@@ -22,6 +22,8 @@ export class VehicleDTOMapper {
             publicId: data.image.publicId,
           }
         : undefined,
+      lastWashAt: data.lastWashAt ?? null,
+      washIntervalDays: data.washIntervalDays ?? 15,
       createdAt: data.createdAt,
     }
   }
