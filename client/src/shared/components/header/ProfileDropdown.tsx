@@ -9,11 +9,15 @@ import {
   ChevronRight,
   Sun,
   Moon,
+  Palette,
 } from "lucide-react"
 import { useTheme } from "next-themes"
 import { useShallow } from "zustand/react/shallow"
 import { useAuthStore } from "../../../features/auth/store/auth.store"
 import { ROLE, VIEW_MODE, type RoleType } from "../../constants/role.const"
+import { themes, type ThemeKey } from "../../constants/themes.const"
+import { getStoredTheme } from "../../utils/theme"
+import { ThemeSelector } from "../modals/ThemeSelector"
 
 interface ProfileDropdownProps {
   currentRole: RoleType
@@ -21,6 +25,8 @@ interface ProfileDropdownProps {
 
 export default function ProfileDropdown({ currentRole }: ProfileDropdownProps) {
   const [isOpen, setIsOpen] = useState(false)
+  const [isAccentPickerOpen, setIsAccentPickerOpen] = useState(false)
+  const [selectedAccent, setSelectedAccent] = useState<ThemeKey>(() => getStoredTheme())
   const containerRef = useRef<HTMLDivElement>(null)
   const navigate = useNavigate()
   const { user, logout, setActiveViewMode } = useAuthStore(
@@ -164,14 +170,14 @@ export default function ProfileDropdown({ currentRole }: ProfileDropdownProps) {
             aria-hidden="true"
           />
 
-          <div className="fixed inset-x-3 top-14 sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 z-50 w-auto sm:w-96 max-w-sm mx-auto sm:mx-0 rounded-2xl sm:rounded-3xl border border-border bg-card/98 sm:bg-card/95 backdrop-blur-md shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 text-card-foreground">
+          <div className="fixed inset-x-3 top-14 sm:absolute sm:inset-x-auto sm:right-0 sm:top-11 z-50 w-auto sm:w-88 max-w-sm max-h-[calc(100vh-4.5rem)] overflow-y-auto custom-scrollbar mx-auto sm:mx-0 rounded-2xl sm:rounded-3xl border border-border bg-card/98 sm:bg-card/95 backdrop-blur-md shadow-2xl animate-in fade-in zoom-in-95 duration-200 text-card-foreground">
             <Link
               to={currentRole === "customer" ? "/profile" : `/${currentRole}/profile`}
               onClick={() => setIsOpen(false)}
-              className="p-3 sm:p-5 border-b border-border/50 bg-muted/30 flex items-center justify-between hover:bg-muted/50 transition-colors group cursor-pointer"
+              className="p-3 sm:p-3.5 border-b border-border/50 bg-muted/30 flex items-center justify-between hover:bg-muted/50 transition-colors group cursor-pointer"
             >
               <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                <div className="flex h-9 w-9 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-xl sm:rounded-2xl bg-primary text-primary-foreground text-xs sm:text-base font-extrabold shadow-md shadow-primary/20 group-hover:scale-105 transition-transform">
+                <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground text-xs sm:text-sm font-extrabold shadow-md shadow-primary/20 group-hover:scale-105 transition-transform">
                   {initials}
                 </div>
 
@@ -217,11 +223,11 @@ export default function ProfileDropdown({ currentRole }: ProfileDropdownProps) {
               </div>
             )}
 
-            <div className="p-1.5 sm:p-2 space-y-0.5 sm:space-y-1">
+            <div className="p-1.5 sm:p-2 space-y-0.5">
               <button
                 type="button"
                 onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
-                className="w-full flex items-center justify-between p-2.5 sm:p-3 rounded-xl sm:rounded-2xl hover:bg-muted/60 transition-colors group cursor-pointer"
+                className="w-full flex items-center justify-between p-2 sm:p-2.5 rounded-xl hover:bg-muted/60 transition-colors group cursor-pointer"
               >
                 <div className="flex items-center gap-2.5 sm:gap-3">
                   <div className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-lg sm:rounded-xl bg-muted text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary transition-colors shrink-0">
@@ -243,6 +249,48 @@ export default function ProfileDropdown({ currentRole }: ProfileDropdownProps) {
                   <span className="capitalize">{resolvedTheme}</span>
                 </div>
               </button>
+
+              <div className="space-y-1.5">
+                <button
+                  type="button"
+                  onClick={() => setIsAccentPickerOpen((prev) => !prev)}
+                  className="w-full flex items-center justify-between p-2 sm:p-2.5 rounded-xl hover:bg-muted/60 transition-colors group cursor-pointer"
+                >
+                  <div className="flex items-center gap-2.5 sm:gap-3">
+                    <div className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-lg sm:rounded-xl bg-muted text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary transition-colors shrink-0">
+                      <Palette className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
+                    </div>
+                    <div className="text-left">
+                      <span className="block text-xs font-bold text-foreground">Accent Color</span>
+                      <span className="block text-[10px] sm:text-[11px] text-muted-foreground">
+                        Personalize app highlight
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-muted border border-border/50 text-[10px] font-semibold text-muted-foreground group-hover:text-foreground">
+                    <span
+                      className="w-2.5 h-2.5 rounded-full shrink-0"
+                      style={{
+                        backgroundColor: `rgb(${
+                          resolvedTheme === "dark"
+                            ? themes[selectedAccent].dark.primary
+                            : themes[selectedAccent].light.primary
+                        })`,
+                      }}
+                    />
+                    <span>{themes[selectedAccent].label}</span>
+                  </div>
+                </button>
+
+                {isAccentPickerOpen && (
+                  <div className="px-2 pb-1.5">
+                    <ThemeSelector
+                      selectedTheme={selectedAccent}
+                      onSelect={(themeKey) => setSelectedAccent(themeKey)}
+                    />
+                  </div>
+                )}
+              </div>
               {currentRole !== ROLE.ADMIN && (
                 <Link
                   to={currentRole === "customer" ? "/bookings" : `/${currentRole}/bookings`}
