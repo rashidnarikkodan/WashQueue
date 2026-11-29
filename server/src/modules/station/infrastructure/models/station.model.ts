@@ -14,6 +14,7 @@ interface IStationContact {
 interface IStationAddress {
   street: string
   city: string
+  district?: string
   state: string
   country: string
   pincode: string
@@ -105,6 +106,7 @@ const stationSchema = new Schema<IStation>(
     address: {
       street: { type: String, default: "" },
       city: { type: String, default: "" },
+      district: { type: String, default: "" },
       state: { type: String, default: "" },
       country: { type: String, default: "" },
       pincode: { type: String, default: "" },

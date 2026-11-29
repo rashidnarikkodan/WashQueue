@@ -149,6 +149,7 @@ export class CreateStationUseCase implements ICreateStationUseCase {
       address: {
         street: input.address.street,
         city: input.address.city,
+        district: input.address.district ?? "",
         state: input.address.state,
         country: input.address.country,
         pincode: input.address.pincode,

@@ -107,7 +107,7 @@ export default function AddEditStation() {
       description: s.description || "",
       street: s.address?.street || "",
       city: s.address?.city || "",
-      district: "",
+      district: s.address?.district || "",
       state: s.address?.state || "",
       country: s.address?.country || "India",
       pincode: s.address?.pincode || "",
@@ -381,6 +381,7 @@ export default function AddEditStation() {
       JSON.stringify({
         street: stationDetails.street,
         city: stationDetails.city,
+        district: stationDetails.district || "",
         state: stationDetails.state,
         country: stationDetails.country,
         pincode: stationDetails.pincode,
@@ -423,6 +424,7 @@ export default function AddEditStation() {
         JSON.stringify({
           street: stationDetails.street,
           city: stationDetails.city,
+          district: stationDetails.district || "",
           state: stationDetails.state,
           country: stationDetails.country,
           pincode: stationDetails.pincode,

@@ -64,6 +64,8 @@ export class UpdateStationUseCase implements IUpdateStationUseCase {
     const addressChanged =
       (addr?.street !== undefined && addr.street.trim() !== (props.address?.street || "").trim()) ||
       (addr?.city !== undefined && addr.city.trim() !== (props.address?.city || "").trim()) ||
+      (addr?.district !== undefined &&
+        addr.district.trim() !== (props.address?.district || "").trim()) ||
       (addr?.state !== undefined && addr.state.trim() !== (props.address?.state || "").trim()) ||
       (addr?.country !== undefined &&
         addr.country.trim() !== (props.address?.country || "").trim()) ||

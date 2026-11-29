@@ -41,6 +41,7 @@ const locationSchema = z.object({
 const addressSchema = z.object({
   street: z.string({ message: "Street is required" }).trim().min(1, "Street cannot be empty"),
   city: z.string({ message: "City is required" }).trim().min(1, "City cannot be empty"),
+  district: z.string().trim().optional().or(z.literal("")),
   state: z.string({ message: "State is required" }).trim().min(1, "State cannot be empty"),
   country: z.string({ message: "Country is required" }).trim().min(1, "Country cannot be empty"),
   pincode: z.string({ message: "Pincode is required" }).trim().min(1, "Pincode cannot be empty"),

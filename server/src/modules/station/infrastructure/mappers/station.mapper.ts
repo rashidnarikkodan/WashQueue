@@ -28,6 +28,7 @@ export class StationMapper implements IMapper<Station, IStation> {
       address: {
         street: raw.address?.street ?? "",
         city: raw.address?.city ?? "",
+        district: raw.address?.district ?? "",
         state: raw.address?.state ?? "",
         country: raw.address?.country ?? "",
         pincode: raw.address?.pincode ?? "",

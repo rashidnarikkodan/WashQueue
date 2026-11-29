@@ -45,6 +45,7 @@ export interface Station {
   address: {
     street: string
     city: string
+    district?: string
     state: string
     country: string
     pincode: string
@@ -228,6 +229,7 @@ export interface CreateStationInput {
   address: {
     street: string
     city: string
+    district?: string
     state: string
     country: string
     pincode: string
@@ -263,6 +265,7 @@ export interface UpdateBasicInfoInput {
   address?: {
     street: string
     city: string
+    district?: string
     state: string
     country: string
     pincode: string
