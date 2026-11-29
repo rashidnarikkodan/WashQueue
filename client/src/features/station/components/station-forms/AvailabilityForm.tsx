@@ -4,7 +4,6 @@ import FormInput from "@/shared/components/form/FormInput"
 import FormSwitch from "@/shared/components/form/FormSwitch"
 import DatePicker from "@/shared/components/form/DatePicker"
 import { availabilitySchema, type AvailabilityFormData } from "../../schemas/station.schema"
-import type { OperatingBreak } from "../../types"
 
 interface AvailabilityFormProps {
   initialValues?: Partial<AvailabilityFormData> & { holidays?: { date: string; reason?: string }[] }
@@ -144,18 +143,6 @@ export default function AvailabilityForm({
     })
   }
 
-  const handleAddBreak = (dayIndex: number) => {
-    setFormData((prev) => {
-      const next = [...prev.operatingHours]
-      const currentBreaks: OperatingBreak[] = next[dayIndex].breaks || []
-      next[dayIndex] = {
-        ...next[dayIndex],
-        breaks: [...currentBreaks, { name: "Lunch Break", start: "13:00", end: "14:00" }],
-      }
-      return { ...prev, operatingHours: next }
-    })
-  }
-
   const handleRemoveBreak = (dayIndex: number, breakIndex: number) => {
     setFormData((prev) => {
       const next = [...prev.operatingHours]
@@ -268,28 +255,28 @@ export default function AvailabilityForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-8 text-left">
-      <div className="space-y-2 border-b border-slate-800/80 pb-6">
-        <span className="text-[12px] font-bold tracking-[2.4px] text-[#ADC6FF] uppercase">
+      <div className="space-y-2 border-b border-border pb-6">
+        <span className="text-[12px] font-bold tracking-[2.4px] text-primary uppercase">
           STEP 2 OF 5
         </span>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-[#DCE1FB] tracking-tight">
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight">
           Set Station Availability
         </h1>
-        <p className="text-sm sm:text-base text-[#C2C6D6] opacity-80 font-normal">
+        <p className="text-sm sm:text-base text-muted-foreground font-normal">
           Define working days and operating hours for your service hub.
         </p>
       </div>
 
       {formError && (
-        <div className="p-4 rounded-2xl border border-red-500/30 bg-red-500/10 text-red-400 text-sm font-semibold flex items-center gap-2">
+        <div className="p-4 rounded-2xl border border-destructive/30 bg-destructive/10 text-destructive text-sm font-semibold flex items-center gap-2">
           <span>{formError}</span>
         </div>
       )}
 
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center p-4 rounded-2xl bg-[#151B2D]/80 border border-slate-800 gap-3">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center p-4 rounded-2xl bg-muted/40 border border-border gap-3">
         <div>
-          <h4 className="text-sm font-bold text-[#DCE1FB]">Quick Setup</h4>
-          <p className="text-xs text-[#C2C6D6]">Uniform scheduling across all active days</p>
+          <h4 className="text-sm font-bold text-foreground">Quick Setup</h4>
+          <p className="text-xs text-muted-foreground">Uniform scheduling across all active days</p>
         </div>
         <FormSwitch
           label="Apply same schedule for all days"
@@ -299,30 +286,30 @@ export default function AvailabilityForm({
       </div>
 
       <div className="space-y-4">
-        <div className="flex items-center gap-2 text-sm font-semibold tracking-wider text-[#C2C6D6] uppercase">
-          <Clock size={16} className="text-[#ADC6FF]" />
+        <div className="flex items-center gap-2 text-sm font-semibold tracking-wider text-muted-foreground uppercase">
+          <Clock size={16} className="text-primary" />
           <span>AVAILABLE DAYS & OFF DAYS</span>
         </div>
 
-        <div className="rounded-2xl border border-slate-800 bg-[#070D1F] overflow-hidden">
-          <div className="grid grid-cols-4 px-6 py-3.5 bg-[#23293C]/50 text-[11px] font-bold tracking-wider text-[#C2C6D6] uppercase border-b border-slate-800">
+        <div className="rounded-2xl border border-border bg-card overflow-hidden">
+          <div className="grid grid-cols-4 px-6 py-3.5 bg-muted/60 text-[11px] font-bold tracking-wider text-muted-foreground uppercase border-b border-border">
             <div>DAY</div>
             <div>STATUS</div>
             <div>OPENING</div>
             <div>CLOSING</div>
           </div>
 
-          <div className="divide-y divide-slate-800/60">
+          <div className="divide-y divide-border">
             {formData.operatingHours.map((item, idx) => (
               <div
                 key={item.day}
-                className="px-6 py-4 hover:bg-slate-900/40 transition-colors space-y-3"
+                className="px-6 py-4 hover:bg-muted/30 transition-colors space-y-3"
               >
                 <div className="grid grid-cols-4 items-center">
-                  <div className="text-sm font-semibold text-[#DCE1FB] flex items-center gap-2">
+                  <div className="text-sm font-semibold text-foreground flex items-center gap-2">
                     <span>{item.day}</span>
                     {item.breaks && item.breaks.length > 0 && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-amber-500/20 text-amber-400 border border-amber-500/30">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-warning/15 text-warning border border-warning/30">
                         {item.breaks.length} Break{item.breaks.length > 1 ? "s" : ""}
                       </span>
                     )}
@@ -340,7 +327,7 @@ export default function AvailabilityForm({
                       disabled={item.isClosed}
                       value={item.open}
                       onChange={(e) => handleTimeChange(idx, "open", e.target.value)}
-                      className="bg-[#2E3447] text-white text-xs font-semibold px-3 py-2 rounded-lg border border-slate-700/60 outline-none focus:border-primary disabled:opacity-40"
+                      className="bg-muted text-foreground text-xs font-semibold px-3 py-2 rounded-lg border border-border outline-none focus:border-primary disabled:opacity-40"
                     />
                   </div>
                   <div className="flex items-center justify-between gap-2">
@@ -349,14 +336,14 @@ export default function AvailabilityForm({
                       disabled={item.isClosed}
                       value={item.close}
                       onChange={(e) => handleTimeChange(idx, "close", e.target.value)}
-                      className="bg-[#2E3447] text-white text-xs font-semibold px-3 py-2 rounded-lg border border-slate-700/60 outline-none focus:border-primary disabled:opacity-40"
+                      className="bg-muted text-foreground text-xs font-semibold px-3 py-2 rounded-lg border border-border outline-none focus:border-primary disabled:opacity-40"
                     />
                     {!item.isClosed && (
                       <button
                         type="button"
-                        onClick={() => handleAddBreak(idx)}
-                        className="px-2.5 py-1 rounded-lg bg-[#ADC6FF]/10 text-[#ADC6FF] hover:bg-[#ADC6FF]/20 border border-[#ADC6FF]/20 text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer"
-                        title="Add break time"
+                        disabled
+                        className="px-2.5 py-1 rounded-lg bg-muted text-muted-foreground border border-border text-xs font-semibold flex items-center gap-1 opacity-50 cursor-not-allowed"
+                        title="Break configuration is disabled"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         <span className="hidden sm:inline">Break</span>
@@ -366,9 +353,9 @@ export default function AvailabilityForm({
                 </div>
 
                 {!item.isClosed && item.breaks && item.breaks.length > 0 && (
-                  <div className="pl-4 border-l-2 border-amber-500/40 space-y-2 pt-1">
-                    <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-400">
-                      <Coffee className="w-3.5 h-3.5 text-amber-400" />
+                  <div className="pl-4 border-l-2 border-warning/40 space-y-2 pt-1">
+                    <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-warning">
+                      <Coffee className="w-3.5 h-3.5 text-warning" />
                       <span>Configured Breaks for {item.day}</span>
                     </div>
 
@@ -376,17 +363,17 @@ export default function AvailabilityForm({
                       {item.breaks.map((brk, bIdx) => (
                         <div
                           key={bIdx}
-                          className="flex flex-wrap items-center gap-3 p-2.5 rounded-xl bg-[#151B2D] border border-slate-800"
+                          className="flex flex-wrap items-center gap-3 p-2.5 rounded-xl bg-muted/40 border border-border"
                         >
                           <input
                             type="text"
                             placeholder="Break label (e.g. Lunch Break)"
                             value={brk.name || ""}
                             onChange={(e) => handleBreakChange(idx, bIdx, "name", e.target.value)}
-                            className="flex-1 min-w-[140px] bg-[#2E3447] text-white text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-700/60 outline-none focus:border-primary"
+                            className="flex-1 min-w-[140px] bg-muted text-foreground text-xs font-medium px-3 py-1.5 rounded-lg border border-border outline-none focus:border-primary"
                           />
 
-                          <div className="flex items-center gap-1.5 text-xs text-[#94A3B8]">
+                          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                             <span>Start:</span>
                             <input
                               type="time"
@@ -394,24 +381,24 @@ export default function AvailabilityForm({
                               onChange={(e) =>
                                 handleBreakChange(idx, bIdx, "start", e.target.value)
                               }
-                              className="bg-[#2E3447] text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-700/60 outline-none focus:border-primary"
+                              className="bg-muted text-foreground text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-border outline-none focus:border-primary"
                             />
                           </div>
 
-                          <div className="flex items-center gap-1.5 text-xs text-[#94A3B8]">
+                          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                             <span>End:</span>
                             <input
                               type="time"
                               value={brk.end}
                               onChange={(e) => handleBreakChange(idx, bIdx, "end", e.target.value)}
-                              className="bg-[#2E3447] text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-700/60 outline-none focus:border-primary"
+                              className="bg-muted text-foreground text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-border outline-none focus:border-primary"
                             />
                           </div>
 
                           <button
                             type="button"
                             onClick={() => handleRemoveBreak(idx, bIdx)}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
                             title="Remove break"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -428,8 +415,8 @@ export default function AvailabilityForm({
       </div>
 
       <div className="space-y-4">
-        <div className="flex items-center gap-2 text-sm font-semibold tracking-wider text-[#C2C6D6] uppercase">
-          <Info size={16} className="text-[#ADC6FF]" />
+        <div className="flex items-center gap-2 text-sm font-semibold tracking-wider text-muted-foreground uppercase">
+          <Info size={16} className="text-primary" />
           <span>TIME WINDOW & BAYS CONFIGURATION</span>
         </div>
 
@@ -542,13 +529,13 @@ export default function AvailabilityForm({
 
       <div className="space-y-4">
         <div className="flex justify-between items-center">
-          <div className="flex items-center gap-2 text-sm font-semibold tracking-wider text-[#C2C6D6] uppercase">
-            <Calendar size={16} className="text-[#ADC6FF]" />
+          <div className="flex items-center gap-2 text-sm font-semibold tracking-wider text-muted-foreground uppercase">
+            <Calendar size={16} className="text-primary" />
             <span>HOLIDAYS & CLOSURES</span>
           </div>
         </div>
 
-        <div className="p-4 rounded-xl border border-slate-800 bg-[#151B2D] space-y-3">
+        <div className="p-4 rounded-xl border border-border bg-muted/40 space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <DatePicker
               value={newHolidayDate}
@@ -564,7 +551,7 @@ export default function AvailabilityForm({
             <button
               type="button"
               onClick={handleAddHoliday}
-              className="px-4 py-1.5 text-xs font-bold bg-[#ADC6FF] text-[#002E6A] rounded-lg"
+              className="px-4 py-1.5 text-xs font-bold bg-primary text-primary-foreground hover:opacity-90 rounded-lg cursor-pointer"
             >
               Add
             </button>
@@ -575,7 +562,7 @@ export default function AvailabilityForm({
           {holidays.map((hol, idx) => (
             <div
               key={idx}
-              className="flex items-center gap-2.5 px-4 py-2 rounded-full border border-slate-800 bg-slate-900/60 text-xs font-semibold text-[#DCE1FB]"
+              className="flex items-center gap-2.5 px-4 py-2 rounded-full border border-border bg-muted/40 text-xs font-semibold text-foreground"
             >
               <span>
                 {hol.date} {hol.reason ? `- ${hol.reason}` : ""}
@@ -583,7 +570,7 @@ export default function AvailabilityForm({
               <button
                 type="button"
                 onClick={() => handleRemoveHoliday(idx)}
-                className="text-slate-400 hover:text-red-400 transition-colors cursor-pointer"
+                className="text-muted-foreground hover:text-destructive transition-colors cursor-pointer"
               >
                 <X size={12} />
               </button>
@@ -592,12 +579,12 @@ export default function AvailabilityForm({
         </div>
       </div>
 
-      <div className="flex justify-between items-center border-t border-slate-800/80 pt-6">
+      <div className="flex justify-between items-center border-t border-border pt-6">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={onBack}
-            className="px-6 py-2.5 rounded-xl border border-slate-800 text-slate-300 hover:text-white hover:bg-slate-800/50 text-sm font-bold transition-all cursor-pointer"
+            className="px-6 py-2.5 rounded-xl border border-border text-muted-foreground hover:text-foreground hover:bg-muted text-sm font-bold transition-all cursor-pointer"
           >
             Back
           </button>
@@ -605,7 +592,7 @@ export default function AvailabilityForm({
             <button
               type="button"
               onClick={onCancel}
-              className="px-6 py-2.5 rounded-xl border border-red-500/20 text-red-400 hover:bg-red-500/10 text-sm font-bold transition-all cursor-pointer"
+              className="px-6 py-2.5 rounded-xl border border-destructive/20 text-destructive hover:bg-destructive/10 text-sm font-bold transition-all cursor-pointer"
             >
               Cancel
             </button>
@@ -614,7 +601,7 @@ export default function AvailabilityForm({
         <button
           type="submit"
           disabled={isLoading}
-          className="flex items-center gap-2 bg-[#ADC6FF] text-[#002E6A] hover:bg-blue-300 disabled:opacity-50 text-sm font-bold px-8 py-2.5 rounded-xl shadow-lg shadow-blue-500/10 cursor-pointer transition-all hover:scale-[1.02] active:scale-[0.98]"
+          className="flex items-center gap-2 bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 text-sm font-bold px-8 py-2.5 rounded-xl shadow-md cursor-pointer transition-all hover:scale-[1.02] active:scale-[0.98]"
         >
           <span>{isLoading ? "Saving..." : "Save & Continue"}</span>
           <ArrowRight size={16} />

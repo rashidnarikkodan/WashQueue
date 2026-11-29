@@ -433,13 +433,15 @@ export default function AddEditStation() {
         />
       </div>
 
-      <div className="grow max-w-6xl bg-transparent sm:bg-card border-0 sm:border border-slate-800/80 rounded-none sm:rounded-3xl p-4 sm:p-8 md:p-10 shadow-none sm:shadow-2xl relative z-10 w-full max-h-none sm:max-h-210 overflow-y-visible sm:overflow-y-auto scrollbar-thin scrollbar-thumb-slate-800/60 scrollbar-track-transparent">
+      <div className="grow max-w-6xl bg-transparent sm:bg-card border-0 sm:border border-border rounded-none sm:rounded-3xl p-4 sm:p-8 md:p-10 shadow-none sm:shadow-2xl relative z-10 w-full max-h-none sm:max-h-210 overflow-y-visible sm:overflow-y-auto scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent">
         {stationStatus === STATION_STATUS.REJECTED && (
-          <div className="mb-6 p-4 border border-red-500/30 bg-red-500/10 rounded-2xl flex items-start gap-3">
-            <AlertTriangle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
+          <div className="mb-6 p-4 border border-destructive/30 bg-destructive/10 rounded-2xl flex items-start gap-3">
+            <AlertTriangle className="w-5 h-5 text-destructive shrink-0 mt-0.5" />
             <div>
-              <h4 className="text-sm font-extrabold text-red-300">Station Application Rejected</h4>
-              <p className="text-xs text-red-200/90 mt-1 leading-relaxed">
+              <h4 className="text-sm font-extrabold text-destructive">
+                Station Application Rejected
+              </h4>
+              <p className="text-xs text-destructive/90 mt-1 leading-relaxed">
                 {rejectionReason ||
                   "Your previous station application was rejected. Please review and update the required information below, then click Submit in Step 5."}
               </p>
@@ -448,11 +450,11 @@ export default function AddEditStation() {
         )}
 
         {stationStatus === STATION_STATUS.DRAFT && (
-          <div className="mb-6 p-4 border border-blue-500/30 bg-blue-500/10 rounded-2xl flex items-start gap-3">
-            <Info className="w-5 h-5 text-blue-400 shrink-0 mt-0.5" />
+          <div className="mb-6 p-4 border border-primary/30 bg-primary/10 rounded-2xl flex items-start gap-3">
+            <Info className="w-5 h-5 text-primary shrink-0 mt-0.5" />
             <div>
-              <h4 className="text-sm font-extrabold text-blue-300">Resuming Saved Draft</h4>
-              <p className="text-xs text-blue-200/90 mt-1 leading-relaxed">
+              <h4 className="text-sm font-extrabold text-primary">Resuming Saved Draft</h4>
+              <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
                 You are continuing the setup for your drafted wash station. You can edit any step
                 below.
               </p>
@@ -461,11 +463,11 @@ export default function AddEditStation() {
         )}
 
         {isEditMode && stationStatus === STATION_STATUS.ACTIVE && (
-          <div className="mb-6 p-4 border border-emerald-500/30 bg-emerald-500/10 rounded-2xl flex items-start gap-3">
-            <Info className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+          <div className="mb-6 p-4 border border-success/30 bg-success/10 rounded-2xl flex items-start gap-3">
+            <Info className="w-5 h-5 text-success shrink-0 mt-0.5" />
             <div>
-              <h4 className="text-sm font-extrabold text-emerald-300">Editing Active Station</h4>
-              <p className="text-xs text-emerald-200/90 mt-1 leading-relaxed">
+              <h4 className="text-sm font-extrabold text-success">Editing Active Station</h4>
+              <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
                 Updating your station will save your changes and resubmit your station for admin
                 review.
               </p>
@@ -474,7 +476,7 @@ export default function AddEditStation() {
         )}
 
         {error && (
-          <div className="mb-6 p-4 border border-red-500/20 bg-red-500/10 rounded-2xl text-red-300 text-sm">
+          <div className="mb-6 p-4 border border-destructive/20 bg-destructive/10 rounded-2xl text-destructive text-sm">
             {error}
           </div>
         )}
