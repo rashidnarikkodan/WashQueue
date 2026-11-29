@@ -56,8 +56,8 @@ export default function Header({ role }: { role?: string }) {
   const activeBadge = roleBadges[currentRole as keyof typeof roleBadges]
 
   return (
-    <header className="fixed top-0 sm:top-1 z-[100] w-full sm:w-[calc(100%-1rem)] sm:left-1/2 sm:-translate-x-1/2 rounded-none sm:rounded-[3rem] border-b sm:border border-border bg-card/95 sm:bg-card/90 backdrop-blur-md transition-all duration-300 shadow-xs sm:shadow-md">
-      <div className="mx-auto w-full px-3 sm:px-6 py-2.5 sm:py-3.5 flex items-center justify-between">
+    <header className="fixed top-0 sm:top-1.5 z-[100] w-full sm:w-[calc(100%-1rem)] sm:left-1/2 sm:-translate-x-1/2 rounded-none sm:rounded-[3rem] border-b sm:border border-border bg-card/95 sm:bg-card/90 backdrop-blur-md transition-all duration-300 shadow-xs sm:shadow-md">
+      <div className="mx-auto w-full px-3 sm:px-5 py-2 sm:py-2.5 flex items-center justify-between">
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <Link to="/" className="flex items-center gap-1.5 sm:gap-2 group">
             <span className="text-lg sm:text-xl font-bold italic tracking-tight text-primary">

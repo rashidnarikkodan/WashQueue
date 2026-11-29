@@ -16,12 +16,14 @@ export default function PersonalDetailsCard({
   bio,
 }: PersonalDetailsCardProps) {
   return (
-    <div className="bg-card border border-border rounded-xl sm:rounded-2xl p-4 sm:p-8 space-y-4 sm:space-y-6 shadow-xs sm:shadow-xl h-full flex flex-col justify-between text-card-foreground">
+    <div className="bg-card border border-border rounded-xl sm:rounded-2xl p-4 sm:p-5 lg:p-6 space-y-3.5 sm:space-y-4 shadow-xs sm:shadow-xl h-full flex flex-col justify-between text-card-foreground">
       <div className="flex items-center gap-3 sm:gap-4">
         <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
           <UserIcon className="w-4 h-4 sm:w-5 sm:h-5" />
         </div>
-        <h2 className="text-lg sm:text-2xl font-bold text-foreground">Personal Details</h2>
+        <h2 className="text-base sm:text-lg lg:text-xl font-bold text-foreground">
+          Personal Details
+        </h2>
       </div>
 
       <div className="space-y-3.5 sm:space-y-6 flex-grow flex flex-col justify-around">

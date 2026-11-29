@@ -84,9 +84,9 @@ export default function ProfileHeader({
     : new Date().getFullYear()
 
   return (
-    <div className="relative bg-card border border-border rounded-xl sm:rounded-2xl p-4 sm:p-8 shadow-xs sm:shadow-xl overflow-hidden text-card-foreground">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3.5 sm:gap-6">
+    <div className="relative bg-card border border-border rounded-xl sm:rounded-2xl p-4 sm:p-5 lg:p-6 shadow-xs sm:shadow-xl overflow-hidden text-card-foreground">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-5">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3.5 sm:gap-5 min-w-0 flex-1">
           <div className="relative shrink-0">
             <div className="absolute inset-0 rounded-full bg-primary/20 blur-md sm:blur-xl opacity-50" />
             {avatar && !imgError ? (
@@ -96,18 +96,18 @@ export default function ProfileHeader({
                 loading="lazy"
                 decoding="async"
                 onError={() => setImgError(true)}
-                className="relative w-16 h-16 sm:w-28 sm:h-28 rounded-full border-2 sm:border-4 border-border object-cover shadow-sm sm:shadow-xl"
+                className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 sm:border-4 border-border object-cover shadow-sm sm:shadow-xl"
               />
             ) : (
-              <div className="relative w-16 h-16 sm:w-28 sm:h-28 rounded-full border-2 sm:border-4 border-border bg-gradient-to-br from-muted to-primary/20 flex items-center justify-center font-black text-lg sm:text-2xl text-primary shadow-sm sm:shadow-xl">
+              <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 sm:border-4 border-border bg-gradient-to-br from-muted to-primary/20 flex items-center justify-center font-black text-lg sm:text-2xl text-primary shadow-sm sm:shadow-xl">
                 {initials}
               </div>
             )}
           </div>
 
-          <div className="space-y-1.5 sm:space-y-3">
-            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-              <h1 className="text-xl sm:text-3xl md:text-4xl font-extrabold text-foreground tracking-tight">
+          <div className="space-y-1.5 sm:space-y-2 min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+              <h1 className="text-xl sm:text-2xl lg:text-[26px] font-extrabold text-foreground tracking-tight">
                 {name}
               </h1>
 
@@ -147,11 +147,11 @@ export default function ProfileHeader({
           </div>
         </div>
 
-        <div className="shrink-0 w-full sm:w-auto pt-2 sm:pt-0">
+        <div className="shrink-0 w-full md:w-auto pt-1 md:pt-0">
           <button
             type="button"
             onClick={onEditClick}
-            className="w-full sm:w-auto px-5 py-2.5 sm:px-8 sm:py-3.5 rounded-lg sm:rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold sm:font-extrabold text-xs sm:text-sm transition-all shadow-xs sm:shadow-lg shadow-primary/20 flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full md:w-auto px-4 py-2 sm:px-5 sm:py-2.5 rounded-lg sm:rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs sm:text-sm transition-all shadow-xs sm:shadow-md shadow-primary/20 flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
           >
             <Pencil className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             <span>Edit Profile</span>

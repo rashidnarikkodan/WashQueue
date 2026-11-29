@@ -76,8 +76,8 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground font-sans pt-3 sm:pt-6 pb-12 sm:pb-16 transition-colors duration-300">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 space-y-4 sm:space-y-8">
+    <div className="min-h-screen bg-background text-foreground font-sans pt-2 sm:pt-4 pb-8 sm:pb-12 transition-colors duration-300">
+      <div className="max-w-7xl mx-auto px-1 sm:px-2 lg:px-4 space-y-4 sm:space-y-5">
         <ProfileHeader
           name={profile.name}
           avatar={profile.avatar}
@@ -146,7 +146,7 @@ export default function ProfilePage() {
         )}
 
         {/* Common Details Cards */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-8 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 items-stretch">
           <PersonalDetailsCard
             name={profile.name}
             email={profile.email}
