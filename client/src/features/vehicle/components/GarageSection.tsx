@@ -103,7 +103,7 @@ export default function GarageSection() {
       {/* Carousel Track */}
       <div
         ref={scrollRef}
-        className="flex gap-6 overflow-x-auto scrollbar-none pb-4 pt-1 snap-x snap-mandatory scroll-smooth"
+        className="flex items-stretch gap-4 sm:gap-5 lg:gap-6 overflow-x-auto scrollbar-none pb-4 pt-1 snap-x snap-mandatory scroll-smooth"
       >
         {vehicles.map((vehicle) => {
           const categoryName = categories.find((c) => c.id === vehicle.categoryId)?.name || "Car"
@@ -133,7 +133,7 @@ export default function GarageSection() {
         <div className="w-[300px] sm:w-[350px] lg:w-[380px] shrink-0 snap-start flex">
           <button
             onClick={handleAddVehicleClick}
-            className="border-2 border-dashed border-border hover:border-primary/40 rounded-3xl p-6 flex flex-col justify-center items-center text-center gap-4 transition-all duration-300 min-h-[400px] w-full cursor-pointer bg-card/40 hover:bg-card/80"
+            className="border-2 border-dashed border-border hover:border-primary/40 rounded-2xl sm:rounded-3xl p-6 flex flex-col justify-center items-center text-center gap-4 transition-all duration-300 h-full min-h-[320px] w-full cursor-pointer bg-card/40 hover:bg-card/80"
           >
             <div className="w-16 h-16 rounded-full bg-muted/40 flex items-center justify-center border border-border text-muted-foreground">
               <Plus size={24} />

@@ -4,6 +4,7 @@ import { managerAssignmentRepository } from "@/modules/manager/manager.module"
 import { stationRepository, timeWindowRepository } from "@/modules/station/station.module"
 import { bookingNotificationService } from "@/modules/notification/notification.module"
 import { evaluateAndProcessRefundUseCase } from "@/modules/payment/payment.module"
+import { vehicleRepository } from "@/modules/vehicle/vehicle.module"
 
 import { BookingRedisQueueService } from "./infrastructure/services/queue-redis.service"
 
@@ -71,7 +72,8 @@ const savePostInspectionUseCase = new SavePostInspectionUseCase(
   managerAssignmentRepository,
   bookingRedisQueueService,
   bookingNotificationService,
-  createSettlementUseCase
+  createSettlementUseCase,
+  vehicleRepository
 )
 
 const completeHandoverUseCase = new CompleteHandoverUseCase(
@@ -81,7 +83,8 @@ const completeHandoverUseCase = new CompleteHandoverUseCase(
   managerAssignmentRepository,
   bookingRedisQueueService,
   bookingNotificationService,
-  createSettlementUseCase
+  createSettlementUseCase,
+  vehicleRepository
 )
 
 export const stallBookingUseCase = new StallBookingUseCase(

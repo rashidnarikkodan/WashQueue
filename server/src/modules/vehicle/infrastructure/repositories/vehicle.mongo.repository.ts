@@ -36,4 +36,9 @@ export class VehicleMongoRepository
       )
       .exec()
   }
+
+  async updateLastWashAt(vehicleId: string, washedAt: Date): Promise<void> {
+    if (!Types.ObjectId.isValid(vehicleId)) return
+    await this.model.findByIdAndUpdate(vehicleId, { $set: { lastWashAt: washedAt } }).exec()
+  }
 }

@@ -11,6 +11,8 @@ export interface Vehicle {
   isPrimary: boolean
   isActive: boolean
   image?: { url: string; publicId: string }
+  lastWashAt?: string | null
+  washIntervalDays?: number
   createdAt: string
 }
 
@@ -23,6 +25,7 @@ export interface CreateVehicleInput {
   categoryId: string
   classId: string
   isPrimary?: boolean
+  washIntervalDays?: number
   imageFile?: File | null
 }
 

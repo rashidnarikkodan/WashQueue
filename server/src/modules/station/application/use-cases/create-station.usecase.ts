@@ -8,6 +8,7 @@ import { IOwnerRepository } from "@/modules/owner/domain/repositories/owner.repo
 import { ForbiddenError } from "@/shared/domain/errors/forbidden-error"
 import { ERROR_MESSAGES } from "@/shared/constants/error.constants"
 import { MediaUploadService } from "@/shared/application/services/media-upload.service"
+import { MAX_STATIONS_PER_OWNER } from "../../domain/constants/station.constants"
 
 export class CreateStationUseCase implements ICreateStationUseCase {
   constructor(
@@ -31,6 +32,13 @@ export class CreateStationUseCase implements ICreateStationUseCase {
     if (!owner.isVerified) {
       throw new ForbiddenError(
         "Your owner account is pending approval by an administrator before you can create or manage wash stations."
+      )
+    }
+
+    const ownerStationCount = await this.stationRepository.countByOwnerId(owner.id)
+    if (ownerStationCount >= MAX_STATIONS_PER_OWNER) {
+      throw new ForbiddenError(
+        `You have reached the maximum limit of ${MAX_STATIONS_PER_OWNER} stations per owner.`
       )
     }
 

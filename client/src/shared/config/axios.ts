@@ -76,7 +76,6 @@ api.interceptors.response.use(
       if (isAuthExemptRequest) {
         localStorage.removeItem("wq_user")
         localStorage.removeItem("wq_auth")
-        localStorage.removeItem("wq_temp_email")
 
         const msg = error.response?.data?.message
         if (authFailureHandler) {
@@ -116,7 +115,6 @@ api.interceptors.response.use(
 
             localStorage.removeItem("wq_user")
             localStorage.removeItem("wq_auth")
-            localStorage.removeItem("wq_temp_email")
 
             const msg = err.response?.data?.message
             if (authFailureHandler) {

@@ -6,4 +6,5 @@ export interface UpdateVehicleDto {
   registrationNumber?: string | null
   categoryId?: string
   classId?: string
+  washIntervalDays?: number
 }

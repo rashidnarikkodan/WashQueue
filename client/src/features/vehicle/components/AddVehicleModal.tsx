@@ -84,11 +84,12 @@ export default function AddVehicleModal({
   const [nickname, setNickname] = useState("")
   const [brand, setBrand] = useState("")
   const [model, setModel] = useState("")
-  const [year, setYear] = useState(new Date().getFullYear())
+  const [year, setYear] = useState<number | "">(new Date().getFullYear())
   const [registrationNumber, setRegistrationNumber] = useState("")
   const [categoryId, setCategoryId] = useState("")
   const [classId, setClassId] = useState("")
   const [isPrimary, setIsPrimary] = useState(false)
+  const [washIntervalDays, setWashIntervalDays] = useState<number | "">(15)
 
   const [imageFile, setImageFile] = useState<File | null>(null)
   const [imagePreview, setImagePreview] = useState<string | null>(null)
@@ -105,6 +106,7 @@ export default function AddVehicleModal({
     setCategoryId("")
     setClassId("")
     setIsPrimary(false)
+    setWashIntervalDays(15)
     setErrors({})
     setCategoryClasses([])
     setImageFile(null)
@@ -124,6 +126,7 @@ export default function AddVehicleModal({
       setCategoryId(initialVehicle.categoryId || "")
       setClassId(initialVehicle.classId || "")
       setIsPrimary(initialVehicle.isPrimary || false)
+      setWashIntervalDays(initialVehicle.washIntervalDays ?? 15)
       setImagePreview(initialVehicle.image?.url || null)
       setImageFile(null)
 
@@ -197,9 +200,10 @@ export default function AddVehicleModal({
     }
 
     const currentYear = new Date().getFullYear()
-    if (!year) {
+    const parsedYear = Number(year)
+    if (year === "" || Number.isNaN(parsedYear)) {
       newErrors.year = "Model year is required"
-    } else if (year < 1900 || year > currentYear + 1) {
+    } else if (parsedYear < 1900 || parsedYear > currentYear + 1) {
       newErrors.year = `Year must be between 1900 and ${currentYear + 1}`
     }
 
@@ -209,6 +213,16 @@ export default function AddVehicleModal({
 
     if (!classId) {
       newErrors.classId = "Vehicle class is required"
+    }
+
+    const parsedInterval = Number(washIntervalDays)
+    if (
+      washIntervalDays === "" ||
+      Number.isNaN(parsedInterval) ||
+      parsedInterval < 1 ||
+      parsedInterval > 365
+    ) {
+      newErrors.washIntervalDays = "Wash interval must be between 1 and 365 days"
     }
 
     setErrors(newErrors)
@@ -228,6 +242,7 @@ export default function AddVehicleModal({
       categoryId,
       classId,
       isPrimary,
+      washIntervalDays: Number(washIntervalDays),
       imageFile: imageFile ?? undefined,
     })
 
@@ -409,7 +424,7 @@ export default function AddVehicleModal({
             type="number"
             placeholder="e.g. 2024"
             value={year}
-            onChange={(e) => setYear(Number(e.target.value))}
+            onChange={(e) => setYear(e.target.value === "" ? "" : Number(e.target.value))}
             error={errors.year}
             required
           />
@@ -489,6 +504,16 @@ export default function AddVehicleModal({
             <DescriptionChip description={selectedClass?.description} />
           </div>
         </div>
+
+        <FormInput
+          label="Wash Interval (Days)"
+          type="text"
+          onlyNumbers
+          value={washIntervalDays}
+          onChange={(e) => setWashIntervalDays(e.target.value === "" ? "" : Number(e.target.value))}
+          placeholder="15"
+          error={errors.washIntervalDays}
+        />
 
         <div className="bg-muted/40 border border-border/60 p-4 rounded-2xl">
           <FormSwitch

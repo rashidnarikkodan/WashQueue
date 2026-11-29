@@ -12,7 +12,7 @@ import {
 import Pagination from "@/shared/components/ui/Pagination"
 import { useStationStore } from "../store/station.store"
 import { useAuthStore } from "@/features/auth/store/auth.store"
-import { STATION_STATUS, type Station } from "../types"
+import { STATION_STATUS, MAX_STATIONS_PER_OWNER, type Station } from "../types"
 
 const ADMIN_TABS: TabConfig[] = [
   { id: "all", label: "All Stations" },
@@ -78,6 +78,11 @@ export default function StationManagement({ role: explicitRole }: StationManagem
     if (user?.role === "admin") return true
     return location.pathname.startsWith("/admin")
   }, [explicitRole, user?.role, location.pathname])
+
+  const ownerStationCount = statusCounts?.all ?? pagination?.total ?? 0
+  const isUnverifiedOwner = !isAdmin && Boolean(user && !user.isVerified)
+  const isStationLimitReached = !isAdmin && ownerStationCount >= MAX_STATIONS_PER_OWNER
+  const isCreateDisabled = isUnverifiedOwner || isStationLimitReached
 
   const searchQuery = searchParams.get("q") || ""
   const activeTab = searchParams.get("tab") || "all"
@@ -307,22 +312,35 @@ export default function StationManagement({ role: explicitRole }: StationManagem
         </div>
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">
+          {!isAdmin && (
+            <span
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold border ${
+                isStationLimitReached
+                  ? "bg-warning/10 text-warning border-warning/30"
+                  : "bg-muted/60 text-muted-foreground border-border/60"
+              }`}
+            >
+              {ownerStationCount} / {MAX_STATIONS_PER_OWNER} Stations
+            </span>
+          )}
           <button
             type="button"
             onClick={() => {
-              if (!isAdmin && user && !user.isVerified) {
+              if (isCreateDisabled) {
                 return
               }
               navigate("/owner/stations/new")
             }}
-            disabled={!isAdmin && user ? !user.isVerified : false}
+            disabled={isCreateDisabled}
             title={
-              !isAdmin && user && !user.isVerified
+              isUnverifiedOwner
                 ? "Account pending admin approval"
-                : "Create Station"
+                : isStationLimitReached
+                  ? `Maximum limit of ${MAX_STATIONS_PER_OWNER} stations reached`
+                  : "Create Station"
             }
             className={`flex items-center gap-2 font-semibold px-4.5 py-2.5 rounded-xl transition-all shadow-md select-none ${
-              !isAdmin && user && !user.isVerified
+              isCreateDisabled
                 ? "bg-muted text-muted-foreground cursor-not-allowed opacity-50"
                 : "bg-primary hover:opacity-90 text-primary-foreground hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
             }`}

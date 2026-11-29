@@ -33,6 +33,7 @@ export class UpdateVehicleUseCase implements IUpdateVehicleUseCase {
     if (dto.registrationNumber !== undefined) updates.registrationNumber = dto.registrationNumber
     if (dto.categoryId !== undefined) updates.categoryId = dto.categoryId
     if (dto.classId !== undefined) updates.classId = dto.classId
+    if (dto.washIntervalDays !== undefined) updates.washIntervalDays = dto.washIntervalDays
 
     const updatedVehicle = await this.vehicleRepository.update(vehicleId, updates)
     if (!updatedVehicle) {

@@ -6,7 +6,7 @@ import { Stepper } from "@/shared/components/stepper"
 import { ADD_STATION_STEPPER } from "../config/stepper.config"
 import { stationApi } from "@/shared/apis/station.api"
 import { getErrorMessage } from "@/shared/utils/error"
-import { STATION_STATUS } from "../types"
+import { STATION_STATUS, MAX_STATIONS_PER_OWNER } from "../types"
 import type { ExtraServiceInput, StationImage } from "../types"
 
 import {
@@ -39,8 +39,28 @@ export default function AddEditStation() {
         "Your owner account is pending approval by an administrator before you can create or manage wash stations."
       )
       navigate("/owner/stations")
+      return
     }
-  }, [user, navigate])
+
+    if (!isEditMode && user && user.role === "owner" && user.isVerified) {
+      const ownerId = user.ownerId || user.id
+      if (!ownerId) return
+      stationApi
+        .getStations({ ownerId, limit: 1 })
+        .then((res) => {
+          const count = res.statusCounts?.all ?? res.pagination?.total ?? 0
+          if (count >= MAX_STATIONS_PER_OWNER) {
+            toast.error(
+              `You have reached the maximum limit of ${MAX_STATIONS_PER_OWNER} stations per owner.`
+            )
+            navigate("/owner/stations", { replace: true })
+          }
+        })
+        .catch(() => {
+          // Server will enforce limit on submit if preflight check fails
+        })
+    }
+  }, [user, isEditMode, navigate])
 
   const [activeStep, setActiveStep] = useState<number>(1)
   const [stationId, setStationId] = useState<string | null>(targetStationId)
