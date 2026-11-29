@@ -10,7 +10,7 @@ export function AIEmptyHero() {
 
       {/* Title with Gemini/ChatGPT style gradient accent */}
       <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-foreground leading-tight">
-        <span className="bg-linear-to-r from-blue-500 via-blue-600 to-blue-800 bg-clip-text text-transparent font-bold">
+        <span className="bg-linear-to-r from-primary via-primary/80 to-forground bg-clip-text text-transparent font-bold">
           Hello!
         </span>
         <br />

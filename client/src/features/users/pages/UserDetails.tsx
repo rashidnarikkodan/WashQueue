@@ -159,7 +159,7 @@ const UserDetails = () => {
 
           <RegisteredVehiclesCard vehicles={vehicles} />
 
-          {(user.role === ROLE.OWNER) && (
+          {user.role === ROLE.OWNER && (
             <OwnerProfileOverviewCard user={user} stations={ownerStations} />
           )}
         </div>
