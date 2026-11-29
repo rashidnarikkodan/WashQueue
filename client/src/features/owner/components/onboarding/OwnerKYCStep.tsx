@@ -49,20 +49,20 @@ export default function OwnerKYCStep({
         <span className="text-[10px] sm:text-xs font-bold text-primary tracking-widest uppercase block">
           STEP 1 OF 3
         </span>
-        <h2 className="text-2xl sm:text-3xl font-black text-slate-100 tracking-tight">
+        <h2 className="text-2xl sm:text-3xl font-black text-foreground tracking-tight">
           Owner &amp; KYC Details
         </h2>
-        <p className="text-xs sm:text-sm text-slate-400 font-medium">
+        <p className="text-xs sm:text-sm text-muted-foreground font-medium">
           Provide your personal, business, and identification details to set up your profile.
         </p>
       </div>
 
-      <div className="h-[1px] bg-slate-800/60" />
+      <div className="border-t border-border" />
 
       <div className="space-y-4">
         <div className="flex items-center gap-2">
           <User size={16} className="text-primary" />
-          <h3 className="text-sm font-black text-slate-200 uppercase tracking-wider">
+          <h3 className="text-sm font-black text-foreground uppercase tracking-wider">
             Personal Information
           </h3>
         </div>
@@ -111,12 +111,12 @@ export default function OwnerKYCStep({
         </div>
       </div>
 
-      <div className="h-[1px] bg-slate-800/40" />
+      <div className="border-t border-border/60" />
 
       <div className="space-y-4">
         <div className="flex items-center gap-2">
           <Building2 size={16} className="text-primary" />
-          <h3 className="text-sm font-black text-slate-200 uppercase tracking-wider">
+          <h3 className="text-sm font-black text-foreground uppercase tracking-wider">
             Business Information
           </h3>
         </div>
@@ -151,12 +151,12 @@ export default function OwnerKYCStep({
         </div>
       </div>
 
-      <div className="h-[1px] bg-slate-800/40" />
+      <div className="border-t border-border/60" />
 
       <div className="space-y-4">
         <div className="flex items-center gap-2">
           <ShieldCheck size={16} className="text-primary" />
-          <h3 className="text-sm font-black text-slate-200 uppercase tracking-wider">
+          <h3 className="text-sm font-black text-foreground uppercase tracking-wider">
             Identity Verification
           </h3>
         </div>
@@ -189,13 +189,13 @@ export default function OwnerKYCStep({
         </div>
       </div>
 
-      <div className="h-[1px] bg-slate-800/40" />
+      <div className="border-t border-border/60" />
 
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <FileText size={16} className="text-primary" />
-            <h3 className="text-sm font-black text-slate-200 uppercase tracking-wider">
+            <h3 className="text-sm font-black text-foreground uppercase tracking-wider">
               Business Verification
             </h3>
           </div>
@@ -225,13 +225,11 @@ export default function OwnerKYCStep({
         </div>
       </div>
 
-      <div className="h-[1px] bg-slate-800/60" />
-
-      <div className="flex justify-between items-center pt-2 select-none">
+      <div className="border-t border-border pt-6 flex justify-between items-center select-none">
         <button
           type="button"
           onClick={onCancel}
-          className="px-6 py-2.5 rounded-xl border border-slate-800 hover:bg-slate-900/60 text-slate-400 hover:text-white text-xs font-extrabold tracking-wider transition-all cursor-pointer"
+          className="px-6 py-2.5 rounded-xl border border-border hover:bg-muted text-muted-foreground hover:text-foreground text-xs font-extrabold tracking-wider transition-all cursor-pointer"
         >
           Cancel
         </button>

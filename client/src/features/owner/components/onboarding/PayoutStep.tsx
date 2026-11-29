@@ -46,22 +46,22 @@ export default function PayoutStep({
         <span className="text-[10px] sm:text-xs font-bold text-primary tracking-widest uppercase block">
           STEP 2 OF 3
         </span>
-        <h2 className="text-2xl sm:text-3xl font-black text-slate-100 tracking-tight">
+        <h2 className="text-2xl sm:text-3xl font-black text-foreground tracking-tight">
           Payout Setup
         </h2>
-        <p className="text-xs sm:text-sm text-slate-400 font-medium">
+        <p className="text-xs sm:text-sm text-muted-foreground font-medium">
           Add your bank account details to receive earnings and settlements securely.
         </p>
       </div>
 
-      <div className="h-[1px] bg-slate-800/60" />
+      <div className="border-t border-border" />
 
       <div className="space-y-4">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center border border-blue-500/20 text-primary">
+          <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center border border-primary/20 text-primary">
             <ShieldCheck size={16} />
           </div>
-          <h3 className="text-sm font-black text-slate-200 uppercase tracking-wider">
+          <h3 className="text-sm font-black text-foreground uppercase tracking-wider">
             Bank Information
           </h3>
         </div>
@@ -123,17 +123,17 @@ export default function PayoutStep({
               leftIcon={<Landmark size={16} />}
               error={fieldErrors.ifscCode}
             />
-            <span className="text-[10px] text-slate-500 font-medium pl-1 flex items-center gap-1 mt-0.5">
+            <span className="text-[10px] text-muted-foreground font-medium pl-1 flex items-center gap-1 mt-0.5">
               <HelpCircle size={10} /> Used to identify your bank branch securely.
             </span>
           </div>
         </div>
       </div>
 
-      <div className="h-[1px] bg-slate-800/40" />
+      <div className="border-t border-border/60" />
 
       <div className="space-y-4">
-        <h3 className="text-sm font-black text-slate-400 uppercase tracking-wider">
+        <h3 className="text-sm font-black text-foreground uppercase tracking-wider">
           Bank Verification
         </h3>
         <FormUpload
@@ -147,32 +147,30 @@ export default function PayoutStep({
         />
       </div>
 
-      <div className="h-[1px] bg-slate-800/40" />
+      <div className="border-t border-border/60" />
 
-      <div className="flex items-start gap-4 p-5 border border-blue-500/15 bg-blue-500/5 rounded-2xl">
-        <div className="w-9 h-9 rounded-full bg-blue-500/10 border border-blue-500/20 text-primary flex items-center justify-center shrink-0 mt-0.5">
+      <div className="flex items-start gap-4 p-5 border border-primary/20 bg-primary/5 rounded-2xl">
+        <div className="w-9 h-9 rounded-full bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0 mt-0.5">
           <ShieldCheck size={18} />
         </div>
         <div className="space-y-0.5 text-left">
-          <h4 className="text-xs font-black text-white uppercase tracking-wider">
+          <h4 className="text-xs font-black text-foreground uppercase tracking-wider">
             Your banking information is encrypted and securely stored.
           </h4>
-          <p className="text-[11px] text-slate-500 font-semibold">
+          <p className="text-[11px] text-muted-foreground font-semibold">
             WashQueue never shares your payout details publicly.
           </p>
         </div>
       </div>
 
-      <div className="h-[1px] bg-slate-800/60" />
-
-      <div className="flex justify-between items-center pt-2 select-none">
+      <div className="border-t border-border pt-6 flex justify-between items-center select-none">
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-xl border border-slate-800 hover:bg-slate-900/60 text-slate-400 hover:text-white text-xs font-extrabold tracking-wider transition-all cursor-pointer"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-border hover:bg-muted text-muted-foreground hover:text-foreground text-sm font-bold transition-all cursor-pointer"
         >
-          <ArrowLeft size={14} />
-          <span>Back</span>
+          <ArrowLeft size={16} />
+          <span>Back to KYC</span>
         </button>
 
         <button
