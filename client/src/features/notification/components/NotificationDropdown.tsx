@@ -16,6 +16,7 @@ import { NotificationSkeletonList } from "./NotificationSkeletonList"
 import { NotificationEmptyState } from "./NotificationEmptyState"
 import { getSocketClient } from "@/shared/services/socket.client"
 import { SOCKET_EVENTS } from "@/shared/constants/socket.const"
+import { playNotificationSound } from "@/shared/utils/notificationSound"
 
 export function NotificationDropdown() {
   const navigate = useNavigate()
@@ -26,8 +27,8 @@ export function NotificationDropdown() {
     notifications,
     unreadCount,
     isLoading,
+    ensureInitialized,
     fetchNotifications,
-    fetchUnreadCount,
     markAsRead,
     markAllAsRead,
     markAsActioned,
@@ -37,8 +38,8 @@ export function NotificationDropdown() {
       notifications: s.notifications,
       unreadCount: s.unreadCount,
       isLoading: s.isLoading,
+      ensureInitialized: s.ensureInitialized,
       fetchNotifications: s.fetchNotifications,
-      fetchUnreadCount: s.fetchUnreadCount,
       markAsRead: s.markAsRead,
       markAllAsRead: s.markAllAsRead,
       markAsActioned: s.markAsActioned,
@@ -53,8 +54,10 @@ export function NotificationDropdown() {
   const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    fetchUnreadCount()
-  }, [fetchUnreadCount])
+    if (user?.id) {
+      ensureInitialized(user.id)
+    }
+  }, [user?.id, ensureInitialized])
 
   const loadData = useCallback(() => {
     const typeFilter = activeTab !== "all" ? (activeTab as NotificationType) : undefined
@@ -164,23 +167,26 @@ export function NotificationDropdown() {
 
     function handleNewNotification(notification: NotificationDto) {
       addNotification(notification)
+      playNotificationSound()
     }
 
     socket.on(SOCKET_EVENTS.NOTIFICATION_RECEIVED, handleNewNotification)
-    socket.on(SOCKET_EVENTS.NOTIFICATION_RECEIVED, fetchUnreadCount)
 
     return () => {
       socket.off(SOCKET_EVENTS.NOTIFICATION_RECEIVED, handleNewNotification)
-      socket.off(SOCKET_EVENTS.NOTIFICATION_RECEIVED, fetchUnreadCount)
     }
-  }, [addNotification, fetchUnreadCount])
+  }, [addNotification])
 
   return (
     <div className="relative" ref={containerRef}>
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="relative flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card hover:bg-muted/50 transition-colors text-muted-foreground hover:text-foreground cursor-pointer"
+        className={`relative flex h-9 w-9 items-center justify-center rounded-full border transition-colors cursor-pointer ${
+          unreadCount > 0
+            ? "border-primary/40 bg-primary/10 text-primary hover:bg-primary/20"
+            : "border-border bg-card hover:bg-muted/50 text-muted-foreground hover:text-foreground"
+        }`}
         aria-label="View notifications"
         title="Notifications"
       >

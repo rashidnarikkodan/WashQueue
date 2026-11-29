@@ -37,7 +37,6 @@ export function NotificationCenterPage() {
     totalPages,
     isLoading,
     fetchNotifications,
-    fetchUnreadCount,
     markAsRead,
     markAllAsRead,
     deleteNotification,
@@ -85,8 +84,7 @@ export function NotificationCenterPage() {
 
   useEffect(() => {
     loadData()
-    fetchUnreadCount()
-  }, [loadData, fetchUnreadCount])
+  }, [loadData])
 
   useEffect(() => {
     const socket = getSocketClient()

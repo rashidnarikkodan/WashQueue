@@ -6,6 +6,7 @@ import type { ViewModeType } from "../../../shared/constants/role.const"
 import { ROLE, VIEW_MODE } from "../../../shared/constants/role.const"
 import { getErrorMessage } from "../../../shared/utils/error"
 import { invalidateCache } from "../../../shared/utils/requestCache"
+import { useNotificationStore } from "@/features/notification/store/notification.store"
 import {
   clearVerificationContext,
   getVerificationContext,
@@ -226,6 +227,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
         activeViewMode: VIEW_MODE.CUSTOMER,
       })
       invalidateCache()
+      useNotificationStore.getState().resetNotifications()
       localStorage.removeItem("wq_user")
       localStorage.removeItem("wq_auth")
       localStorage.removeItem("wq_token")
