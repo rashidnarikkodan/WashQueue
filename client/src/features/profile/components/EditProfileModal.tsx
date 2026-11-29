@@ -1,27 +1,11 @@
-import { useEffect, useRef, useState } from "react"
-import { X, Camera, Check, Loader2, UserCheck, Briefcase, Wrench, Shield } from "lucide-react"
+import { useEffect, useMemo, useRef, useState } from "react"
+import { X, Camera, Check, Loader2, UserCheck, Upload, Trash2 } from "lucide-react"
 import type { UserProfile, UpdateProfileInput } from "../types"
 import { getInitials } from "@/shared/utils/avatar"
-import SelectInput from "@/shared/components/form/SelectInput"
 
 export type EditProfileInitialValues = Pick<
   UserProfile,
-  | "role"
-  | "name"
-  | "email"
-  | "phone"
-  | "avatar"
-  | "bio"
-  | "emergencyContact"
-  | "businessName"
-  | "businessEmail"
-  | "taxId"
-  | "whatsapp"
-  | "assignedStationName"
-  | "shiftSchedule"
-  | "managerBadgeId"
-  | "adminTier"
-  | "department"
+  "role" | "name" | "email" | "phone" | "avatar"
 >
 
 interface EditProfileModalProps {
@@ -40,55 +24,19 @@ export default function EditProfileModal({
   isSubmitting = false,
 }: EditProfileModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
-  // Common fields
   const [name, setName] = useState("")
   const [phone, setPhone] = useState("")
   const [avatar, setAvatar] = useState("")
-  const [bio, setBio] = useState("")
-  const [emergencyContact, setEmergencyContact] = useState("")
-
-  // Owner fields
-  const [businessName, setBusinessName] = useState("")
-  const [businessEmail, setBusinessEmail] = useState("")
-  const [taxId, setTaxId] = useState("")
-  const [whatsapp, setWhatsapp] = useState("")
-
-  // Manager fields
-  const [assignedStationName, setAssignedStationName] = useState("")
-  const [shiftSchedule, setShiftSchedule] = useState("Morning Shift (08:00 AM - 04:00 PM)")
-  const [managerBadgeId, setManagerBadgeId] = useState("")
-
-  // Admin fields
-  const [adminTier, setAdminTier] = useState("Super Administrator")
-  const [department, setDepartment] = useState("")
-
+  const [avatarFile, setAvatarFile] = useState<File | null>(null)
+  const [removeAvatar, setRemoveAvatar] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
 
-  const role = initialValues?.role || "customer"
-
-  const resetForm = () => {
-    if (initialValues) {
-      setName(initialValues.name || "")
-      setPhone(initialValues.phone || "")
-      setAvatar(initialValues.avatar || "")
-      setBio(initialValues.bio || "")
-      setEmergencyContact(initialValues.emergencyContact || "")
-
-      setBusinessName(initialValues.businessName || "")
-      setBusinessEmail(initialValues.businessEmail || initialValues.email || "")
-      setTaxId(initialValues.taxId || "")
-      setWhatsapp(initialValues.whatsapp || initialValues.phone || "")
-
-      setAssignedStationName(initialValues.assignedStationName || "")
-      setShiftSchedule(initialValues.shiftSchedule || "Morning Shift (08:00 AM - 04:00 PM)")
-      setManagerBadgeId(initialValues.managerBadgeId || "")
-
-      setAdminTier(initialValues.adminTier || "Super Administrator")
-      setDepartment(initialValues.department || "Platform Operations & Security")
-    }
-    setErrors({})
-  }
+  const previewUrl = useMemo(
+    () => (avatarFile ? URL.createObjectURL(avatarFile) : null),
+    [avatarFile]
+  )
 
   useEffect(() => {
     if (isOpen && initialValues) {
@@ -96,24 +44,20 @@ export default function EditProfileModal({
         setName(initialValues.name || "")
         setPhone(initialValues.phone || "")
         setAvatar(initialValues.avatar || "")
-        setBio(initialValues.bio || "")
-        setEmergencyContact(initialValues.emergencyContact || "")
-
-        setBusinessName(initialValues.businessName || "")
-        setBusinessEmail(initialValues.businessEmail || initialValues.email || "")
-        setTaxId(initialValues.taxId || "")
-        setWhatsapp(initialValues.whatsapp || initialValues.phone || "")
-
-        setAssignedStationName(initialValues.assignedStationName || "")
-        setShiftSchedule(initialValues.shiftSchedule || "Morning Shift (08:00 AM - 04:00 PM)")
-        setManagerBadgeId(initialValues.managerBadgeId || "")
-
-        setAdminTier(initialValues.adminTier || "Super Administrator")
-        setDepartment(initialValues.department || "Platform Operations & Security")
+        setAvatarFile(null)
+        setRemoveAvatar(false)
         setErrors({})
       })
     }
   }, [isOpen, initialValues])
+
+  useEffect(() => {
+    return () => {
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl)
+      }
+    }
+  }, [previewUrl])
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -147,6 +91,35 @@ export default function EditProfileModal({
     return Object.keys(newErrors).length === 0
   }
 
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setErrors((prev) => ({ ...prev, avatar: "Please choose a JPG, PNG, or WEBP image." }))
+      return
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setErrors((prev) => ({ ...prev, avatar: "Image must be smaller than 5MB." }))
+      return
+    }
+    setErrors((prev) => {
+      const next = { ...prev }
+      delete next.avatar
+      return next
+    })
+    setAvatarFile(file)
+    setRemoveAvatar(false)
+  }
+
+  const handleRemovePhoto = () => {
+    setAvatarFile(null)
+    setAvatar("")
+    setRemoveAvatar(true)
+    if (fileInputRef.current) {
+      fileInputRef.current.value = ""
+    }
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!validate()) return
@@ -154,23 +127,8 @@ export default function EditProfileModal({
     const inputData: UpdateProfileInput = {
       name: name.trim(),
       phone: phone.trim() || undefined,
-      avatar: avatar.trim() || undefined,
-      bio: bio.trim() || undefined,
-      emergencyContact: emergencyContact.trim() || undefined,
-    }
-
-    if (role === "owner") {
-      inputData.businessName = businessName.trim() || undefined
-      inputData.businessEmail = businessEmail.trim() || undefined
-      inputData.taxId = taxId.trim() || undefined
-      inputData.whatsapp = whatsapp.trim() || undefined
-    } else if (role === "manager") {
-      inputData.assignedStationName = assignedStationName.trim() || undefined
-      inputData.shiftSchedule = shiftSchedule || undefined
-      inputData.managerBadgeId = managerBadgeId.trim() || undefined
-    } else if (role === "admin") {
-      inputData.adminTier = adminTier || undefined
-      inputData.department = department.trim() || undefined
+      avatarFile,
+      removeAvatar,
     }
 
     const success = await onSubmit(inputData)
@@ -185,372 +143,179 @@ export default function EditProfileModal({
     }
   }
 
-  const [imgError, setImgError] = useState(false)
-  const avatarInitials = getInitials(name || initialValues?.name)
+  if (!isOpen) return null
 
-  const shiftOptions = [
-    { value: "Morning Shift (08:00 AM - 04:00 PM)", label: "Morning Shift (08:00 AM - 04:00 PM)" },
-    { value: "Evening Shift (04:00 PM - 12:00 AM)", label: "Evening Shift (04:00 PM - 12:00 AM)" },
-    {
-      value: "Night Operations (12:00 AM - 08:00 AM)",
-      label: "Night Operations (12:00 AM - 08:00 AM)",
-    },
-    { value: "Full Day Supervisory Shift", label: "Full Day Supervisory Shift" },
-  ]
-
-  const adminTierOptions = [
-    { value: "Super Administrator", label: "Super Administrator (Level 5)" },
-    { value: "Platform Operations Manager", label: "Platform Operations Manager (Level 4)" },
-    { value: "Security & Support Auditor", label: "Security & Support Auditor (Level 3)" },
-  ]
+  const displayedAvatar = previewUrl || (!removeAvatar ? avatar : "")
 
   return (
     <dialog
       ref={dialogRef}
-      onCancel={(e) => {
-        e.preventDefault()
-        onClose()
-      }}
       onClick={handleBackdropClick}
-      className="fixed inset-0 m-auto bg-card border border-border shadow-2xl rounded-2xl sm:rounded-[24px] p-0 w-[calc(100%-1.5rem)] sm:w-full max-w-[850px] max-h-[92vh] sm:max-h-[90vh] overflow-hidden backdrop:bg-background/80 backdrop:backdrop-blur-sm sm:backdrop:backdrop-blur-md text-foreground"
+      onCancel={onClose}
+      className="fixed inset-0 z-50 m-auto p-0 bg-transparent backdrop:bg-background/80 backdrop:backdrop-blur-md w-[95vw] sm:w-full max-w-xl rounded-2xl overflow-hidden shadow-2xl open:animate-in open:fade-in open:zoom-in-95 duration-200 border border-border"
     >
-      <div className="flex justify-between items-center px-4 py-3.5 sm:px-8 sm:py-6 border-b border-border bg-card">
-        <div className="flex items-center gap-2.5 sm:gap-3">
-          <div className="p-2 sm:p-2.5 rounded-lg sm:rounded-xl bg-primary/10 text-primary">
-            <UserCheck className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
-          </div>
-          <div>
-            <h2 className="text-lg sm:text-2xl font-black text-foreground tracking-tight">
-              Edit Profile
-            </h2>
-            <p className="text-[11px] sm:text-xs text-muted-foreground capitalize font-medium">
-              Updating details for {role} account
-            </p>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={onClose}
-          className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-muted/60 hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors cursor-pointer"
-        >
-          <X className="w-4 h-4 sm:w-5 sm:h-5" />
-        </button>
-      </div>
-
-      <form
-        onSubmit={handleSubmit}
-        className="flex flex-col max-h-[calc(92vh-130px)] sm:max-h-[calc(90vh-170px)]"
-      >
-        <div className="p-4 sm:p-8 space-y-4 sm:space-y-8 overflow-y-auto custom-scrollbar">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-8 items-start">
-            <div className="md:col-span-4 flex flex-col items-center sm:items-start gap-3 sm:gap-4">
-              <div className="relative">
-                <div className="w-20 h-20 sm:w-32 sm:h-32 rounded-full border-2 sm:border-4 border-border overflow-hidden bg-gradient-to-br from-muted to-card flex items-center justify-center shadow-xs sm:shadow-xl">
-                  {avatar && !imgError ? (
-                    <img
-                      src={avatar}
-                      alt={name}
-                      onError={() => setImgError(true)}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <span className="font-black text-3xl text-primary">{avatarInitials}</span>
-                  )}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    const url = prompt("Enter image URL for avatar:", avatar)
-                    if (url !== null) setAvatar(url)
-                  }}
-                  className="absolute bottom-1 right-1 w-9 h-9 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground flex items-center justify-center shadow-lg transition-transform hover:scale-105 cursor-pointer"
-                  title="Update photo URL"
-                >
-                  <Camera className="w-4 h-4 text-primary-foreground" />
-                </button>
-              </div>
-
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success/10 border border-success/20">
-                <span className="w-1.5 h-1.5 rounded-full bg-success" />
-                <span className="text-xs font-bold uppercase tracking-wider text-success">
-                  Verified Account
-                </span>
-              </div>
+      <div className="bg-card text-card-foreground w-full max-h-[90vh] flex flex-col">
+        <div className="flex items-center justify-between p-6 border-b border-border bg-card sticky top-0 z-10">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center">
+              <UserCheck className="w-5 h-5" />
             </div>
-
-            <div className="md:col-span-8 space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <div className="space-y-2">
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                    Full Name
-                  </label>
-                  <input
-                    type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl bg-muted/60 text-foreground text-sm font-semibold border border-border focus:border-primary focus:outline-none transition-all placeholder:text-muted-foreground"
-                    placeholder="Enter full name"
-                    required
-                  />
-                  {errors.name && (
-                    <p className="text-xs text-destructive font-medium">{errors.name}</p>
-                  )}
-                </div>
-
-                <div className="space-y-2 relative">
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                    Email Address
-                  </label>
-                  <div className="relative">
-                    <input
-                      type="email"
-                      value={initialValues?.email || ""}
-                      disabled
-                      className="w-full px-4 py-3 pr-10 rounded-xl bg-muted/40 text-muted-foreground text-sm font-semibold border border-border cursor-not-allowed opacity-90"
-                    />
-                    <div className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full bg-success/10 text-success">
-                      <Check className="w-3.5 h-3.5" />
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <div className="space-y-2">
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                    Phone Number
-                  </label>
-                  <input
-                    type="text"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl bg-muted/60 text-foreground text-sm font-semibold border border-border focus:border-primary focus:outline-none transition-all placeholder:text-muted-foreground"
-                    placeholder="+1 (555) 012-3456"
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                    Emergency Contact Phone
-                  </label>
-                  <input
-                    type="text"
-                    value={emergencyContact}
-                    onChange={(e) => setEmergencyContact(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl bg-muted/60 text-foreground text-sm font-semibold border border-border focus:border-primary focus:outline-none transition-all placeholder:text-muted-foreground"
-                    placeholder="+1 (555) 998-1122"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                  Personal Bio / Notes
-                </label>
-                <textarea
-                  rows={2}
-                  value={bio}
-                  onChange={(e) => setBio(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl bg-muted/60 text-foreground text-sm font-semibold border border-border focus:border-primary focus:outline-none transition-all placeholder:text-muted-foreground resize-none"
-                  placeholder="Tell us about your background or service role..."
-                />
-              </div>
-
-              {/* Owner Specific Section */}
-              {role === "owner" && (
-                <div className="pt-6 border-t border-border space-y-6">
-                  <div className="flex items-center gap-2 text-primary">
-                    <Briefcase className="w-4 h-4" />
-                    <span className="text-xs font-extrabold uppercase tracking-wider">
-                      Business & Station Operations Details
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                        Business Name
-                      </label>
-                      <input
-                        type="text"
-                        value={businessName}
-                        onChange={(e) => setBusinessName(e.target.value)}
-                        className="w-full px-4 py-3 rounded-xl bg-muted/60 text-foreground text-sm font-semibold border border-border focus:border-primary focus:outline-none transition-all"
-                        placeholder="WashQueue Enterprise"
-                      />
-                    </div>
-
-                    <div className="space-y-2">
-                      <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                        Tax / Registration ID
-                      </label>
-                      <input
-                        type="text"
-                        value={taxId}
-                        onChange={(e) => setTaxId(e.target.value)}
-                        className="w-full px-4 py-3 rounded-xl bg-muted/60 text-foreground text-sm font-semibold border border-border focus:border-primary focus:outline-none transition-all"
-                        placeholder="US-TAX-8849201"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                        Business Email
-                      </label>
-                      <input
-                        type="email"
-                        value={businessEmail}
-                        onChange={(e) => setBusinessEmail(e.target.value)}
-                        className="w-full px-4 py-3 rounded-xl bg-muted/60 text-foreground text-sm font-semibold border border-border focus:border-primary focus:outline-none transition-all"
-                        placeholder="business@washqueue.com"
-                      />
-                    </div>
-
-                    <div className="space-y-2">
-                      <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                        WhatsApp Hotline
-                      </label>
-                      <input
-                        type="text"
-                        value={whatsapp}
-                        onChange={(e) => setWhatsapp(e.target.value)}
-                        className="w-full px-4 py-3 rounded-xl bg-muted/60 text-foreground text-sm font-semibold border border-border focus:border-primary focus:outline-none transition-all"
-                        placeholder="+1 555-019-2831"
-                      />
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Manager Specific Section */}
-              {role === "manager" && (
-                <div className="pt-6 border-t border-border space-y-6">
-                  <div className="flex items-center gap-2 text-primary">
-                    <Wrench className="w-4 h-4" />
-                    <span className="text-xs font-extrabold uppercase tracking-wider">
-                      Manager Station & Shift Settings
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                        Assigned Station Name
-                      </label>
-                      <input
-                        type="text"
-                        value={assignedStationName}
-                        onChange={(e) => setAssignedStationName(e.target.value)}
-                        className="w-full px-4 py-3 rounded-xl bg-muted/60 text-foreground text-sm font-semibold border border-border focus:border-primary focus:outline-none transition-all"
-                        placeholder="Metro Central Wash Station"
-                      />
-                    </div>
-
-                    <div className="space-y-2">
-                      <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                        Staff Badge ID
-                      </label>
-                      <input
-                        type="text"
-                        value={managerBadgeId}
-                        onChange={(e) => setManagerBadgeId(e.target.value)}
-                        className="w-full px-4 py-3 rounded-xl bg-muted/60 text-foreground text-sm font-semibold border border-border focus:border-primary focus:outline-none transition-all"
-                        placeholder="MGR-8821"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                      Shift Schedule
-                    </label>
-                    <SelectInput
-                      options={shiftOptions}
-                      value={shiftSchedule}
-                      onChange={(val) => setShiftSchedule(val)}
-                      placeholder="Select shift schedule"
-                    />
-                  </div>
-                </div>
-              )}
-
-              {/* Admin Specific Section */}
-              {role === "admin" && (
-                <div className="pt-6 border-t border-border space-y-6">
-                  <div className="flex items-center gap-2 text-primary">
-                    <Shield className="w-4 h-4" />
-                    <span className="text-xs font-extrabold uppercase tracking-wider">
-                      Admin Governance & Clearance Tier
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                        Admin Tier
-                      </label>
-                      <SelectInput
-                        options={adminTierOptions}
-                        value={adminTier}
-                        onChange={(val) => setAdminTier(val)}
-                        placeholder="Select admin tier"
-                      />
-                    </div>
-
-                    <div className="space-y-2">
-                      <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                        Governance Department
-                      </label>
-                      <input
-                        type="text"
-                        value={department}
-                        onChange={(e) => setDepartment(e.target.value)}
-                        className="w-full px-4 py-3 rounded-xl bg-muted/60 text-foreground text-sm font-semibold border border-border focus:border-primary focus:outline-none transition-all"
-                        placeholder="Platform Operations & Security"
-                      />
-                    </div>
-                  </div>
-                </div>
-              )}
+            <div>
+              <h2 className="text-xl font-bold text-foreground">Edit Profile</h2>
+              <p className="text-xs text-muted-foreground font-medium">
+                Update your personal account information
+              </p>
             </div>
           </div>
-        </div>
-
-        <div className="flex flex-wrap sm:flex-nowrap justify-between items-center gap-2.5 sm:gap-4 px-4 py-3 sm:px-8 sm:py-6 border-t border-border bg-card">
           <button
             type="button"
             onClick={onClose}
-            disabled={isSubmitting}
-            className="px-4 py-2 sm:px-6 sm:py-3 rounded-lg sm:rounded-xl text-muted-foreground hover:text-foreground font-bold text-xs sm:text-sm transition-colors cursor-pointer"
+            className="p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
           >
-            Cancel
+            <X className="w-5 h-5" />
           </button>
+        </div>
 
-          <div className="flex items-center gap-2 sm:gap-4">
+        <form onSubmit={handleSubmit} className="overflow-y-auto flex-grow p-6 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border/60">
+            <div className="flex items-center gap-4">
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="relative group shrink-0 cursor-pointer"
+                title="Change profile photo"
+              >
+                {displayedAvatar ? (
+                  <img
+                    src={displayedAvatar}
+                    alt={name}
+                    className="w-20 h-20 rounded-2xl object-cover ring-2 ring-border group-hover:ring-primary/50 transition-all"
+                  />
+                ) : (
+                  <div className="w-20 h-20 rounded-2xl bg-primary/20 border-2 border-primary/40 flex items-center justify-center text-primary text-2xl font-black group-hover:border-primary transition-all">
+                    {getInitials(name || initialValues?.email || "U")}
+                  </div>
+                )}
+                <div className="absolute -bottom-1.5 -right-1.5 w-7 h-7 bg-primary text-primary-foreground rounded-lg flex items-center justify-center border-2 border-card shadow-md">
+                  <Camera className="w-3.5 h-3.5" />
+                </div>
+              </button>
+
+              <div className="space-y-1">
+                <p className="text-sm font-bold text-foreground">Profile Photo</p>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  JPG, PNG or WEBP up to 5MB.
+                </p>
+                {errors.avatar && (
+                  <p className="text-xs text-destructive font-medium">{errors.avatar}</p>
+                )}
+              </div>
+            </div>
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={handleFileChange}
+              className="hidden"
+            />
+
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-muted/40 hover:bg-muted text-xs font-bold text-foreground transition-colors cursor-pointer"
+              >
+                <Upload className="w-3.5 h-3.5 text-primary" />
+                <span>{displayedAvatar ? "Change" : "Upload"}</span>
+              </button>
+
+              {displayedAvatar && (
+                <button
+                  type="button"
+                  onClick={handleRemovePhoto}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-destructive/30 bg-destructive/10 hover:bg-destructive/20 text-xs font-bold text-destructive transition-colors cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Delete</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="space-y-5">
+            <div className="space-y-2">
+              <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                Full Name *
+              </label>
+              <input
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="w-full px-4 py-3 rounded-xl bg-muted/60 text-foreground text-sm font-semibold border border-border focus:border-primary focus:outline-none transition-all placeholder:text-muted-foreground"
+                placeholder="Enter full name"
+                required
+              />
+              {errors.name && <p className="text-xs text-destructive font-medium">{errors.name}</p>}
+            </div>
+
+            <div className="space-y-2 relative">
+              <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                Email Address
+              </label>
+              <div className="relative">
+                <input
+                  type="email"
+                  value={initialValues?.email || ""}
+                  disabled
+                  className="w-full px-4 py-3 pr-10 rounded-xl bg-muted/40 text-muted-foreground text-sm font-semibold border border-border cursor-not-allowed opacity-90"
+                />
+                <div className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full bg-success/10 text-success">
+                  <Check className="w-3.5 h-3.5" />
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                Phone Number
+              </label>
+              <input
+                type="text"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                className="w-full px-4 py-3 rounded-xl bg-muted/60 text-foreground text-sm font-semibold border border-border focus:border-primary focus:outline-none transition-all placeholder:text-muted-foreground"
+                placeholder="Enter 10-digit phone number"
+              />
+            </div>
+          </div>
+
+          <div className="flex items-center justify-end gap-3 pt-6 border-t border-border">
             <button
               type="button"
-              onClick={resetForm}
+              onClick={onClose}
               disabled={isSubmitting}
-              className="px-3.5 py-2 sm:px-6 sm:py-3 rounded-lg sm:rounded-xl border border-border bg-muted/60 hover:bg-muted text-foreground font-bold text-xs sm:text-sm transition-colors cursor-pointer"
+              className="px-6 py-3 rounded-xl border border-border text-foreground hover:bg-muted text-sm font-bold transition-all cursor-pointer disabled:opacity-50"
             >
-              Reset
+              Cancel
             </button>
-
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-4 py-2 sm:px-8 sm:py-3 rounded-lg sm:rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold sm:font-black text-xs sm:text-sm shadow-xs sm:shadow-md transition-all cursor-pointer flex items-center gap-1.5 sm:gap-2"
+              className="px-8 py-3 rounded-xl bg-primary text-primary-foreground hover:bg-primary/95 text-sm font-bold transition-all shadow-lg shadow-primary/20 flex items-center gap-2 cursor-pointer disabled:opacity-50"
             >
-              {isSubmitting && <Loader2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 animate-spin" />}
-              Save Changes
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Saving...</span>
+                </>
+              ) : (
+                <span>Save Changes</span>
+              )}
             </button>
           </div>
-        </div>
-      </form>
+        </form>
+      </div>
     </dialog>
   )
 }

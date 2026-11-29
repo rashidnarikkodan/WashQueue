@@ -10,10 +10,13 @@ import { createUsersRouter } from "./presentation/user.routes"
 import { OwnerMongoRepository } from "../owner/infrastructure/repository/owner.mongo.repository"
 import { stationRepository } from "../station/station.module"
 import { RedisCacheService } from "@/shared/infrastructure/cache/redis-cache.service"
+import { StorageFactory } from "@/shared/infrastructure/storage/storage.factory"
+import { MediaUploadService } from "@/shared/application/services/media-upload.service"
 
 export const userRepository = new UserRepository()
 const ownerRepository = new OwnerMongoRepository()
 const cacheService = new RedisCacheService()
+const mediaUploadService = new MediaUploadService(StorageFactory.getStorageService())
 
 const getUsersUseCase = new GetUsersUseCase(userRepository)
 const getUserUseCase = new GetUserUseCase(userRepository, ownerRepository)
@@ -28,7 +31,8 @@ const userController = new UserController(
   updateUserUseCase,
   getBookmarksUseCase,
   toggleBookmarkUseCase,
-  getMyProfileUseCase
+  getMyProfileUseCase,
+  mediaUploadService
 )
 const router = createUsersRouter(userController)
 

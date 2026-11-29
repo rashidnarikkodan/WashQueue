@@ -61,7 +61,9 @@ export const useProfileStore = create<ProfileStore>((set, get) => ({
       const mergedProfile: UserProfile = {
         ...current,
         ...updated,
-        ...input,
+        name: updated.name ?? input.name ?? current.name,
+        phone: updated.phone ?? input.phone ?? current.phone,
+        avatar: updated.avatar,
       }
 
       set({ profile: mergedProfile })

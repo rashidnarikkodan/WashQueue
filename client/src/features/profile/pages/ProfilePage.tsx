@@ -131,6 +131,7 @@ export default function ProfilePage() {
               ifscCode={profile.ifscCode}
               bankProofUrl={profile.bankProofUrl}
               payoutLinked={profile.payoutLinked}
+              onEditClick={() => navigate("/owner/profile/edit")}
             />
           </div>
         )}
@@ -189,17 +190,6 @@ export default function ProfilePage() {
           email: profile.email,
           phone: profile.phone,
           avatar: profile.avatar,
-          bio: profile.bio,
-          emergencyContact: profile.emergencyContact,
-          businessName: profile.businessName,
-          businessEmail: profile.businessEmail,
-          taxId: profile.taxId,
-          whatsapp: profile.whatsapp,
-          assignedStationName: profile.assignedStationName,
-          shiftSchedule: profile.shiftSchedule,
-          managerBadgeId: profile.managerBadgeId,
-          adminTier: profile.adminTier,
-          department: profile.department,
         }}
         onSubmit={updateProfile}
         isSubmitting={isUpdating}

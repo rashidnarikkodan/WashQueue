@@ -52,6 +52,8 @@ export interface UpdateProfileInput {
   bio?: string
   emergencyContact?: string
   avatar?: string
+  avatarFile?: File | null
+  removeAvatar?: boolean
 
   // Owner fields
   businessName?: string

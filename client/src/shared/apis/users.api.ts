@@ -12,6 +12,7 @@ interface UserApiPayload {
   email?: string
   role?: User["role"]
   phone?: string
+  avatar?: string
   isBlocked?: boolean
   isVerified?: boolean
   bookmarks?: string[]
@@ -56,6 +57,7 @@ const toUser = (u?: UserApiPayload): User => {
     email: u.email ?? "",
     role: u.role ?? "customer",
     phone: u.phone,
+    avatar: u.avatar,
     isBlocked: typeof u.isBlocked === "boolean" ? u.isBlocked : false,
     isVerified: typeof u.isVerified === "boolean" ? u.isVerified : false,
     bookmarks: Array.isArray(u.bookmarks) ? u.bookmarks : [],
@@ -144,12 +146,32 @@ export const usersApi = {
     }
   },
 
-  updateUser: async (id: string, updates: Partial<User>): Promise<User> => {
+  updateUser: async (
+    id: string,
+    updates: Partial<User> & { avatarFile?: File | null; removeAvatar?: boolean }
+  ): Promise<User> => {
     try {
-      const response = await api.patch(API_ROUTES.USERS.BY_ID(id), updates, { skipToast: true })
+      let payload: FormData | Partial<User> = updates
+      let config: { headers?: Record<string, string>; skipToast: boolean } = { skipToast: true }
+
+      if (updates.avatarFile || updates.removeAvatar) {
+        const formData = new FormData()
+        if (updates.name !== undefined) formData.append("name", updates.name)
+        if (updates.phone !== undefined) formData.append("phone", updates.phone)
+        if (updates.avatarFile) {
+          formData.append("avatar", updates.avatarFile)
+        } else if (updates.removeAvatar) {
+          formData.append("removeAvatar", "true")
+        }
+        payload = formData
+        config = { headers: { "Content-Type": "multipart/form-data" }, skipToast: true }
+      }
+
+      const response = await api.patch(API_ROUTES.USERS.BY_ID(id), payload, config)
       const resData = response.data as { data?: UserApiPayload }
       const u = resData.data
       invalidateCache("users:me:profile")
+      invalidateCache("auth:me")
 
       return toUser(u)
     } catch (error: unknown) {

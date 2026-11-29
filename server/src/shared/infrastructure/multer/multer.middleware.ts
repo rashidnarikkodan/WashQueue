@@ -7,7 +7,7 @@ const fileFilter = (
   file: Express.Multer.File,
   cb: multer.FileFilterCallback
 ) => {
-  const allowedMimeTypes = ["image/jpeg", "image/png", "application/pdf"]
+  const allowedMimeTypes = ["image/jpeg", "image/png", "image/webp", "application/pdf"]
 
   if (allowedMimeTypes.includes(file.mimetype)) {
     cb(null, true)
@@ -34,3 +34,5 @@ export const onboardingUpload = upload.fields([
 export const stationUpload = upload.array("images", 10)
 
 export const vehicleUpload = upload.single("image")
+
+export const avatarUpload = upload.single("avatar")

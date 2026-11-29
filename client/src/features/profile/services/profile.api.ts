@@ -15,26 +15,29 @@ export const profileApi = {
 
   updateProfile: async (userId: string, input: UpdateProfileInput): Promise<UserProfile> => {
     try {
-      let updatedUser
-      try {
-        updatedUser = await usersApi.updateUser(userId, {
-          name: input.name,
-          phone: input.phone,
-        })
-      } catch {
-        // Fallback if backend update is partial
-      }
+      const updatedUser = await usersApi.updateUser(userId, {
+        name: input.name,
+        phone: input.phone,
+        avatarFile: input.avatarFile,
+        removeAvatar: input.removeAvatar,
+      })
 
       invalidateCache("users:me:profile")
+      invalidateCache("auth:me")
       const currentAuthUser = await authApi.me().catch(() => null)
 
       return {
         id: userId,
         name: input.name || updatedUser?.name || currentAuthUser?.name || "User",
         email: updatedUser?.email || currentAuthUser?.email || "",
-        phone: input.phone || updatedUser?.phone || currentAuthUser?.phone,
+        phone: input.phone ?? updatedUser?.phone ?? currentAuthUser?.phone,
         role: updatedUser?.role || currentAuthUser?.role || "customer",
-        avatar: input.avatar || updatedUser?.avatar || currentAuthUser?.avatar,
+        avatar:
+          updatedUser?.avatar !== undefined
+            ? updatedUser.avatar
+            : input.removeAvatar
+              ? ""
+              : input.avatar || currentAuthUser?.avatar,
         isVerified: updatedUser?.isVerified ?? currentAuthUser?.isVerified ?? true,
         createdAt: updatedUser?.createdAt || currentAuthUser?.createdAt || "",
         authProvider: updatedUser?.authProvider || currentAuthUser?.authProvider || "local",
