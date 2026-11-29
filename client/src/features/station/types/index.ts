@@ -233,10 +233,23 @@ export interface CreateStationInput {
     pincode: string
   }
   images: StationImage[]
+  operatingHours?: OperatingHourDay[]
+  holidays?: { date: string; reason?: string }[]
+  slotConfig?: {
+    bays: number
+    windowDurationMins: number
+    capacityPerWindow: number
+    walkInReservedSlots: number
+    maxAdvanceBookingDays: number
+    allowWalkIns: boolean
+  }
+  pricing?: PricingEntryInput[]
+  amenities?: string[]
+  extraServices?: ExtraServiceInput[]
+  submitForReview?: boolean
 }
 
 export interface UpdateBasicInfoInput {
-  step: 1
   name?: string
   description?: string
   contact?: {
@@ -260,7 +273,6 @@ export interface UpdateBasicInfoInput {
 }
 
 export interface UpdateAvailabilityInput {
-  step: 2
   operatingHours: OperatingHourDay[]
   holidays: { date: string; reason?: string }[]
   slotConfig: {
@@ -281,7 +293,6 @@ export interface PricingEntryInput {
 }
 
 export interface UpdatePricingInput {
-  step: 3
   pricing: PricingEntryInput[]
 }
 
@@ -296,13 +307,18 @@ export interface ExtraServiceInput {
 }
 
 export interface UpdateAmenitiesInput {
-  step: 4
   amenities: string[]
   extraServices?: ExtraServiceInput[]
 }
 
-export type UpdateStationInput =
-  UpdateBasicInfoInput | UpdateAvailabilityInput | UpdatePricingInput | UpdateAmenitiesInput
+export interface UpdateStationInput
+  extends
+    UpdateBasicInfoInput,
+    Partial<UpdateAvailabilityInput>,
+    Partial<UpdatePricingInput>,
+    Partial<UpdateAmenitiesInput> {
+  submitForReview?: boolean
+}
 
 export interface FilterOptions {
   sortBy: StationSortBy | string

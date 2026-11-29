@@ -1,13 +1,14 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback, useRef } from "react"
 import { useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { toast } from "sonner"
-import { AlertTriangle, Info } from "lucide-react"
+import { AlertTriangle, Info, Save } from "lucide-react"
 import { Stepper } from "@/shared/components/stepper"
 import { ADD_STATION_STEPPER } from "../config/stepper.config"
 import { stationApi } from "@/shared/apis/station.api"
+import { useStationStore } from "../store/station.store"
 import { getErrorMessage } from "@/shared/utils/error"
 import { STATION_STATUS, MAX_STATIONS_PER_OWNER } from "../types"
-import type { ExtraServiceInput, StationImage } from "../types"
+import type { ExtraServiceInput, StationDetail, StationImage } from "../types"
 
 import {
   StationDetailsForm,
@@ -62,10 +63,13 @@ export default function AddEditStation() {
     }
   }, [user, isEditMode, navigate])
 
+  const draftStorageKey = `washqueue:station-create-draft:${user?.id || "anon"}`
+
   const [activeStep, setActiveStep] = useState<number>(1)
   const [stationId, setStationId] = useState<string | null>(targetStationId)
   const [isLoading, setIsLoading] = useState<boolean>(false)
   const [error, setError] = useState<string | null>(null)
+  const [hasRestoredDraft, setHasRestoredDraft] = useState<boolean>(false)
 
   const [stationStatus, setStationStatus] = useState<string | null>(null)
   const [rejectionReason, setRejectionReason] = useState<string | null>(null)
@@ -73,6 +77,7 @@ export default function AddEditStation() {
 
   const [stationDetails, setStationDetails] = useState<StationDetailsFormData | null>(null)
   const [imageFiles, setImageFiles] = useState<File[]>([])
+  const [deletedImagePublicIds, setDeletedImagePublicIds] = useState<string[]>([])
   const [availability, setAvailability] = useState<
     (AvailabilityFormData & { holidays?: { date: string; reason?: string }[] }) | null
   >(null)
@@ -81,267 +86,211 @@ export default function AddEditStation() {
     amenities: string[]
     extraServices: ExtraServiceInput[]
   } | null>(null)
+  const [dirtySteps, setDirtySteps] = useState<Set<number>>(() => new Set())
+  const isSubmittingRef = useRef(false)
+  const setSelectedStation = useStationStore((state) => state.setSelectedStation)
+
+  const hydrateFromDetail = useCallback((detail: StationDetail) => {
+    const s = detail.station
+    setStationId(s.id)
+    setStationStatus(s.status)
+    setRejectionReason(s.rejectionReason || null)
+    setExistingImages(s.images || [])
+    setDeletedImagePublicIds([])
+    setImageFiles([])
+    setDirtySteps(new Set())
+
+    setStationDetails({
+      name: s.name,
+      phone: s.contact?.phone || "",
+      email: s.contact?.email || "",
+      description: s.description || "",
+      street: s.address?.street || "",
+      city: s.address?.city || "",
+      district: "",
+      state: s.address?.state || "",
+      country: s.address?.country || "India",
+      pincode: s.address?.pincode || "",
+      latitude: s.location?.latitude || 0,
+      longitude: s.location?.longitude || 0,
+    })
+
+    setAvailability({
+      operatingHours: s.operatingHours || [],
+      holidays: s.holidays
+        ? s.holidays.map((h) => ({ date: String(h.date), reason: h.reason }))
+        : [],
+      bays: Math.max(1, s.slotConfig?.bays || 2),
+      windowDurationMins: Math.max(5, s.slotConfig?.windowDurationMins || 30),
+      capacityPerWindow: Math.max(1, s.slotConfig?.capacityPerWindow || 1),
+      walkInReservedSlots: s.slotConfig?.walkInReservedSlots ?? 0,
+      maxAdvanceBookingDays: Math.max(1, s.slotConfig?.maxAdvanceBookingDays || 7),
+      allowWalkIns: s.slotConfig?.allowWalkIns ?? true,
+    })
+
+    if (detail.pricing && detail.pricing.length > 0) {
+      setPricing(
+        detail.pricing.map((p) => ({
+          vehicleClassId: p.vehicleClassId,
+          halfWashPrice: p.halfWashPrice,
+          fullWashPrice: p.fullWashPrice,
+          isActive: p.isActive,
+        }))
+      )
+    }
+
+    if (s.amenities || detail.extraServices) {
+      setExtraServicesData({
+        amenities: s.amenities || [],
+        extraServices: (detail.extraServices || []).map((es) => ({
+          id: es.id,
+          name: es.name,
+          description: es.description || "",
+          pricing: es.pricing || [],
+          isActive: es.isActive ?? true,
+        })),
+      })
+    }
+
+    if (s.status === STATION_STATUS.DRAFT) {
+      if (s.name && s.operatingHours?.length && detail.pricing?.length) {
+        setActiveStep(4)
+      } else if (s.name && s.operatingHours?.length) {
+        setActiveStep(3)
+      } else if (s.name) {
+        setActiveStep(2)
+      }
+    }
+  }, [])
+
+  // Hydrate Create Mode from localStorage draft if present
+  useEffect(() => {
+    if (isEditMode) return
+    let ignore = false
+
+    const restoreLocalDraft = async () => {
+      await Promise.resolve()
+      if (ignore) return
+      try {
+        const raw = localStorage.getItem(draftStorageKey)
+        if (!raw) return
+        const parsed = JSON.parse(raw) as {
+          activeStep?: number
+          stationDetails?: StationDetailsFormData | null
+          availability?:
+            (AvailabilityFormData & { holidays?: { date: string; reason?: string }[] }) | null
+          pricing?: PricingItem[]
+          extraServicesData?: { amenities: string[]; extraServices: ExtraServiceInput[] } | null
+        }
+        if (parsed.stationDetails) setStationDetails(parsed.stationDetails)
+        if (parsed.availability) setAvailability(parsed.availability)
+        if (Array.isArray(parsed.pricing)) setPricing(parsed.pricing)
+        if (parsed.extraServicesData) setExtraServicesData(parsed.extraServicesData)
+        if (parsed.activeStep && parsed.activeStep >= 1 && parsed.activeStep <= 5) {
+          setActiveStep(parsed.activeStep)
+        }
+        setHasRestoredDraft(true)
+      } catch {
+        // Ignore malformed local draft
+      }
+    }
+
+    void restoreLocalDraft()
+    return () => {
+      ignore = true
+    }
+  }, [isEditMode, draftStorageKey])
+
+  // Persist Create Mode state to localStorage whenever form sections change
+  useEffect(() => {
+    if (isEditMode) return
+    if (!stationDetails && !availability && pricing.length === 0 && !extraServicesData) return
+    try {
+      localStorage.setItem(
+        draftStorageKey,
+        JSON.stringify({
+          activeStep,
+          stationDetails,
+          availability,
+          pricing,
+          extraServicesData,
+        })
+      )
+    } catch {
+      // Ignore quota errors
+    }
+  }, [
+    isEditMode,
+    draftStorageKey,
+    activeStep,
+    stationDetails,
+    availability,
+    pricing,
+    extraServicesData,
+  ])
+
+  const clearLocalDraft = useCallback(() => {
+    try {
+      localStorage.removeItem(draftStorageKey)
+    } catch {
+      // Ignore storage errors
+    }
+    setHasRestoredDraft(false)
+    setStationDetails(null)
+    setImageFiles([])
+    setExistingImages([])
+    setDeletedImagePublicIds([])
+    setAvailability(null)
+    setPricing([])
+    setExtraServicesData(null)
+    setActiveStep(1)
+  }, [draftStorageKey])
 
   useEffect(() => {
     if (!targetStationId) return
 
+    let ignore = false
     const loadStationData = async () => {
+      const cachedSelected = useStationStore.getState().selectedStation
+      if (cachedSelected && cachedSelected.station.id === targetStationId) {
+        await Promise.resolve()
+        if (!ignore) hydrateFromDetail(cachedSelected)
+        return
+      }
+
       setIsLoading(true)
       try {
         const detail = await stationApi.getStationById(targetStationId)
-        const s = detail.station
-        setStationId(s.id)
-        setStationStatus(s.status)
-        setRejectionReason(s.rejectionReason || null)
-        setExistingImages(s.images || [])
-
-        setStationDetails({
-          name: s.name,
-          phone: s.contact?.phone || "",
-          email: s.contact?.email || "",
-          description: s.description || "",
-          street: s.address?.street || "",
-          city: s.address?.city || "",
-          district: "",
-          state: s.address?.state || "",
-          country: s.address?.country || "India",
-          pincode: s.address?.pincode || "",
-          latitude: s.location?.latitude || 0,
-          longitude: s.location?.longitude || 0,
-        })
-
-        setAvailability({
-          operatingHours: s.operatingHours || [],
-          holidays: s.holidays
-            ? s.holidays.map((h) => ({ date: String(h.date), reason: h.reason }))
-            : [],
-          bays: Math.max(1, s.slotConfig?.bays || 2),
-          windowDurationMins: Math.max(5, s.slotConfig?.windowDurationMins || 30),
-          capacityPerWindow: Math.max(1, s.slotConfig?.capacityPerWindow || 1),
-          walkInReservedSlots: s.slotConfig?.walkInReservedSlots ?? 0,
-          maxAdvanceBookingDays: Math.max(1, s.slotConfig?.maxAdvanceBookingDays || 7),
-          allowWalkIns: s.slotConfig?.allowWalkIns ?? true,
-        })
-
-        if (detail.pricing && detail.pricing.length > 0) {
-          setPricing(
-            detail.pricing.map((p) => ({
-              vehicleClassId: p.vehicleClassId,
-              halfWashPrice: p.halfWashPrice,
-              fullWashPrice: p.fullWashPrice,
-              isActive: p.isActive,
-            }))
-          )
-        }
-
-        if (s.amenities || detail.extraServices) {
-          setExtraServicesData({
-            amenities: s.amenities || [],
-            extraServices: (detail.extraServices || []).map((es) => ({
-              id: es.id,
-              name: es.name,
-              description: es.description || "",
-              pricing: es.pricing || [],
-              isActive: es.isActive ?? true,
-            })),
-          })
-        }
-
-        if (s.name && s.operatingHours?.length && detail.pricing?.length) {
-          setActiveStep(4)
-        } else if (s.name && s.operatingHours?.length) {
-          setActiveStep(3)
-        } else if (s.name) {
-          setActiveStep(2)
-        }
+        if (ignore) return
+        setSelectedStation(detail)
+        hydrateFromDetail(detail)
       } catch (err) {
+        if (ignore) return
         const msg = getErrorMessage(err, "Failed to load station for editing.")
         setError(msg)
         toast.error(msg)
       } finally {
-        setIsLoading(false)
+        if (!ignore) setIsLoading(false)
       }
     }
 
-    loadStationData()
-  }, [targetStationId])
+    void loadStationData()
+    return () => {
+      ignore = true
+    }
+  }, [targetStationId, hydrateFromDetail, setSelectedStation])
 
-  const handleStep1Submit = async (
-    data: StationDetailsFormData,
-    images: File[],
-    remainingExistingImages: StationImage[],
-    deletedPublicIds: string[]
-  ) => {
-    setIsLoading(true)
-    setError(null)
-    setStationDetails(data)
-    setImageFiles(images)
-    setExistingImages(remainingExistingImages)
-
-    const formData = new FormData()
-    formData.append("name", data.name)
-    formData.append("description", data.description || "")
-    formData.append("contact", JSON.stringify({ phone: data.phone, email: data.email }))
-    formData.append(
-      "location",
-      JSON.stringify({ latitude: data.latitude, longitude: data.longitude })
-    )
-    formData.append(
-      "address",
-      JSON.stringify({
-        street: data.street,
-        city: data.city,
-        state: data.state,
-        country: data.country,
-        pincode: data.pincode,
-      })
-    )
-    formData.append("images", JSON.stringify(remainingExistingImages))
-
-    images.forEach((file) => {
-      formData.append("images", file)
+  const markStepDirty = useCallback((stepNum: number) => {
+    setDirtySteps((prev) => {
+      if (prev.has(stepNum)) return prev
+      const next = new Set(prev)
+      next.add(stepNum)
+      return next
     })
+  }, [])
 
-    try {
-      if (!stationId) {
-        const res = await stationApi.createStation(formData)
-        const newStationId = res.stationId || res.station?.id
-        setStationId(newStationId)
-        if (res.station?.images) {
-          setExistingImages(res.station.images)
-        }
-        setImageFiles([])
-      } else {
-        formData.append("step", "1")
-        if (deletedPublicIds.length > 0) {
-          formData.append("deletedImagePublicIds", JSON.stringify(deletedPublicIds))
-        }
-        const updatedDetail = await stationApi.updateStation(stationId, formData)
-        if (updatedDetail?.station?.images) {
-          setExistingImages(updatedDetail.station.images)
-        }
-        setImageFiles([])
-      }
-      setActiveStep(2)
-    } catch (err) {
-      const msg = getErrorMessage(err, "Failed to save station details.")
-      setError(msg)
-      toast.error(msg)
-    } finally {
-      setIsLoading(false)
-    }
-  }
-
-  const handleStep2Submit = async (
-    data: AvailabilityFormData & { holidays?: { date: string; reason?: string }[] }
-  ) => {
-    if (!stationId) {
-      toast.error("Station ID missing. Please complete Step 1 first.")
-      return
-    }
-    setIsLoading(true)
-    setError(null)
-    setAvailability(data)
-
-    try {
-      const res = await stationApi.updateStation(stationId, {
-        step: 2,
-        operatingHours: data.operatingHours,
-        holidays: data.holidays || [],
-        slotConfig: {
-          bays: Number(data.bays) || 1,
-          windowDurationMins: Number(data.windowDurationMins) || 30,
-          capacityPerWindow: Number(data.capacityPerWindow) || 1,
-          walkInReservedSlots: Number(data.walkInReservedSlots) || 0,
-          maxAdvanceBookingDays: Number(data.maxAdvanceBookingDays) || 7,
-          allowWalkIns: Boolean(data.allowWalkIns),
-        },
-      })
-      if (res?.station) {
-        const s = res.station
-        setAvailability({
-          operatingHours: s.operatingHours || data.operatingHours,
-          holidays: s.holidays
-            ? s.holidays.map((h) => ({ date: String(h.date), reason: h.reason }))
-            : data.holidays || [],
-          bays: Math.max(1, s.slotConfig?.bays || Number(data.bays) || 1),
-          windowDurationMins: Math.max(
-            5,
-            s.slotConfig?.windowDurationMins || Number(data.windowDurationMins) || 30
-          ),
-          capacityPerWindow: Math.max(
-            1,
-            s.slotConfig?.capacityPerWindow || Number(data.capacityPerWindow) || 1
-          ),
-          walkInReservedSlots:
-            s.slotConfig?.walkInReservedSlots ?? (Number(data.walkInReservedSlots) || 0),
-          maxAdvanceBookingDays: Math.max(
-            1,
-            s.slotConfig?.maxAdvanceBookingDays || Number(data.maxAdvanceBookingDays) || 7
-          ),
-          allowWalkIns:
-            s.slotConfig?.allowWalkIns !== undefined
-              ? s.slotConfig.allowWalkIns
-              : Boolean(data.allowWalkIns),
-        })
-      }
-      setActiveStep(3)
-    } catch (err) {
-      const msg = getErrorMessage(err, "Failed to save availability settings.")
-      setError(msg)
-      toast.error(msg)
-    } finally {
-      setIsLoading(false)
-    }
-  }
-
-  const handleStep3Submit = async (pricingList: PricingItem[]) => {
-    if (!stationId) {
-      toast.error("Station ID missing. Please complete Step 1 first.")
-      return
-    }
-    setIsLoading(true)
-    setError(null)
-    setPricing(pricingList)
-
-    const validPricing = pricingList.filter((p) => OBJECT_ID_REGEX.test(p.vehicleClassId))
-
-    if (validPricing.length === 0) {
-      const msg = "Please configure pricing for at least one valid vehicle class."
-      setError(msg)
-      toast.error(msg)
-      setIsLoading(false)
-      return
-    }
-
-    try {
-      await stationApi.updateStation(stationId, {
-        step: 3,
-        pricing: validPricing,
-      })
-      setActiveStep(4)
-    } catch (err) {
-      const msg = getErrorMessage(err, "Failed to save pricing configuration.")
-      setError(msg)
-      toast.error(msg)
-    } finally {
-      setIsLoading(false)
-    }
-  }
-
-  const handleStep4Submit = async (data: {
-    amenities: string[]
-    extraServices: ExtraServiceInput[]
-  }) => {
-    if (!stationId) {
-      toast.error("Station ID missing. Please complete Step 1 first.")
-      return
-    }
-    setIsLoading(true)
-    setError(null)
-    setExtraServicesData(data)
-
-    const cleanedExtraServices = data.extraServices
+  const sanitizeExtraServices = (services: ExtraServiceInput[]) =>
+    services
       .filter((s) => s.name.trim().length >= 2 && !s.isDeleted)
       .map((s) => ({
         ...s,
@@ -350,56 +299,275 @@ export default function AddEditStation() {
       }))
       .filter((s) => s.pricing.length > 0)
 
-    try {
-      const updatedRes = await stationApi.updateStation(stationId, {
-        step: 4,
-        amenities: data.amenities,
-        extraServices: cleanedExtraServices,
+  const normalizeSlotConfig = (
+    avail: AvailabilityFormData & { holidays?: { date: string; reason?: string }[] }
+  ) => ({
+    bays: Number(avail.bays) || 1,
+    windowDurationMins: Number(avail.windowDurationMins) || 30,
+    capacityPerWindow: Number(avail.capacityPerWindow) || 1,
+    walkInReservedSlots: Number(avail.walkInReservedSlots) || 0,
+    maxAdvanceBookingDays: Number(avail.maxAdvanceBookingDays) || 7,
+    allowWalkIns: Boolean(avail.allowWalkIns),
+  })
+
+  const handleStep1Submit = async (
+    data: StationDetailsFormData,
+    images: File[],
+    remainingExistingImages: StationImage[],
+    deletedPublicIds: string[]
+  ) => {
+    setError(null)
+    setStationDetails(data)
+    setImageFiles(images)
+    setExistingImages(remainingExistingImages)
+    setDeletedImagePublicIds(deletedPublicIds)
+    if (isEditMode) markStepDirty(1)
+    setActiveStep(2)
+  }
+
+  const handleStep2Submit = async (
+    data: AvailabilityFormData & { holidays?: { date: string; reason?: string }[] }
+  ) => {
+    setError(null)
+    setAvailability(data)
+    if (isEditMode) markStepDirty(2)
+    setActiveStep(3)
+  }
+
+  const handleStep3Submit = async (pricingList: PricingItem[]) => {
+    setError(null)
+    setPricing(pricingList)
+
+    const validPricing = pricingList.filter((p) => OBJECT_ID_REGEX.test(p.vehicleClassId))
+    if (validPricing.length === 0) {
+      const msg = "Please configure pricing for at least one valid vehicle class."
+      setError(msg)
+      toast.error(msg)
+      return
+    }
+
+    if (isEditMode) markStepDirty(3)
+    setActiveStep(4)
+  }
+
+  const handleStep4Submit = async (data: {
+    amenities: string[]
+    extraServices: ExtraServiceInput[]
+  }) => {
+    setError(null)
+    setExtraServicesData(data)
+    if (isEditMode) markStepDirty(4)
+    setActiveStep(5)
+  }
+
+  const buildCreateFormData = (): FormData | null => {
+    if (!stationDetails || !availability) return null
+    const validPricing = pricing.filter((p) => OBJECT_ID_REGEX.test(p.vehicleClassId))
+    const cleanedExtraServices = sanitizeExtraServices(extraServicesData?.extraServices || [])
+
+    const formData = new FormData()
+    formData.append("name", stationDetails.name)
+    formData.append("description", stationDetails.description || "")
+    formData.append(
+      "contact",
+      JSON.stringify({ phone: stationDetails.phone, email: stationDetails.email })
+    )
+    formData.append(
+      "location",
+      JSON.stringify({ latitude: stationDetails.latitude, longitude: stationDetails.longitude })
+    )
+    formData.append(
+      "address",
+      JSON.stringify({
+        street: stationDetails.street,
+        city: stationDetails.city,
+        state: stationDetails.state,
+        country: stationDetails.country,
+        pincode: stationDetails.pincode,
       })
+    )
+    formData.append("images", JSON.stringify(existingImages))
+    imageFiles.forEach((file) => formData.append("images", file))
 
-      if (updatedRes.extraServices) {
-        setExtraServicesData({
-          amenities: data.amenities,
-          extraServices: updatedRes.extraServices.map((es) => ({
-            id: es.id,
-            name: es.name,
-            slug: es.slug,
-            description: es.description || "",
-            pricing: es.pricing || [],
-            isActive: es.isActive ?? true,
-          })),
+    formData.append("operatingHours", JSON.stringify(availability.operatingHours))
+    formData.append("holidays", JSON.stringify(availability.holidays || []))
+    formData.append("slotConfig", JSON.stringify(normalizeSlotConfig(availability)))
+    formData.append("pricing", JSON.stringify(validPricing))
+    formData.append("amenities", JSON.stringify(extraServicesData?.amenities || []))
+    formData.append("extraServices", JSON.stringify(cleanedExtraServices))
+    formData.append("submitForReview", "true")
+
+    return formData
+  }
+
+  const flushUnifiedEdit = async (submitForReview = false): Promise<StationDetail | null> => {
+    if (!stationId) return null
+
+    const formData = new FormData()
+    let hasPayload = false
+
+    if (dirtySteps.has(1) && stationDetails) {
+      hasPayload = true
+      formData.append("name", stationDetails.name)
+      formData.append("description", stationDetails.description || "")
+      formData.append(
+        "contact",
+        JSON.stringify({ phone: stationDetails.phone, email: stationDetails.email })
+      )
+      formData.append(
+        "location",
+        JSON.stringify({ latitude: stationDetails.latitude, longitude: stationDetails.longitude })
+      )
+      formData.append(
+        "address",
+        JSON.stringify({
+          street: stationDetails.street,
+          city: stationDetails.city,
+          state: stationDetails.state,
+          country: stationDetails.country,
+          pincode: stationDetails.pincode,
         })
+      )
+      formData.append("images", JSON.stringify(existingImages))
+      imageFiles.forEach((file) => formData.append("images", file))
+      if (deletedImagePublicIds.length > 0) {
+        formData.append("deletedImagePublicIds", JSON.stringify(deletedImagePublicIds))
       }
+    }
 
-      setActiveStep(5)
+    if (dirtySteps.has(2) && availability) {
+      hasPayload = true
+      formData.append("operatingHours", JSON.stringify(availability.operatingHours))
+      formData.append("holidays", JSON.stringify(availability.holidays || []))
+      formData.append("slotConfig", JSON.stringify(normalizeSlotConfig(availability)))
+    }
+
+    if (dirtySteps.has(3)) {
+      const validPricing = pricing.filter((p) => OBJECT_ID_REGEX.test(p.vehicleClassId))
+      if (validPricing.length > 0) {
+        hasPayload = true
+        formData.append("pricing", JSON.stringify(validPricing))
+      }
+    }
+
+    if (dirtySteps.has(4) && extraServicesData) {
+      hasPayload = true
+      const cleanedExtraServices = sanitizeExtraServices(extraServicesData.extraServices)
+      formData.append("amenities", JSON.stringify(extraServicesData.amenities))
+      formData.append("extraServices", JSON.stringify(cleanedExtraServices))
+    }
+
+    if (submitForReview) {
+      hasPayload = true
+      formData.append("submitForReview", "true")
+    }
+
+    if (!hasPayload) return null
+
+    const updatedDetail = await stationApi.updateStation(stationId, formData)
+    if (updatedDetail?.station?.images) {
+      setExistingImages(updatedDetail.station.images)
+    }
+    setImageFiles([])
+    setDeletedImagePublicIds([])
+    setDirtySteps(new Set())
+    if (updatedDetail) {
+      setSelectedStation(updatedDetail)
+    }
+    return updatedDetail
+  }
+
+  const handleSaveEditChanges = async () => {
+    if (!stationId || dirtySteps.size === 0 || isSubmittingRef.current) return
+    isSubmittingRef.current = true
+    setIsLoading(true)
+    setError(null)
+    try {
+      await flushUnifiedEdit(false)
+      toast.success("Station changes saved!")
     } catch (err) {
-      const msg = getErrorMessage(err, "Failed to save extra services.")
+      const msg = getErrorMessage(err, "Failed to save station changes.")
       setError(msg)
       toast.error(msg)
     } finally {
+      isSubmittingRef.current = false
       setIsLoading(false)
     }
   }
 
   const handleFinalSubmit = async () => {
+    if (isSubmittingRef.current) return
+
+    if (!isEditMode) {
+      if (!stationDetails) {
+        toast.error("Please complete Basic Info first.")
+        setActiveStep(1)
+        return
+      }
+      if (imageFiles.length + existingImages.length === 0) {
+        toast.error("Please add at least one station image in Step 1 before submitting.")
+        setActiveStep(1)
+        return
+      }
+      if (!availability) {
+        toast.error("Please configure Availability & Slots first.")
+        setActiveStep(2)
+        return
+      }
+      const validPricing = pricing.filter((p) => OBJECT_ID_REGEX.test(p.vehicleClassId))
+      if (validPricing.length === 0) {
+        toast.error("Please configure pricing for at least one vehicle class.")
+        setActiveStep(3)
+        return
+      }
+
+      const formData = buildCreateFormData()
+      if (!formData) return
+
+      isSubmittingRef.current = true
+      setIsLoading(true)
+      setError(null)
+      try {
+        await stationApi.createStation(formData)
+        clearLocalDraft()
+        toast.success("Station created and submitted for review!")
+        navigate("/owner/stations")
+      } catch (err) {
+        const msg = getErrorMessage(err, "Failed to create station.")
+        setError(msg)
+        toast.error(msg)
+      } finally {
+        isSubmittingRef.current = false
+        setIsLoading(false)
+      }
+      return
+    }
+
     if (!stationId) {
       toast.error("Station ID missing. Cannot submit.")
       return
     }
+
+    const shouldSubmitForReview =
+      stationStatus === STATION_STATUS.DRAFT || stationStatus === STATION_STATUS.REJECTED
+
+    if (!shouldSubmitForReview && dirtySteps.size === 0) {
+      toast.info("No changes to submit.")
+      return
+    }
+
+    isSubmittingRef.current = true
     setIsLoading(true)
     setError(null)
 
     try {
-      if (stationStatus === STATION_STATUS.DRAFT || stationStatus === STATION_STATUS.REJECTED) {
-        await stationApi.submitStation(stationId)
-        toast.success("Station submitted for review successfully!")
-      } else {
-        await stationApi.updateStation(stationId, {
-          step: 1,
-          status: STATION_STATUS.PENDING_REVIEW,
-        })
-        toast.success("Station updates submitted! Station is now pending admin review.")
-      }
+      await flushUnifiedEdit(shouldSubmitForReview)
+      toast.success(
+        shouldSubmitForReview
+          ? "Station submitted for review successfully!"
+          : "Station updates saved successfully!"
+      )
+
       if (user?.role === "manager") {
         navigate(`/manager/station/${stationId}`)
       } else {
@@ -410,6 +578,7 @@ export default function AddEditStation() {
       setError(msg)
       toast.error(msg)
     } finally {
+      isSubmittingRef.current = false
       setIsLoading(false)
     }
   }
@@ -482,6 +651,29 @@ export default function AddEditStation() {
           </div>
         )}
 
+        {!isEditMode && hasRestoredDraft && (
+          <div className="mb-6 p-3.5 sm:p-4 border border-primary/30 bg-primary/10 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start gap-2.5">
+              <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+              <div>
+                <h4 className="text-xs sm:text-sm font-bold text-primary">
+                  Restored Unsubmitted Local Draft
+                </h4>
+                <p className="text-[11px] sm:text-xs text-muted-foreground mt-0.5">
+                  Your progress is saved locally until you review and submit on the final step.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={clearLocalDraft}
+              className="inline-flex items-center justify-center px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold text-foreground hover:bg-muted transition-colors cursor-pointer shrink-0"
+            >
+              Discard Draft
+            </button>
+          </div>
+        )}
+
         {isEditMode && stationStatus === STATION_STATUS.ACTIVE && (
           <div className="mb-6 p-4 border border-success/30 bg-success/10 rounded-2xl flex items-start gap-3">
             <Info className="w-5 h-5 text-success shrink-0 mt-0.5" />
@@ -492,6 +684,32 @@ export default function AddEditStation() {
                 review.
               </p>
             </div>
+          </div>
+        )}
+
+        {isEditMode && dirtySteps.size > 0 && (
+          <div className="mb-6 p-3.5 sm:p-4 border border-warning/30 bg-warning/10 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start gap-2.5">
+              <Info className="w-4 h-4 text-warning shrink-0 mt-0.5" />
+              <div>
+                <h4 className="text-xs sm:text-sm font-bold text-foreground">
+                  Unsaved changes in {dirtySteps.size}{" "}
+                  {dirtySteps.size === 1 ? "section" : "sections"}
+                </h4>
+                <p className="text-[11px] sm:text-xs text-muted-foreground mt-0.5">
+                  Your edits are preserved while switching steps until you save or cancel.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={handleSaveEditChanges}
+              disabled={isLoading}
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 disabled:opacity-50 transition-opacity cursor-pointer shrink-0"
+            >
+              <Save className="w-3.5 h-3.5" />
+              <span>{isLoading ? "Saving..." : "Save Changes"}</span>
+            </button>
           </div>
         )}
 
