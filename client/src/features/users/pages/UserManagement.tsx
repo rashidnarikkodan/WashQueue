@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react"
-import { useSearchParams } from "react-router-dom"
+import { useUrlListingParams } from "@/shared/hooks/useUrlListingParams"
 import Breadcrumbs from "@/shared/components/ui/Breadcrumbs"
 import UserStats from "../components/ui/UserStats"
 import { usersApi } from "@/shared/apis/users.api"
@@ -17,7 +17,7 @@ import UserMobileCard from "../components/ui/UserMobileCard"
 
 const UserManagement = () => {
   const [users, setUsers] = useState<User[]>([])
-  const [searchParams, setSearchParams] = useSearchParams()
+  const { getParam, getPageParam, getLimitParam, updateParams } = useUrlListingParams()
   const [paginationMeta, setPaginationMeta] = useState<PaginationMeta>({
     total: 0,
     page: 1,
@@ -36,15 +36,15 @@ const UserManagement = () => {
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [pendingToggleUser, setPendingToggleUser] = useState<User | null>(null)
 
-  const searchQuery = searchParams.get("q") || ""
-  const roleFilter = searchParams.get("role") || "all"
-  const statusFilter = searchParams.get("status") || FILTER_STATUS.ALL
+  const searchQuery = getParam("q", "")
+  const roleFilter = getParam("role", "all")
+  const statusFilter = getParam("status", FILTER_STATUS.ALL)
   const activeTab =
     roleFilter === "customer" || roleFilter === "owner" || roleFilter === "manager"
       ? roleFilter
       : "all"
-  const currentPage = Number(searchParams.get("page")) || 1
-  const limit = 5
+  const currentPage = getPageParam("page", 1)
+  const limit = getLimitParam(5)
 
   const latestRequestRef = useRef(0)
   const fetchUsers = useCallback(async () => {
@@ -70,7 +70,7 @@ const UserManagement = () => {
     } finally {
       if (latestRequestRef.current === requestId) setIsLoading(false)
     }
-  }, [currentPage, searchQuery, roleFilter, statusFilter])
+  }, [currentPage, limit, searchQuery, roleFilter, statusFilter])
 
   useEffect(() => {
     let ignore = false
@@ -83,25 +83,11 @@ const UserManagement = () => {
     }
   }, [fetchUsers])
 
-  const updateParams = (newParams: Record<string, string | null | number | boolean>) => {
-    const params = new URLSearchParams(searchParams)
-    Object.entries(newParams).forEach(([key, val]) => {
-      if (val === null || val === "" || val === false || val === FILTER_STATUS.ALL) {
-        params.delete(key)
-      } else {
-        params.set(key, String(val))
-      }
-    })
-    if (!Object.prototype.hasOwnProperty.call(newParams, "page")) {
-      params.delete("page")
-    }
-    setSearchParams(params, { replace: true })
-  }
-
-  const setSearchQuery = (q: string) => updateParams({ q })
-  const setRoleFilter = (role: string) => updateParams({ role })
-  const setStatusFilter = (status: string) => updateParams({ status })
-  const setCurrentPage = (page: number) => updateParams({ page })
+  const setSearchQuery = (q: string) => updateParams({ q }, { replace: true })
+  const setRoleFilter = (role: string) => updateParams({ role: role === "all" ? null : role })
+  const setStatusFilter = (status: string) =>
+    updateParams({ status: status === FILTER_STATUS.ALL ? null : status })
+  const setCurrentPage = (page: number) => updateParams({ page }, { resetPage: false })
 
   const handleConfirmToggle = async () => {
     if (!pendingToggleUser) return

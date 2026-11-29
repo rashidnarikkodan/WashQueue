@@ -11,6 +11,7 @@ import {
   ArrowUpRight,
 } from "lucide-react"
 import { useNavigate } from "react-router-dom"
+import { useUrlListingParams } from "@/shared/hooks/useUrlListingParams"
 import { toast } from "sonner"
 import {
   analyticsApi,
@@ -28,12 +29,16 @@ import SelectInput from "@/shared/components/form/SelectInput"
 
 export default function OwnerAnalyticsPage() {
   const navigate = useNavigate()
-  const [dateRange, setDateRange] = useState<DateRangeFilter>("30_DAYS")
-  const [selectedStationId, setSelectedStationId] = useState<string>("ALL")
-  const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear())
-  const [selectedMonth, setSelectedMonth] = useState<number>(new Date().getMonth() + 1)
-  const [customStartDate, setCustomStartDate] = useState<string>("")
-  const [customEndDate, setCustomEndDate] = useState<string>("")
+  const { getParam, getNumberParam, updateParams } = useUrlListingParams()
+  const defaultYear = new Date().getFullYear()
+  const defaultMonth = new Date().getMonth() + 1
+
+  const dateRange = (getParam("range", "30_DAYS") as DateRangeFilter) || "30_DAYS"
+  const selectedStationId = getParam("stationId", "ALL")
+  const selectedYear = getNumberParam("year", defaultYear, 2020, 2100)
+  const selectedMonth = getNumberParam("month", defaultMonth, 1, 12)
+  const customStartDate = getParam("start", "")
+  const customEndDate = getParam("end", "")
   const [data, setData] = useState<OwnerDashboardData | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isRefreshing, setIsRefreshing] = useState(false)
@@ -73,16 +78,19 @@ export default function OwnerAnalyticsPage() {
 
   const handleDateRangeChange = (newRange: DateRangeFilter) => {
     if (newRange === dateRange) return
-    setDateRange(newRange)
     if (newRange !== "CUSTOM") {
-      setCustomStartDate("")
-      setCustomEndDate("")
+      updateParams(
+        { range: newRange === "30_DAYS" ? null : newRange, start: null, end: null },
+        { resetPage: false }
+      )
+    } else {
+      updateParams({ range: newRange }, { resetPage: false })
     }
   }
 
   const handleStationChange = (newStationId: string) => {
     if (newStationId === selectedStationId) return
-    setSelectedStationId(newStationId)
+    updateParams({ stationId: newStationId === "ALL" ? null : newStationId }, { resetPage: false })
   }
 
   useEffect(() => {
@@ -95,6 +103,13 @@ export default function OwnerAnalyticsPage() {
       }
 
       const cacheKey = `${dateRange}_${selectedStationId}_${selectedYear}_${selectedMonth}_${customStartDate}_${customEndDate}`
+      const cached = cacheRef.current[cacheKey]
+      if (cached) {
+        setData(cached)
+        setIsLoading(false)
+        return
+      }
+
       try {
         const res = await analyticsApi.getOwnerDashboard(
           dateRange,
@@ -281,13 +296,17 @@ export default function OwnerAnalyticsPage() {
         activeRange={dateRange}
         onRangeChange={handleDateRangeChange}
         selectedYear={selectedYear}
-        onYearChange={setSelectedYear}
+        onYearChange={(y) =>
+          updateParams({ year: y === defaultYear ? null : y }, { resetPage: false })
+        }
         selectedMonth={selectedMonth}
-        onMonthChange={setSelectedMonth}
+        onMonthChange={(m) =>
+          updateParams({ month: m === defaultMonth ? null : m }, { resetPage: false })
+        }
         startDate={customStartDate}
-        onStartDateChange={setCustomStartDate}
+        onStartDateChange={(d) => updateParams({ start: d || null }, { resetPage: false })}
         endDate={customEndDate}
-        onEndDateChange={setCustomEndDate}
+        onEndDateChange={(d) => updateParams({ end: d || null }, { resetPage: false })}
         allowCustom={true}
       />
 

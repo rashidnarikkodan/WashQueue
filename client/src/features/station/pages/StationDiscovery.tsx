@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from "react"
 import { useNavigate } from "react-router-dom"
+import { useUrlListingParams } from "@/shared/hooks/useUrlListingParams"
 import {
   SlidersHorizontal,
   MapPin,
@@ -46,17 +47,41 @@ const StationDiscovery = () => {
     }
   }, [user.isAuthenticated, vehicles.length, loadVehicles])
 
-  const [viewMode, setViewMode] = useState<"grid" | "map">("grid")
+  const { getParam, getPageParam, getNumberParam, getLimitParam, updateParams, clearParams } =
+    useUrlListingParams()
 
-  const [searchQuery, setSearchQuery] = useState("")
+  const rawView = getParam("view", "grid")
+  const viewMode: "grid" | "map" = rawView === "map" ? "map" : "grid"
+  const searchQuery = getParam("search", "")
+  const page = getPageParam("page", 1)
+  const limit = getLimitParam(12)
+
+  const filters: FilterOptions = useMemo(
+    () => ({
+      sortBy:
+        (getParam("sort", DEFAULT_FILTERS.sortBy) as FilterOptions["sortBy"]) ||
+        DEFAULT_FILTERS.sortBy,
+      vehicleCategory: getParam("category", DEFAULT_FILTERS.vehicleCategory),
+      vehicleClassId: getParam("classId", "") || undefined,
+      selectedVehicleId: getParam("vehicleId", "") || undefined,
+      minRating: getNumberParam("minRating", DEFAULT_FILTERS.minRating, 0, 5),
+      maxDistanceKm: getNumberParam("maxDistance", DEFAULT_FILTERS.maxDistanceKm, 1, 100),
+    }),
+    [getParam, getNumberParam]
+  )
+
+  const [localSearch, setLocalSearch] = useState(searchQuery)
+  const [prevSearchQuery, setPrevSearchQuery] = useState(searchQuery)
+  if (searchQuery !== prevSearchQuery) {
+    setPrevSearchQuery(searchQuery)
+    setLocalSearch(searchQuery)
+  }
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false)
-  const [filters, setFilters] = useState<FilterOptions>(DEFAULT_FILTERS)
   const [userLocation, setUserLocation] = useState<{ latitude: number; longitude: number } | null>(
     null
   )
   const [isLocating, setIsLocating] = useState(false)
   const [locationError, setLocationError] = useState<string | null>(null)
-  const [page, setPage] = useState(1)
 
   const selectedVehicleObj = useMemo(() => {
     if (!filters.selectedVehicleId) return null
@@ -67,7 +92,13 @@ const StationDiscovery = () => {
     ? selectedVehicleObj.nickname || `${selectedVehicleObj.brand} ${selectedVehicleObj.model}`
     : undefined
 
-  const debouncedSearch = useDebounce(searchQuery, 400)
+  const debouncedSearch = useDebounce(localSearch, 400)
+
+  useEffect(() => {
+    if (debouncedSearch === localSearch && debouncedSearch !== searchQuery) {
+      updateParams({ search: debouncedSearch }, { replace: true })
+    }
+  }, [debouncedSearch, localSearch, searchQuery, updateParams])
 
   const handleGetLocation = useCallback(() => {
     if (!navigator.geolocation) {
@@ -83,7 +114,7 @@ const StationDiscovery = () => {
         const lng = parseFloat(position.coords.longitude.toFixed(6))
         setUserLocation({ latitude: lat, longitude: lng })
         setIsLocating(false)
-        setPage(1)
+        updateParams({ page: null }, { resetPage: false })
       },
       (err) => {
         setIsLocating(false)
@@ -97,13 +128,13 @@ const StationDiscovery = () => {
       },
       { timeout: 5000, enableHighAccuracy: true }
     )
-  }, [])
+  }, [updateParams])
 
   const loadData = useCallback(async () => {
     await fetchStations({
       page,
-      limit: 12,
-      search: debouncedSearch.trim() || undefined,
+      limit,
+      search: searchQuery.trim() || undefined,
       latitude: userLocation?.latitude,
       longitude: userLocation?.longitude,
       maxDistanceKm: filters.maxDistanceKm,
@@ -112,7 +143,7 @@ const StationDiscovery = () => {
       vehicleClassId: filters.vehicleClassId,
       sortBy: filters.sortBy,
     })
-  }, [fetchStations, page, debouncedSearch, userLocation, filters])
+  }, [fetchStations, page, limit, searchQuery, userLocation, filters])
 
   useEffect(() => {
     loadData()
@@ -121,7 +152,7 @@ const StationDiscovery = () => {
   const handleClearLocation = () => {
     setUserLocation(null)
     setLocationError(null)
-    setPage(1)
+    updateParams({ page: null }, { resetPage: false })
   }
 
   const activeFilterCount = useMemo(() => {
@@ -137,10 +168,18 @@ const StationDiscovery = () => {
   }, [filters, userLocation])
 
   const handleResetFilters = () => {
-    setSearchQuery("")
+    setLocalSearch("")
     setUserLocation(null)
-    setFilters(DEFAULT_FILTERS)
-    setPage(1)
+    clearParams([
+      "search",
+      "sort",
+      "category",
+      "classId",
+      "minRating",
+      "maxDistance",
+      "vehicleId",
+      "page",
+    ])
   }
 
   const getSortLabel = () => {
@@ -182,19 +221,21 @@ const StationDiscovery = () => {
         <div className="flex sm:hidden items-center gap-2 w-full">
           <div className="flex-1 min-w-0">
             <LocationAutocomplete
-              value={searchQuery}
-              onChange={setSearchQuery}
+              value={localSearch}
+              onChange={setLocalSearch}
               onLocationSelect={(location) => {
                 setUserLocation(location)
                 setLocationError(null)
-                setPage(1)
+                updateParams({ page: null }, { resetPage: false })
               }}
               className="w-full"
             />
           </div>
           <button
             type="button"
-            onClick={() => setViewMode((prev) => (prev === "grid" ? "map" : "grid"))}
+            onClick={() =>
+              updateParams({ view: viewMode === "grid" ? "map" : null }, { resetPage: false })
+            }
             className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-border bg-card hover:bg-muted text-foreground text-xs font-bold transition-all shadow-xs cursor-pointer select-none shrink-0"
             aria-label={viewMode === "grid" ? "Switch to Map View" : "Switch to Grid View"}
           >
@@ -215,12 +256,12 @@ const StationDiscovery = () => {
         {/* Desktop search and filters controls */}
         <div className="hidden sm:flex flex-wrap items-center gap-3 justify-start lg:justify-end">
           <LocationAutocomplete
-            value={searchQuery}
-            onChange={setSearchQuery}
+            value={localSearch}
+            onChange={setLocalSearch}
             onLocationSelect={(location) => {
               setUserLocation(location)
               setLocationError(null)
-              setPage(1)
+              updateParams({ page: null }, { resetPage: false })
             }}
             className="sm:w-[280px] lg:w-[320px]"
           />
@@ -268,7 +309,9 @@ const StationDiscovery = () => {
           </button>
 
           <button
-            onClick={() => setViewMode((prev) => (prev === "grid" ? "map" : "grid"))}
+            onClick={() =>
+              updateParams({ view: viewMode === "grid" ? "map" : null }, { resetPage: false })
+            }
             className="flex items-center justify-center gap-2.5 px-5 py-2.5 rounded-full border border-border bg-card hover:bg-muted text-foreground text-xs sm:text-sm font-semibold transition-all duration-200 shadow-md cursor-pointer select-none shrink-0"
           >
             {viewMode === "grid" ? (
@@ -320,11 +363,10 @@ const StationDiscovery = () => {
           >
             <button
               onClick={() =>
-                setFilters((prev) => ({
-                  ...prev,
-                  selectedVehicleId: undefined,
-                  vehicleClassId: undefined,
-                }))
+                updateParams({
+                  vehicleId: null,
+                  classId: null,
+                })
               }
               className={`px-3 py-1.5 rounded-full border text-xs font-semibold shrink-0 transition-all cursor-pointer whitespace-nowrap ${
                 !filters.selectedVehicleId
@@ -340,12 +382,11 @@ const StationDiscovery = () => {
                 <button
                   key={v.id}
                   onClick={() =>
-                    setFilters((prev) => ({
-                      ...prev,
-                      selectedVehicleId: isSelected ? undefined : v.id,
-                      vehicleClassId: isSelected ? undefined : v.classId,
-                      vehicleCategory: isSelected ? "all" : v.categoryId,
-                    }))
+                    updateParams({
+                      vehicleId: isSelected ? null : v.id,
+                      classId: isSelected ? null : v.classId,
+                      category: isSelected ? null : v.categoryId,
+                    })
                   }
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-bold shrink-0 transition-all cursor-pointer whitespace-nowrap ${
                     isSelected
@@ -481,7 +522,10 @@ const StationDiscovery = () => {
 
       {pagination && (
         <div className="pt-6 border-t border-border/60">
-          <Pagination meta={pagination} onPageChange={setPage} />
+          <Pagination
+            meta={pagination}
+            onPageChange={(p) => updateParams({ page: p }, { resetPage: false })}
+          />
         </div>
       )}
 
@@ -513,8 +557,20 @@ const StationDiscovery = () => {
         onClose={() => setIsFilterModalOpen(false)}
         currentFilters={filters}
         onApplyFilters={(newFilters) => {
-          setFilters(newFilters)
-          setPage(1)
+          updateParams({
+            sort: newFilters.sortBy === DEFAULT_FILTERS.sortBy ? null : newFilters.sortBy,
+            category:
+              newFilters.vehicleCategory === DEFAULT_FILTERS.vehicleCategory
+                ? null
+                : newFilters.vehicleCategory,
+            classId: newFilters.vehicleClassId ?? null,
+            vehicleId: newFilters.selectedVehicleId ?? null,
+            minRating: newFilters.minRating > 0 ? newFilters.minRating : null,
+            maxDistance:
+              newFilters.maxDistanceKm !== DEFAULT_FILTERS.maxDistanceKm
+                ? newFilters.maxDistanceKm
+                : null,
+          })
           if (newFilters.sortBy === "nearest" && !userLocation) {
             handleGetLocation()
           }

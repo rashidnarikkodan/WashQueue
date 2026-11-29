@@ -61,7 +61,7 @@ export default function ProfileActivityStats({
           </span>
           <div className="flex items-end justify-between">
             <span className="text-xl sm:text-2xl lg:text-[28px] font-black text-success truncate">
-              {totalRevenueProcessed ?? "$24,850"}
+              {totalRevenueProcessed ?? "0"}
             </span>
             <DollarSign className="w-5 h-5 sm:w-6 sm:h-6 text-success opacity-60 mb-0.5 sm:mb-1 shrink-0" />
           </div>
@@ -73,7 +73,7 @@ export default function ProfileActivityStats({
           </span>
           <div className="flex items-end justify-between">
             <span className="text-2xl sm:text-3xl lg:text-[32px] font-black text-foreground">
-              {activeStaff ?? 8}
+              {activeStaff ?? "NA"}
             </span>
             <Users className="w-5 h-5 sm:w-6 sm:h-6 text-primary opacity-60 mb-0.5 sm:mb-1 shrink-0" />
           </div>

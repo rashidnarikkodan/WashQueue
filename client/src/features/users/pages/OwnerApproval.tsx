@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback } from "react"
-import { useSearchParams } from "react-router-dom"
+import { useState, useEffect, useCallback, useRef } from "react"
+import { useUrlListingParams } from "@/shared/hooks/useUrlListingParams"
 import { ShieldCheck, CheckCircle2, XCircle, AlertTriangle } from "lucide-react"
 import { toast } from "sonner"
 import Breadcrumbs from "@/shared/components/ui/Breadcrumbs"
@@ -16,7 +16,7 @@ import { ownerApprovalTabs } from "../table/tabs"
 const OwnerApproval = () => {
   const [owners, setOwners] = useState<User[]>([])
   const [selectedOwner, setSelectedOwner] = useState<User | null>(null)
-  const [searchParams, setSearchParams] = useSearchParams()
+  const { getParam, getPageParam, getLimitParam, updateParams } = useUrlListingParams()
   const [paginationMeta, setPaginationMeta] = useState<PaginationMeta>({
     total: 0,
     page: 1,
@@ -32,29 +32,20 @@ const OwnerApproval = () => {
   const [rejectingOwnerId, setRejectingOwnerId] = useState<string | null>(null)
   const [rejectionReasonInput, setRejectionReasonInput] = useState("")
 
-  const searchQuery = searchParams.get("q") || ""
-  const activeTab = (searchParams.get("tab") as "all" | "pending" | "approved" | "draft") || "all"
-  const currentPage = Number(searchParams.get("page")) || 1
-  const limit = 10
+  const searchQuery = getParam("q", "")
+  const activeTab = (getParam("tab", "all") as "all" | "pending" | "approved" | "draft") || "all"
+  const currentPage = getPageParam("page", 1)
+  const limit = getLimitParam(10)
 
-  const fetchOwners = useCallback(async () => {
-    setIsLoading(true)
-    setErrorMsg(null)
+  const latestRequestRef = useRef(0)
+
+  const fetchStats = useCallback(async () => {
     try {
-      const response = await usersApi.getUsers({
-        page: currentPage,
-        limit,
-        role: "owner",
-        approvalStatus: activeTab,
-        search: searchQuery || undefined,
-      })
-
       const allOwnersResponse = await usersApi.getUsers({
         page: 1,
         limit: 100,
         role: "owner",
       })
-
       const totalCount = allOwnersResponse.users.length
       const approvedCount = allOwnersResponse.users.filter((u: User) => u.isVerified).length
       const pendingCount = allOwnersResponse.users.filter(
@@ -70,39 +61,53 @@ const OwnerApproval = () => {
         pending: pendingCount,
         draft: draftCount,
       })
+    } catch {
+      // Non-critical stats failure
+    }
+  }, [])
 
+  const fetchOwners = useCallback(async () => {
+    const requestId = ++latestRequestRef.current
+    setIsLoading(true)
+    setErrorMsg(null)
+    try {
+      const response = await usersApi.getUsers({
+        page: currentPage,
+        limit,
+        role: "owner",
+        approvalStatus: activeTab,
+        search: searchQuery || undefined,
+      })
+
+      if (latestRequestRef.current !== requestId) return
       setOwners(response.users)
       setPaginationMeta(response.pagination)
     } catch (err: unknown) {
+      if (latestRequestRef.current !== requestId) return
       setErrorMsg(err instanceof Error ? err.message : "Failed to retrieve owner applications")
     } finally {
-      setIsLoading(false)
+      if (latestRequestRef.current === requestId) setIsLoading(false)
     }
-  }, [currentPage, searchQuery, activeTab])
+  }, [currentPage, limit, searchQuery, activeTab])
+
+  useEffect(() => {
+    let ignore = false
+    void Promise.resolve().then(async () => {
+      if (!ignore) await fetchStats()
+    })
+    return () => {
+      ignore = true
+    }
+  }, [fetchStats])
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchOwners()
   }, [fetchOwners])
 
-  const updateParams = (newParams: Record<string, string | null | number | boolean>) => {
-    const params = new URLSearchParams(searchParams)
-    Object.entries(newParams).forEach(([key, val]) => {
-      if (val === null || val === "" || val === false) {
-        params.delete(key)
-      } else {
-        params.set(key, String(val))
-      }
-    })
-    if (!Object.prototype.hasOwnProperty.call(newParams, "page")) {
-      params.delete("page")
-    }
-    setSearchParams(params, { replace: true })
-  }
-
-  const setSearchQuery = (q: string) => updateParams({ q })
-  const setActiveTab = (tab: string) => updateParams({ tab })
-  const setCurrentPage = (page: number) => updateParams({ page })
+  const setSearchQuery = (q: string) => updateParams({ q }, { replace: true })
+  const setActiveTab = (tab: string) => updateParams({ tab: tab === "all" ? null : tab })
+  const setCurrentPage = (page: number) => updateParams({ page }, { resetPage: false })
 
   const handleApprove = async (id: string) => {
     try {
