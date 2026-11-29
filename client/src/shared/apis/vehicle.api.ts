@@ -36,6 +36,8 @@ export const vehicleApi = {
         form.append("categoryId", rest.categoryId)
         form.append("classId", rest.classId)
         if (rest.isPrimary !== undefined) form.append("isPrimary", String(rest.isPrimary))
+        if (rest.washIntervalDays !== undefined)
+          form.append("washIntervalDays", String(rest.washIntervalDays))
         form.append("image", imageFile)
 
         const response = await api.post<{ data: Vehicle }>(API_ROUTES.VEHICLES.ROOT, form, {

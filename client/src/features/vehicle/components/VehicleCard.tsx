@@ -24,8 +24,6 @@ type Props = {
 const VehicleCard = ({
   vehicle,
   image,
-  categoryName,
-  className,
   isSelected,
   onSelect,
   selectable = false,
@@ -36,8 +34,6 @@ const VehicleCard = ({
 }: Props) => {
   const navigate = useNavigate()
   const displayImage = image || vehicle.image?.url || DEFAULT_CAR_IMAGE
-  const displayCategory = categoryName
-  const displayClass = className
 
   const handleCardClick = () => {
     if (!isAvailable) return
@@ -50,7 +46,7 @@ const VehicleCard = ({
     <div
       key={vehicle.id}
       onClick={handleCardClick}
-      className={`relative bg-card rounded-2xl sm:rounded-3xl overflow-hidden shadow-xs sm:shadow-2xl flex flex-col justify-between group transition-all duration-300 ${
+      className={`relative w-full h-full bg-card rounded-2xl sm:rounded-3xl overflow-hidden shadow-xs sm:shadow-2xl flex flex-col justify-between group transition-all duration-300 ${
         !isAvailable
           ? "opacity-75 cursor-not-allowed border border-border"
           : selectable
@@ -83,12 +79,7 @@ const VehicleCard = ({
           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
 
-        <span className="absolute top-2.5 sm:top-4 left-2.5 sm:left-4 flex items-center gap-1.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full text-[9px] sm:text-[10px] font-black uppercase tracking-wider backdrop-blur-md shadow-xs sm:shadow-md bg-emerald-500/25 text-emerald-400 border border-emerald-500/25">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-          Good Condition
-        </span>
-
-        <div className="absolute top-2.5 sm:top-4 right-2.5 sm:right-4 flex items-center gap-1.5 sm:gap-2">
+        <div className="absolute top-2.5 sm:top-4 left-2.5 sm:left-4 flex items-center gap-1.5 sm:gap-2">
           {isSelected && (
             <span className="bg-primary text-primary-foreground p-1 sm:p-1.5 rounded-full shadow-md flex items-center justify-center">
               <Check size={12} className="stroke-[3] sm:w-3.5 sm:h-3.5" />
@@ -105,25 +96,13 @@ const VehicleCard = ({
       <div className="p-3.5 sm:p-6 space-y-3 sm:space-y-6 flex-grow flex flex-col justify-between">
         <div className="space-y-2.5 sm:space-y-4">
           <div className="flex justify-between items-start">
-            <div>
-              <h3 className="text-base sm:text-xl font-extrabold text-foreground">
+            <div className="min-w-0">
+              <h3 className="text-base sm:text-xl font-extrabold text-foreground line-clamp-1">
                 {vehicle.brand} {vehicle.model}
               </h3>
               <p className="text-[11px] sm:text-xs text-muted-foreground font-mono mt-0.5 tracking-wider">
                 {vehicle.registrationNumber || "N/A"}
               </p>
-            </div>
-            <div className="flex gap-1.5 sm:gap-2">
-              {displayCategory && (
-                <span className="bg-muted/80 text-muted-foreground text-[8px] sm:text-[9px] font-black px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md tracking-wider">
-                  {displayCategory.toUpperCase()}
-                </span>
-              )}
-              {displayClass && (
-                <span className="bg-muted/80 text-muted-foreground text-[8px] sm:text-[9px] font-black px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md tracking-wider">
-                  {displayClass.toUpperCase()}
-                </span>
-              )}
             </div>
           </div>
 
@@ -139,13 +118,55 @@ const VehicleCard = ({
                 <span className="text-[9px] sm:text-[10px] font-black text-muted-foreground uppercase tracking-widest block">
                   Last Wash
                 </span>
-                <span className="text-xs sm:text-sm font-bold text-foreground">N/A</span>
+                <span className="text-xs sm:text-sm font-bold text-foreground">
+                  {vehicle.lastWashAt
+                    ? new Date(vehicle.lastWashAt).toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "numeric",
+                        year: "numeric",
+                      })
+                    : "N/A"}
+                </span>
               </div>
               <div>
                 <span className="text-[9px] sm:text-[10px] font-black text-muted-foreground uppercase tracking-widest block">
                   Next Wash
                 </span>
-                <span className="text-xs sm:text-sm font-bold text-emerald-400">In 14 Days</span>
+                {(() => {
+                  if (!vehicle.lastWashAt) {
+                    return <span className="text-xs sm:text-sm font-bold text-foreground">N/A</span>
+                  }
+                  const interval = vehicle.washIntervalDays ?? 15
+                  const lastWash = new Date(vehicle.lastWashAt)
+                  const nextWash = new Date(
+                    lastWash.getFullYear(),
+                    lastWash.getMonth(),
+                    lastWash.getDate() + interval
+                  )
+                  const now = new Date()
+                  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+                  const diffDays = Math.round(
+                    (nextWash.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
+                  )
+
+                  if (diffDays > 0) {
+                    return (
+                      <span className="text-xs sm:text-sm font-bold text-success">
+                        In {diffDays} {diffDays === 1 ? "Day" : "Days"}
+                      </span>
+                    )
+                  }
+                  if (diffDays === 0) {
+                    return (
+                      <span className="text-xs sm:text-sm font-bold text-warning">Due Today</span>
+                    )
+                  }
+                  return (
+                    <span className="text-xs sm:text-sm font-bold text-destructive">
+                      Overdue {Math.abs(diffDays)}d
+                    </span>
+                  )
+                })()}
               </div>
               <div>
                 <span className="text-[9px] sm:text-[10px] font-black text-muted-foreground uppercase tracking-widest block">

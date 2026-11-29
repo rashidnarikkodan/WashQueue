@@ -89,6 +89,7 @@ export default function AddVehicleModal({
   const [categoryId, setCategoryId] = useState("")
   const [classId, setClassId] = useState("")
   const [isPrimary, setIsPrimary] = useState(false)
+  const [washIntervalDays, setWashIntervalDays] = useState(15)
 
   const [imageFile, setImageFile] = useState<File | null>(null)
   const [imagePreview, setImagePreview] = useState<string | null>(null)
@@ -105,6 +106,7 @@ export default function AddVehicleModal({
     setCategoryId("")
     setClassId("")
     setIsPrimary(false)
+    setWashIntervalDays(15)
     setErrors({})
     setCategoryClasses([])
     setImageFile(null)
@@ -124,6 +126,7 @@ export default function AddVehicleModal({
       setCategoryId(initialVehicle.categoryId || "")
       setClassId(initialVehicle.classId || "")
       setIsPrimary(initialVehicle.isPrimary || false)
+      setWashIntervalDays(initialVehicle.washIntervalDays ?? 15)
       setImagePreview(initialVehicle.image?.url || null)
       setImageFile(null)
 
@@ -211,6 +214,10 @@ export default function AddVehicleModal({
       newErrors.classId = "Vehicle class is required"
     }
 
+    if (!washIntervalDays || washIntervalDays < 1 || washIntervalDays > 365) {
+      newErrors.washIntervalDays = "Wash interval must be between 1 and 365 days"
+    }
+
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
   }
@@ -228,6 +235,7 @@ export default function AddVehicleModal({
       categoryId,
       classId,
       isPrimary,
+      washIntervalDays: Number(washIntervalDays),
       imageFile: imageFile ?? undefined,
     })
 
@@ -489,6 +497,15 @@ export default function AddVehicleModal({
             <DescriptionChip description={selectedClass?.description} />
           </div>
         </div>
+
+        <FormInput
+          label="Wash Interval (Days)"
+          type="number"
+          value={washIntervalDays}
+          onChange={(e) => setWashIntervalDays(Number(e.target.value))}
+          placeholder="15"
+          error={errors.washIntervalDays}
+        />
 
         <div className="bg-muted/40 border border-border/60 p-4 rounded-2xl">
           <FormSwitch
