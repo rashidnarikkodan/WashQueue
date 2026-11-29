@@ -112,14 +112,25 @@ export default function ProfilePage() {
           <div className="w-full">
             <BusinessDetailsCard
               isVerified={profile.isVerified}
+              legalFullName={profile.legalFullName}
               businessName={profile.businessName}
               taxId={profile.taxId}
               businessEmail={profile.businessEmail}
               email={profile.email}
               whatsapp={profile.whatsapp}
               phone={profile.phone}
-              headquarters={profile.headquarters}
-              payoutAccount={profile.payoutAccount}
+              verifiedAt={profile.verifiedAt}
+              isManager={profile.isManager}
+              idProofType={profile.idProofType}
+              idProofUrl={profile.idProofUrl}
+              businessLicenseUrl={profile.businessLicenseUrl}
+              gstCertificateUrl={profile.gstCertificateUrl}
+              accountHolderName={profile.accountHolderName}
+              bankName={profile.bankName}
+              accountNumber={profile.accountNumber}
+              ifscCode={profile.ifscCode}
+              bankProofUrl={profile.bankProofUrl}
+              payoutLinked={profile.payoutLinked}
             />
           </div>
         )}
@@ -151,10 +162,14 @@ export default function ProfilePage() {
             name={profile.name}
             email={profile.email}
             phone={profile.phone}
-            emergencyContact={profile.emergencyContact}
-            bio={profile.bio}
+            isVerified={profile.isVerified}
+            walletBalance={profile.walletBalance}
           />
-          <AccountDetailsCard authProvider={profile.authProvider} createdAt={profile.createdAt} />
+          <AccountDetailsCard
+            authProvider={profile.authProvider}
+            createdAt={profile.createdAt}
+            lastLoginAt={profile.lastLoginAt}
+          />
         </div>
 
         <ProfileFooterActions
@@ -180,7 +195,6 @@ export default function ProfilePage() {
           businessEmail: profile.businessEmail,
           taxId: profile.taxId,
           whatsapp: profile.whatsapp,
-          headquarters: profile.headquarters,
           assignedStationName: profile.assignedStationName,
           shiftSchedule: profile.shiftSchedule,
           managerBadgeId: profile.managerBadgeId,

@@ -5,6 +5,7 @@ import {
   IUpdateUserUseCase,
   IGetBookmarksUseCase,
   IToggleBookmarkUseCase,
+  IGetMyProfileUseCase,
 } from "../application/interfaces/user-usecases.interfaces"
 import { usersQuerySchema } from "./schema/get-users.schema"
 import { z } from "zod"
@@ -37,8 +38,18 @@ export class UserController {
     private readonly getUserUseCase: IGetUserUseCase,
     private readonly updateUserUseCase: IUpdateUserUseCase,
     private readonly getBookmarksUseCase: IGetBookmarksUseCase,
-    private readonly toggleBookmarkUseCase: IToggleBookmarkUseCase
+    private readonly toggleBookmarkUseCase: IToggleBookmarkUseCase,
+    private readonly getMyProfileUseCase: IGetMyProfileUseCase
   ) {}
+
+  getMyProfile = async (req: AuthenticatedRequest, res: Response) => {
+    const userId = req.user?.userId
+    if (!userId) {
+      throw new NotFoundError(ERROR_MESSAGES.USER_ID_REQUIRED)
+    }
+    const data = await this.getMyProfileUseCase.execute(userId)
+    success(res, data, HTTP_STATUS.OK, "Profile retrieved successfully")
+  }
 
   private extractUserId(req: Request): string {
     const rawId = req.params.id

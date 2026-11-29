@@ -19,6 +19,7 @@ export const createUsersRouter = (userController: UserController): Router => {
     validateRequest(usersQuerySchema, "query"),
     asyncHandler(userController.getUsers)
   )
+  router.get(API_ROUTES.USERS.ME_PROFILE, authenticate, asyncHandler(userController.getMyProfile))
   router.get(API_ROUTES.USERS.BOOKMARKS, authenticate, asyncHandler(userController.getBookmarks))
   router.get(
     API_ROUTES.USERS.EXPORT,

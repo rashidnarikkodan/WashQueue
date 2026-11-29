@@ -17,7 +17,6 @@ export type EditProfileInitialValues = Pick<
   | "businessEmail"
   | "taxId"
   | "whatsapp"
-  | "headquarters"
   | "assignedStationName"
   | "shiftSchedule"
   | "managerBadgeId"
@@ -54,7 +53,6 @@ export default function EditProfileModal({
   const [businessEmail, setBusinessEmail] = useState("")
   const [taxId, setTaxId] = useState("")
   const [whatsapp, setWhatsapp] = useState("")
-  const [headquarters, setHeadquarters] = useState("")
 
   // Manager fields
   const [assignedStationName, setAssignedStationName] = useState("")
@@ -81,7 +79,6 @@ export default function EditProfileModal({
       setBusinessEmail(initialValues.businessEmail || initialValues.email || "")
       setTaxId(initialValues.taxId || "")
       setWhatsapp(initialValues.whatsapp || initialValues.phone || "")
-      setHeadquarters(initialValues.headquarters || "")
 
       setAssignedStationName(initialValues.assignedStationName || "")
       setShiftSchedule(initialValues.shiftSchedule || "Morning Shift (08:00 AM - 04:00 PM)")
@@ -106,7 +103,6 @@ export default function EditProfileModal({
         setBusinessEmail(initialValues.businessEmail || initialValues.email || "")
         setTaxId(initialValues.taxId || "")
         setWhatsapp(initialValues.whatsapp || initialValues.phone || "")
-        setHeadquarters(initialValues.headquarters || "")
 
         setAssignedStationName(initialValues.assignedStationName || "")
         setShiftSchedule(initialValues.shiftSchedule || "Morning Shift (08:00 AM - 04:00 PM)")
@@ -168,7 +164,6 @@ export default function EditProfileModal({
       inputData.businessEmail = businessEmail.trim() || undefined
       inputData.taxId = taxId.trim() || undefined
       inputData.whatsapp = whatsapp.trim() || undefined
-      inputData.headquarters = headquarters.trim() || undefined
     } else if (role === "manager") {
       inputData.assignedStationName = assignedStationName.trim() || undefined
       inputData.shiftSchedule = shiftSchedule || undefined
@@ -427,19 +422,6 @@ export default function EditProfileModal({
                         placeholder="+1 555-019-2831"
                       />
                     </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                      Headquarters Address
-                    </label>
-                    <input
-                      type="text"
-                      value={headquarters}
-                      onChange={(e) => setHeadquarters(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl bg-muted/60 text-foreground text-sm font-semibold border border-border focus:border-primary focus:outline-none transition-all"
-                      placeholder="100 Grand Avenue, Suite 400, NY"
-                    />
                   </div>
                 </div>
               )}

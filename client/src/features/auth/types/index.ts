@@ -15,6 +15,8 @@ export interface AuthUser {
   ownerId?: string
   isManager?: boolean
   createdAt?: string
+  updatedAt?: string
+  lastLoginAt?: string
 }
 
 export interface LoginState {

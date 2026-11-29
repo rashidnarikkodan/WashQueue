@@ -1,7 +1,9 @@
 import { api } from "@/shared/config/axios"
 import { API_ROUTES } from "@/shared/constants/api.const"
 import { handleApiError } from "@/shared/utils/handleApiError"
+import { cachedRequest, invalidateCache } from "@/shared/utils/requestCache"
 import type { GetUsersResponse, GetUsersFilters, User } from "@/features/users/types"
+import type { ProfileStats, UserProfile } from "@/features/profile/types"
 
 interface UserApiPayload {
   id?: string
@@ -147,11 +149,30 @@ export const usersApi = {
       const response = await api.patch(API_ROUTES.USERS.BY_ID(id), updates, { skipToast: true })
       const resData = response.data as { data?: UserApiPayload }
       const u = resData.data
+      invalidateCache("users:me:profile")
 
       return toUser(u)
     } catch (error: unknown) {
       handleApiError(error, "Failed to update user")
     }
+  },
+
+  getMyProfile: async (): Promise<{ profile: UserProfile; stats: ProfileStats }> => {
+    return cachedRequest(
+      "users:me:profile",
+      async () => {
+        try {
+          const response = await api.get<{ data: { profile: UserProfile; stats: ProfileStats } }>(
+            API_ROUTES.USERS.ME_PROFILE,
+            { skipToast: true }
+          )
+          return response.data.data
+        } catch (error: unknown) {
+          return handleApiError(error, "Failed to load profile")
+        }
+      },
+      20_000
+    )
   },
 
   getBookmarks: async (): Promise<unknown[]> => {

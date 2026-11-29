@@ -17,6 +17,7 @@ export const API_ROUTES = {
   USERS: {
     ROOT: "/api/users",
     GET_ALL: "/",
+    ME_PROFILE: "/me/profile",
     BOOKMARKS: "/bookmarks",
     TOGGLE_BOOKMARK: "/bookmarks/toggle",
     EXPORT: "/export",

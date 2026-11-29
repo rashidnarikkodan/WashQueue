@@ -14,6 +14,7 @@ export const API_ROUTES = {
   },
   USERS: {
     ROOT: "/users",
+    ME_PROFILE: "/users/me/profile",
     BOOKMARKS: "/users/bookmarks",
     TOGGLE_BOOKMARK: "/users/bookmarks/toggle",
     EXPORT: "/users/export",
@@ -21,6 +22,7 @@ export const API_ROUTES = {
   },
   OWNER: {
     ROOT: "/owner",
+    ME: "/owner/me",
     ONBOARDING_STATUS: "/owner/onboarding/status",
     ONBOARDING_STEP: "/owner/onboarding/step",
     ONBOARDING_SUBMIT: "/owner/onboarding/submit",

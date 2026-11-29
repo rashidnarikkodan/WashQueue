@@ -14,6 +14,9 @@ export interface AuthUser {
   authProvider?: string
   ownerId?: string
   isManager?: boolean
+  createdAt?: string
+  updatedAt?: string
+  lastLoginAt?: string
 }
 
 export interface AuthTokens {
