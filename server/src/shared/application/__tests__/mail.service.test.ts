@@ -78,7 +78,7 @@ describe("Email Templates & MailService Tests", () => {
       expect(htmlWithRefund).toContain("Express Wash Downtown")
       expect(htmlWithRefund).toContain("Change of plans")
       expect(htmlWithRefund).toContain("₹400")
-      expect(htmlWithRefund).toContain("Refund Processed ✅")
+      expect(htmlWithRefund).toContain("Refund Processed")
 
       const htmlWithoutRefund = getBookingCancellationEmailHtml({
         customerName: "Alex Doe",

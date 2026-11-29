@@ -47,7 +47,7 @@ export class ReviewStationUseCase implements IReviewStationUseCase {
             notifyManagers: true,
             defaultPayload: {
               type: "SYSTEM",
-              title: "Station Approved! 🎉",
+              title: "Station Approved!",
               message: `Station '${savedStation.name}' has been approved and is now live on WashQueue.`,
               data: {
                 stationId: savedStation.id,

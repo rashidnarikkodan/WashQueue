@@ -37,7 +37,7 @@ export const getPaymentReceiptEmailHtml = (params: PaymentReceiptEmailParams): s
           <div style="display: inline-block; background-color: #ecfdf5; color: #059669; font-weight: 700; font-size: 12px; padding: 6px 14px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px;">
             Payment ${paymentStatus}
           </div>
-          <h2 style="color: #0f172a; font-size: 20px; font-weight: 700; margin: 12px 0 6px 0;">Payment Received 💳</h2>
+          <h2 style="color: #0f172a; font-size: 20px; font-weight: 700; margin: 12px 0 6px 0;">Payment Received</h2>
           <p style="color: #64748b; font-size: 14px; margin: 0;">Hi <strong>${customerName}</strong>, thank you for your payment!</p>
         </div>
 

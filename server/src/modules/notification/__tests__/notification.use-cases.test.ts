@@ -483,7 +483,7 @@ describe("Notification Module Unit Tests", () => {
       expect(mockDispatcher.dispatch).toHaveBeenCalledWith(
         expect.objectContaining({
           recipientId: "u-1",
-          title: "Vehicle Ready for Pickup! 🚗✨",
+          title: "Vehicle Ready for Pickup!",
           type: "QUEUE",
         })
       )

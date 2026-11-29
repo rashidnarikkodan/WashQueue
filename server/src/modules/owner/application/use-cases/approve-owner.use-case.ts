@@ -61,7 +61,7 @@ export class ApproveOwnerUseCase implements IApproveOwnerUseCase {
           await this.notificationDispatcher.dispatch({
             recipientId: owner.userId,
             type: "SYSTEM",
-            title: "Partner Application Approved! 🚀",
+            title: "Partner Application Approved!",
             message:
               "Welcome to the WashQueue Partner network! Your onboarding application has been verified and approved. You can now configure and submit your stations.",
             data: {

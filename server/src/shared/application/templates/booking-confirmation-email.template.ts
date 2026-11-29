@@ -37,7 +37,7 @@ export const getBookingConfirmationEmailHtml = (params: BookingConfirmationEmail
           <div style="display: inline-block; background-color: #ecfdf5; color: #059669; font-weight: 700; font-size: 12px; padding: 6px 14px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px;">
             Booking Confirmed
           </div>
-          <h2 style="color: #0f172a; font-size: 20px; font-weight: 700; margin: 12px 0 6px 0;">Your Wash is Booked! 🚗✨</h2>
+          <h2 style="color: #0f172a; font-size: 20px; font-weight: 700; margin: 12px 0 6px 0;">Your Wash is Booked!</h2>
           <p style="color: #64748b; font-size: 14px; margin: 0;">Hi <strong>${customerName}</strong>, your reservation has been confirmed.</p>
         </div>
 

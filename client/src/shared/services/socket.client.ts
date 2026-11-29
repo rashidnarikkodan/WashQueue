@@ -18,11 +18,11 @@ export function getSocketClient(): Socket {
     })
 
     socketInstance.on("connect", () => {
-      console.log("⚡ [Socket.IO] Real-time connection established:", socketInstance?.id)
+      console.log("[Socket.IO] Real-time connection established:", socketInstance?.id)
     })
 
     socketInstance.on("disconnect", (reason) => {
-      console.log("🔌 [Socket.IO] Client disconnected:", reason)
+      console.log("[Socket.IO] Client disconnected:", reason)
     })
   }
 

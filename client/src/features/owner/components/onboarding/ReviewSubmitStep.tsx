@@ -85,7 +85,7 @@ export default function ReviewSubmitStep({
           </div>
         </div>
         <div className="hidden sm:inline-flex items-center gap-1.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-3 py-1 rounded-full text-[9px] font-black tracking-wider uppercase">
-          🔒 Bank-grade security
+          Bank-grade security
         </div>
       </div>
 

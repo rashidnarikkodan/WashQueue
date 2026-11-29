@@ -79,7 +79,7 @@ export const getBookingCancellationEmailHtml = (params: BookingCancellationEmail
             ? `
         <div style="background-color: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 8px; padding: 16px; margin-bottom: 20px;">
           <div style="display: flex; align-items: center; margin-bottom: 8px;">
-            <span style="color: #065f46; font-weight: 700; font-size: 14px;">Refund Processed ✅</span>
+            <span style="color: #065f46; font-weight: 700; font-size: 14px;">Refund Processed</span>
           </div>
           <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
             <span style="color: #047857; font-size: 13px;">Refund Amount:</span>

@@ -79,7 +79,7 @@ export class MailService implements IMailService {
   }
 
   async sendOwnerApprovalEmail(email: string, fullName: string): Promise<void> {
-    const subject = "WashQueue - Owner Onboarding Application Approved 🎉"
+    const subject = "WashQueue - Owner Onboarding Application Approved"
     const text = `Dear ${fullName},\n\nCongratulations! Your application to become a WashQueue Station Owner has been approved and activated by the administrator. You can now log into your dashboard and list your stations.\n\nBest regards,\nThe WashQueue Team`
     const html = getOwnerApprovalEmailHtml(fullName)
 
@@ -165,7 +165,7 @@ export class MailService implements IMailService {
     email: string,
     data: BookingConfirmationEmailParams
   ): Promise<void> {
-    const subject = `WashQueue - Booking Confirmed (#${data.bookingNumber}) 🚗✨`
+    const subject = `WashQueue - Booking Confirmed (#${data.bookingNumber})`
     const text = `Hi ${data.customerName},\n\nYour car wash booking (#${data.bookingNumber}) at ${data.stationName} has been confirmed!\n\nService: ${data.serviceType}\nDate & Time: ${data.scheduledDate} (${data.scheduledTime})\nTotal: ₹${data.totalAmount} (${data.paymentMethod} - ${data.paymentStatus})\n\nManage your booking: ${data.bookingUrl || `${env.CLIENT_URL}/bookings`}\n\nBest regards,\nThe WashQueue Team`
     const html = getBookingConfirmationEmailHtml(data)
 
@@ -191,7 +191,7 @@ export class MailService implements IMailService {
   }
 
   async sendPaymentReceiptEmail(email: string, data: PaymentReceiptEmailParams): Promise<void> {
-    const subject = `WashQueue - Payment Receipt for ₹${data.amount} 💳`
+    const subject = `WashQueue - Payment Receipt for ₹${data.amount}`
     const text = `Hi ${data.customerName},\n\nThank you for your payment of ₹${data.amount} via ${data.paymentMethod}.\n\nTxn ID: ${data.transactionId}\nDescription: ${data.description}\nDate: ${data.date}\n\nBest regards,\nThe WashQueue Team`
     const html = getPaymentReceiptEmailHtml(data)
 
