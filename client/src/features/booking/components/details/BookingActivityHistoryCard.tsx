@@ -79,10 +79,7 @@ interface BookingActivityHistoryCardProps {
 }
 
 export default function BookingActivityHistoryCard({ booking }: BookingActivityHistoryCardProps) {
-  const showHistory =
-    booking.status === "CANCELLED" ||
-    booking.cancellation ||
-    (booking.statusHistory && booking.statusHistory.length > 0)
+  const showHistory = Boolean(booking.statusHistory && booking.statusHistory.length > 0)
 
   if (!showHistory) return null
 
@@ -106,24 +103,6 @@ export default function BookingActivityHistoryCard({ booking }: BookingActivityH
           </span>
         )}
       </div>
-
-      {booking.status === "CANCELLED" && (
-        <div className="p-4 rounded-2xl border border-destructive/25 bg-destructive/10 space-y-1.5">
-          <div className="flex items-center gap-2 text-destructive font-bold text-sm">
-            <XCircle size={16} />
-            <h4>Booking Cancelled</h4>
-          </div>
-          <p className="text-xs text-foreground leading-relaxed pl-6">
-            <span className="text-muted-foreground">Reason: </span>
-            {booking.cancellation?.cancellationReason || "No cancellation reason provided."}
-          </p>
-          {booking.cancellation?.cancelledAt && (
-            <span className="text-[10px] text-muted-foreground font-mono block pl-6">
-              Cancelled at {new Date(booking.cancellation.cancelledAt).toLocaleString()}
-            </span>
-          )}
-        </div>
-      )}
 
       {booking.statusHistory && booking.statusHistory.length > 0 && (
         <div className="relative pl-6 space-y-6 before:absolute before:left-3 before:top-2.5 before:bottom-2.5 before:w-px before:bg-border">
@@ -153,7 +132,7 @@ export default function BookingActivityHistoryCard({ booking }: BookingActivityH
                     </span>
                   </div>
 
-                  {log.reason && (
+                  {log.reason && log.toStatus !== "CANCELLED" && (
                     <p className="text-xs text-foreground/90 font-medium leading-relaxed">
                       {log.reason}
                     </p>

@@ -169,11 +169,9 @@ export function StaffSidebarWorkflowPanel({
           </button>
         )}
 
-      {(booking.status === "CANCELLED" || booking.status === "NO_SHOW") && (
+      {booking.status === "NO_SHOW" && (
         <div className="p-3.5 rounded-2xl bg-muted/40 border border-border text-center text-xs font-semibold text-muted-foreground">
-          {booking.status === "CANCELLED"
-            ? "Booking is Cancelled & Closed"
-            : "Customer Marked No-Show"}
+          Customer Marked No-Show
         </div>
       )}
 

@@ -76,6 +76,9 @@ export default function ServiceDurationTimerCard({
   }, [actualElapsedSeconds])
 
   if (mode === "elapsed") {
+    if (booking.status === "CANCELLED") return null
+    if (booking.status === "CANCELLED") return null
+
     return (
       <div className="p-6 rounded-3xl border border-border bg-card shadow-xl space-y-4 text-left">
         <div className="grid grid-cols-2 gap-4 border-b border-border pb-4">
@@ -191,6 +194,8 @@ export default function ServiceDurationTimerCard({
     : 0
 
   const remainingServiceMinutes = Math.max(1, estimatedWashDuration - elapsedServiceMinutes)
+
+  if (booking.status === "CANCELLED") return null
 
   return (
     <div className="p-6 sm:p-8 rounded-3xl border border-border bg-card shadow-xl space-y-6 text-left relative overflow-hidden">

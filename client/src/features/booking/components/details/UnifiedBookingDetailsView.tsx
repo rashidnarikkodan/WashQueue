@@ -190,6 +190,33 @@ export default function UnifiedBookingDetailsView({
               stages={stages}
             />
 
+            {/* Single Cancellation Details Section */}
+            {booking.status === "CANCELLED" && (
+              <div className="p-4 rounded-2xl border border-destructive/20 bg-destructive/5 space-y-1.5 text-left">
+                <p className="text-xs sm:text-sm text-foreground leading-relaxed">
+                  <span className="font-semibold text-muted-foreground">Cancellation Reason: </span>
+                  {booking.cancellation?.cancellationReason || "No reason provided."}
+                </p>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
+                  {booking.cancellation?.cancelledAt && (
+                    <span className="font-mono">
+                      Cancelled on {new Date(booking.cancellation.cancelledAt).toLocaleString()}
+                    </span>
+                  )}
+                  {booking.cancellation?.cancelledBy && (
+                    <span>
+                      By:{" "}
+                      <strong className="text-foreground font-semibold">
+                        {booking.cancellation.cancelledBy === booking.userId
+                          ? "Customer"
+                          : "Station Staff"}
+                      </strong>
+                    </span>
+                  )}
+                </div>
+              </div>
+            )}
+
             {/* Customer Actions */}
             {isCustomer && (
               <CustomerActionHeaderButtons

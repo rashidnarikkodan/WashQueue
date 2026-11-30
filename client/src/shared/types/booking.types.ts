@@ -88,6 +88,10 @@ export interface BookingResponse {
   }>
   isWalkIn?: boolean
   refundAmount?: number
+  refund?: {
+    status?: "PROCESSED" | "FAILED" | "NONE" | "PENDING"
+    amount?: number
+  } | null
   rescheduleCount?: number
   checkedInAt?: string | null
   serviceStartedAt?: string | null
