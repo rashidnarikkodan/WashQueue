@@ -92,21 +92,6 @@ export default function FeaturesSection() {
                   workflow to prioritize your arrival.
                 </p>
               </div>
-
-              <div className="flex flex-col gap-3 p-4 rounded-2xl bg-background/20 border border-border/60">
-                <div className="flex justify-between items-center px-4 py-3 rounded-xl border border-primary/20 bg-background/40">
-                  <span className="text-xs font-semibold text-foreground">Bay 1</span>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-primary/10 text-primary">
-                    Available
-                  </span>
-                </div>
-                <div className="flex justify-between items-center px-4 py-3 rounded-xl border border-success/10 bg-background/40">
-                  <span className="text-xs font-semibold text-foreground">Bay 2</span>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-success/10 text-success">
-                    Reserved
-                  </span>
-                </div>
-              </div>
             </div>
 
             <div className="text-xs text-primary font-semibold flex items-center gap-1.5 hover:underline pt-4 cursor-pointer">

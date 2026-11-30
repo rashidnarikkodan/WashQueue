@@ -5,30 +5,24 @@ import {
   Check,
   RefreshCw,
   RotateCcw,
-  RotateCw,
-  SwitchCamera,
   X,
   Zap,
   ZapOff,
 } from "lucide-react"
 import { toast } from "sonner"
-import { drawRotatedFrame, type CameraRotation } from "@/shared/utils/cameraFrame"
+import { drawRotatedFrame } from "@/shared/utils/cameraFrame"
 
-export type { CameraRotation }
 export type CameraFacingMode = "environment" | "user"
 export type CameraVariant = "modal" | "inline"
-
-interface CameraDevice {
-  id: string
-  label: string
-}
 
 export interface CameraVideoState {
   videoElement: HTMLVideoElement | null
   isActive: boolean
   isInitializing: boolean
-  rotation: CameraRotation
   isFrontCamera: boolean
+  isTorchSupported: boolean
+  isTorchOn: boolean
+  toggleTorch: () => Promise<void>
 }
 
 export interface CameraProps {
@@ -40,7 +34,7 @@ export interface CameraProps {
   defaultEnabled?: boolean
   /** Called when internal lifecycle events (such as page hide) change enabled state. */
   onEnabledChange?: (enabled: boolean) => void
-  /** Initial facing mode. Defaults to "environment" (rear camera). */
+  /** Preferred facing mode. Defaults to "environment" (rear camera). */
   initialFacingMode?: CameraFacingMode
   /** Ideal video resolution constraints. Defaults to 1920x1080 when capturing photos, 1280x720 otherwise. */
   idealResolution?: { width: number; height: number }
@@ -69,8 +63,8 @@ const JPEG_QUALITY = 0.7
 
 /**
  * General-purpose reusable camera component.
- * Handles permissions, stream lifecycle, front/rear switching, automatic front-camera
- * preview mirroring (without mirroring captured images), rotation, torch, and photo capture.
+ * Handles permissions, stream lifecycle, automatic front-camera preview mirroring
+ * (without mirroring captured images), torch control, and photo capture.
  */
 export const Camera: React.FC<CameraProps> = ({
   variant = "inline",
@@ -107,14 +101,10 @@ export const Camera: React.FC<CameraProps> = ({
   const mediaStreamRef = useRef<MediaStream | null>(null)
   const isMountedRef = useRef<boolean>(true)
 
-  const [cameras, setCameras] = useState<CameraDevice[]>([])
-  const [selectedCameraId, setSelectedCameraId] = useState<string>("")
   const [isCameraActive, setIsCameraActive] = useState<boolean>(false)
   const [isInitializing, setIsInitializing] = useState<boolean>(false)
   const [cameraError, setCameraError] = useState<string | null>(null)
-  const [facingMode, setFacingMode] = useState<CameraFacingMode>(initialFacingMode)
   const [resolvedFacingMode, setResolvedFacingMode] = useState<CameraFacingMode>(initialFacingMode)
-  const [rotation, setRotation] = useState<CameraRotation>(0)
   const [isTorchSupported, setIsTorchSupported] = useState<boolean>(false)
   const [isTorchOn, setIsTorchOn] = useState<boolean>(false)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
@@ -149,6 +139,7 @@ export const Camera: React.FC<CameraProps> = ({
 
     setIsCameraActive(false)
     setIsTorchOn(false)
+    setIsTorchSupported(false)
   }, [])
 
   const startCamera = useCallback(async () => {
@@ -165,40 +156,15 @@ export const Camera: React.FC<CameraProps> = ({
       return
     }
 
-    const requestStream = (videoConstraint: MediaTrackConstraints) =>
-      navigator.mediaDevices.getUserMedia({ video: videoConstraint, audio: false })
-
     try {
-      let stream: MediaStream
-      const baseConstraint: MediaTrackConstraints = selectedCameraId
-        ? {
-            deviceId: { exact: selectedCameraId },
-            width: { ideal: idealWidth },
-            height: { ideal: idealHeight },
-          }
-        : {
-            facingMode,
-            width: { ideal: idealWidth },
-            height: { ideal: idealHeight },
-          }
-
-      try {
-        stream = await requestStream(baseConstraint)
-      } catch (constraintErr: unknown) {
-        const errName = (constraintErr as { name?: string })?.name
-        if (
-          selectedCameraId &&
-          (errName === "OverconstrainedError" || errName === "NotFoundError")
-        ) {
-          stream = await requestStream({
-            facingMode,
-            width: { ideal: idealWidth },
-            height: { ideal: idealHeight },
-          })
-        } else {
-          throw constraintErr
-        }
-      }
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: initialFacingMode,
+          width: { ideal: idealWidth },
+          height: { ideal: idealHeight },
+        },
+        audio: false,
+      })
 
       if (!isMountedRef.current) {
         stream.getTracks().forEach((track) => {
@@ -231,24 +197,11 @@ export const Camera: React.FC<CameraProps> = ({
             lbl.includes("user") ||
             lbl.includes("selfie") ||
             lbl.includes("facetime")
-          setResolvedFacingMode(looksFront ? "user" : facingMode)
+          setResolvedFacingMode(looksFront ? "user" : initialFacingMode)
         }
       } else {
         setIsTorchSupported(false)
-        setResolvedFacingMode(facingMode)
-      }
-
-      if (navigator.mediaDevices?.enumerateDevices) {
-        navigator.mediaDevices
-          .enumerateDevices()
-          .then((devices) => {
-            if (!isMountedRef.current) return
-            const videoDevices = devices
-              .filter((d) => d.kind === "videoinput")
-              .map((d, index) => ({ id: d.deviceId, label: d.label || `Camera ${index + 1}` }))
-            setCameras(videoDevices)
-          })
-          .catch(() => {})
+        setResolvedFacingMode(initialFacingMode)
       }
 
       setIsCameraActive(true)
@@ -271,7 +224,27 @@ export const Camera: React.FC<CameraProps> = ({
         setCameraError(errorObj?.message || "Failed to initialize camera.")
       }
     }
-  }, [facingMode, idealHeight, idealWidth, selectedCameraId, stopCamera])
+  }, [idealHeight, idealWidth, initialFacingMode, stopCamera])
+
+  const toggleTorch = useCallback(async () => {
+    if (!isTorchSupported || !mediaStreamRef.current) return
+    try {
+      const nextState = !isTorchOn
+      const track = mediaStreamRef.current.getVideoTracks()[0] as
+        | (MediaStreamTrack & {
+            applyConstraints?: (constraints: MediaTrackConstraints) => Promise<void>
+          })
+        | undefined
+      if (track?.applyConstraints) {
+        await track.applyConstraints({
+          advanced: [{ torch: nextState } as unknown as MediaTrackConstraintSet],
+        })
+        setIsTorchOn(nextState)
+      }
+    } catch {
+      toast.error("Torch control is not supported by your camera hardware")
+    }
+  }, [isTorchOn, isTorchSupported])
 
   useEffect(() => {
     isMountedRef.current = true
@@ -322,87 +295,34 @@ export const Camera: React.FC<CameraProps> = ({
       stopCamera()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isCameraEnabled, selectedCameraId, facingMode])
+  }, [isCameraEnabled])
 
   useEffect(() => {
     onVideoStateChange?.({
       videoElement: videoRef.current,
       isActive: isCameraActive,
       isInitializing,
-      rotation,
       isFrontCamera,
+      isTorchSupported,
+      isTorchOn,
+      toggleTorch,
     })
-  }, [isCameraActive, isFrontCamera, isInitializing, onVideoStateChange, rotation])
-
-  const toggleFacingMode = () => {
-    const nextMode: CameraFacingMode = facingMode === "environment" ? "user" : "environment"
-    setFacingMode(nextMode)
-    setResolvedFacingMode(nextMode)
-    setRotation(0)
-
-    const currentDeviceId =
-      mediaStreamRef.current?.getVideoTracks()[0]?.getSettings?.()?.deviceId || selectedCameraId
-
-    if (cameras.length > 1) {
-      const match = cameras.find((c) => {
-        const lbl = c.label.toLowerCase()
-        if (nextMode === "environment") {
-          return lbl.includes("back") || lbl.includes("environment") || lbl.includes("rear")
-        }
-        return (
-          lbl.includes("front") ||
-          lbl.includes("user") ||
-          lbl.includes("selfie") ||
-          lbl.includes("facetime")
-        )
-      })
-      if (match) {
-        setSelectedCameraId(match.id)
-      } else {
-        const other = cameras.find((c) => c.id !== currentDeviceId)
-        setSelectedCameraId(other?.id || "")
-      }
-    } else {
-      setSelectedCameraId("")
-    }
-  }
-
-  const toggleTorch = async () => {
-    if (!isTorchSupported || !mediaStreamRef.current) return
-    try {
-      const nextState = !isTorchOn
-      const track = mediaStreamRef.current.getVideoTracks()[0] as
-        | (MediaStreamTrack & {
-            applyConstraints?: (constraints: MediaTrackConstraints) => Promise<void>
-          })
-        | undefined
-      if (track?.applyConstraints) {
-        await track.applyConstraints({
-          advanced: [{ torch: nextState } as unknown as MediaTrackConstraintSet],
-        })
-        setIsTorchOn(nextState)
-      }
-    } catch {
-      toast.error("Torch control is not supported by your camera hardware")
-    }
-  }
-
-  const handleRotate = () => {
-    setRotation((prev) => ((prev + 90) % 360) as CameraRotation)
-  }
+  }, [
+    isCameraActive,
+    isFrontCamera,
+    isInitializing,
+    isTorchOn,
+    isTorchSupported,
+    onVideoStateChange,
+    toggleTorch,
+  ])
 
   const handleShutter = () => {
     const video = videoRef.current
     if (!video || !video.videoWidth || !video.videoHeight) return
 
     // Draw raw unmirrored video frame so captured images preserve original orientation.
-    const canvas = drawRotatedFrame(
-      video,
-      video.videoWidth,
-      video.videoHeight,
-      rotation,
-      MAX_DIMENSION
-    )
+    const canvas = drawRotatedFrame(video, video.videoWidth, video.videoHeight, 0, MAX_DIMENSION)
     if (!canvas) {
       toast.error("Failed to capture photo")
       return
@@ -437,13 +357,11 @@ export const Camera: React.FC<CameraProps> = ({
     }
   }
 
-  // On mobile, rear camera defaults to horizontal landscape framing; front camera uses portrait/selfie framing.
-  const viewportAspectClass = isFrontCamera
-    ? "aspect-[3/4] sm:aspect-[4/3]"
-    : "aspect-video sm:aspect-[4/3]"
+  // Use vertical portrait framing on mobile devices and 4:3 on larger screens.
+  const viewportAspectClass = "aspect-[3/4] sm:aspect-[4/3]"
 
   // Mirror preview horizontally only when the active camera is the front camera.
-  const videoTransform = `${isFrontCamera ? "scaleX(-1) " : ""}rotate(${rotation}deg)`
+  const videoTransform = isFrontCamera ? "scaleX(-1)" : undefined
 
   const viewport = (
     <div
@@ -461,7 +379,7 @@ export const Camera: React.FC<CameraProps> = ({
           playsInline
           autoPlay
           muted
-          style={{ transform: videoTransform }}
+          style={videoTransform ? { transform: videoTransform } : undefined}
           className="absolute inset-0 w-full h-full object-cover transition-transform duration-200"
         />
       )}
@@ -469,48 +387,6 @@ export const Camera: React.FC<CameraProps> = ({
       {!isCameraEnabled && idleOverlay}
 
       {isCameraEnabled && isCameraActive && !isInitializing && !previewUrl && overlay}
-
-      {!previewUrl && isCameraEnabled && (
-        <div className="absolute top-3 right-3 z-20 flex items-center gap-2">
-          {isTorchSupported && (
-            <button
-              type="button"
-              onClick={toggleTorch}
-              className={`min-h-[40px] min-w-[40px] flex items-center justify-center rounded-full backdrop-blur-md border transition-all cursor-pointer ${
-                isTorchOn
-                  ? "bg-amber-500/30 text-amber-300 border-amber-400/50"
-                  : "bg-black/55 text-white border-white/15 hover:bg-black/75"
-              }`}
-              title={isTorchOn ? "Turn off flashlight" : "Turn on flashlight"}
-              aria-label={isTorchOn ? "Turn off flashlight" : "Turn on flashlight"}
-            >
-              {isTorchOn ? (
-                <Zap className="h-4 w-4 text-amber-300 fill-amber-300" />
-              ) : (
-                <ZapOff className="h-4 w-4 opacity-80" />
-              )}
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={handleRotate}
-            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-full bg-black/55 text-white border border-white/15 hover:bg-black/75 backdrop-blur-md transition-all cursor-pointer"
-            title="Rotate / tilt camera 90°"
-            aria-label="Rotate camera 90 degrees"
-          >
-            <RotateCw className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={toggleFacingMode}
-            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-full bg-black/55 text-white border border-white/15 hover:bg-black/75 backdrop-blur-md transition-all cursor-pointer"
-            title="Switch front/back camera"
-            aria-label="Switch front/back camera"
-          >
-            <SwitchCamera className="h-4 w-4" />
-          </button>
-        </div>
-      )}
 
       {isCameraEnabled && isInitializing && !previewUrl && (
         <div className="absolute inset-0 z-30 bg-black/75 backdrop-blur-xs flex flex-col items-center justify-center text-white space-y-3 p-6 text-center">
@@ -564,15 +440,36 @@ export const Camera: React.FC<CameraProps> = ({
           </button>
         </>
       ) : (
-        <button
-          type="button"
-          onClick={handleShutter}
-          disabled={!isCameraActive || isInitializing}
-          className="h-16 w-16 rounded-full bg-primary text-primary-foreground shadow-lg hover:opacity-90 disabled:opacity-40 transition-all cursor-pointer flex items-center justify-center border-4 border-primary/30"
-          title="Take photo"
-        >
-          <CameraIcon className="h-6 w-6" />
-        </button>
+        <>
+          <button
+            type="button"
+            onClick={handleShutter}
+            disabled={!isCameraActive || isInitializing}
+            className="h-16 w-16 rounded-full bg-primary text-primary-foreground shadow-lg hover:opacity-90 disabled:opacity-40 transition-all cursor-pointer flex items-center justify-center border-4 border-primary/30"
+            title="Take photo"
+          >
+            <CameraIcon className="h-6 w-6" />
+          </button>
+          {isTorchSupported && (
+            <button
+              type="button"
+              onClick={toggleTorch}
+              className={`h-12 w-12 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
+                isTorchOn
+                  ? "bg-warning/20 text-warning border-warning/40"
+                  : "bg-muted hover:bg-muted/80 text-foreground border-border"
+              }`}
+              title={isTorchOn ? "Turn off flash" : "Turn on flash"}
+              aria-label={isTorchOn ? "Turn off flash" : "Turn on flash"}
+            >
+              {isTorchOn ? (
+                <Zap className="h-5 w-5 text-warning fill-warning" />
+              ) : (
+                <ZapOff className="h-5 w-5" />
+              )}
+            </button>
+          )}
+        </>
       )}
     </div>
   )
