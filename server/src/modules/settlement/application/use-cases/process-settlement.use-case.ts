@@ -16,7 +16,11 @@ import {
   PayoutProviderError,
   PayoutProviderResult,
 } from "@/shared/application/interfaces/payout-provider.interface"
-import { PaymentMethod } from "@/modules/booking/domain/entities/Booking"
+import {
+  BookingStatus,
+  PaymentMethod,
+  PaymentStatus,
+} from "@/modules/booking/domain/entities/Booking"
 import { applyPayoutOutcome } from "../services/apply-payout-outcome"
 import { ensureOwnerPayoutAccount } from "@/modules/owner/application/services/ensure-owner-payout-account.service"
 import logger from "@/shared/config/logger.config"
@@ -85,6 +89,45 @@ export class ProcessSettlementUseCase implements IProcessSettlementUseCase {
           "Settlement processed: offline cash collected by station, no payout required"
         )
         return await this.settlementRepository.save(settlement)
+      }
+
+      if (booking.paymentStatus === PaymentStatus.REFUNDED) {
+        settlement.markReversed("Booking was refunded in full; payout cancelled")
+        logger.warn(
+          { settlementId: settlement.id, bookingId: booking.id },
+          "Settlement marked REVERSED: booking is fully refunded"
+        )
+        return await this.settlementRepository.save(settlement)
+      }
+
+      if (booking.status === BookingStatus.CANCELLED) {
+        const collectedAmount =
+          booking.paymentMethod === PaymentMethod.PAY_AT_STATION
+            ? booking.depositAmount || 0
+            : booking.pricingSnapshot?.totalPrice || 0
+        const retainedAmount = Math.max(
+          0,
+          Number((collectedAmount - (booking.refundAmount || 0)).toFixed(2))
+        )
+        if (
+          booking.paymentStatus !== PaymentStatus.PAID ||
+          retainedAmount <= 0 ||
+          settlement.stationSettlementAmount > retainedAmount
+        ) {
+          settlement.markFailed(
+            "Cancelled booking has insufficient retained balance for this settlement"
+          )
+          logger.warn(
+            {
+              settlementId: settlement.id,
+              bookingId: booking.id,
+              retainedAmount,
+              settlementAmount: settlement.stationSettlementAmount,
+            },
+            "Settlement blocked: cancelled booking retained balance mismatch"
+          )
+          return await this.settlementRepository.save(settlement)
+        }
       }
     }
 
