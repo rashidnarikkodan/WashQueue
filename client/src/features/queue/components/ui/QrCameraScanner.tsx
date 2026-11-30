@@ -125,7 +125,7 @@ export const QrCameraScanner: React.FC<QrCameraScannerProps> = ({
       })
 
       const parsedText = parseQrContent(decodedText)
-      if (!parsedText) return
+      if (!parsedText || isProcessing) return
 
       const now = Date.now()
       if (parsedText === lastScannedTextRef.current && now - lastScannedTimeRef.current < 2500) {
@@ -151,7 +151,7 @@ export const QrCameraScanner: React.FC<QrCameraScannerProps> = ({
         setLastScannedResult(null)
       }, 3000)
     },
-    [onScanSuccess, parseQrContent, playScanBeep]
+    [isProcessing, onScanSuccess, parseQrContent, playScanBeep]
   )
 
   const isMountedRef = useRef<boolean>(true)

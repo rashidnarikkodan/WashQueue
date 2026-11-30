@@ -16,7 +16,7 @@ import type {
 export const reviewApi = {
   createReview: async (payload: CreateReviewPayload): Promise<ReviewDto> => {
     try {
-      const response = await api.post(API_ROUTES.REVIEWS.ROOT, payload)
+      const response = await api.post(API_ROUTES.REVIEWS.ROOT, payload, { skipToast: true })
       return response.data?.data
     } catch (error) {
       handleApiError(error, "Failed to submit review")
@@ -25,7 +25,7 @@ export const reviewApi = {
 
   updateReview: async (id: string, payload: UpdateReviewPayload): Promise<ReviewDto> => {
     try {
-      const response = await api.put(API_ROUTES.REVIEWS.BY_ID(id), payload)
+      const response = await api.put(API_ROUTES.REVIEWS.BY_ID(id), payload, { skipToast: true })
       return response.data?.data
     } catch (error) {
       handleApiError(error, "Failed to update review")
