@@ -3,6 +3,7 @@ import {
   DateRange,
   ManagerDashboardData,
   OwnerDashboardData,
+  OwnerStationSortBy,
 } from "../../domain/types/analytics.types"
 
 export interface IGetAdminDashboardUseCase {
@@ -35,6 +36,7 @@ export interface IGetOwnerDashboardUseCase {
     year?: number,
     month?: number,
     startDate?: Date,
-    endDate?: Date
+    endDate?: Date,
+    sortBy?: OwnerStationSortBy
   ): Promise<OwnerDashboardData>
 }

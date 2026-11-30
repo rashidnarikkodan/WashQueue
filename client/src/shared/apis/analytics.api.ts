@@ -2,6 +2,7 @@ import type {
   DateRangeFilter,
   AdminDashboardData,
   OwnerDashboardData,
+  OwnerStationSortBy,
   ManagerDashboardData,
 } from "../types/analytics.types"
 export * from "../types/analytics.types"
@@ -37,7 +38,8 @@ export const analyticsApi = {
     year?: number,
     month?: number,
     startDate?: string,
-    endDate?: string
+    endDate?: string,
+    sortBy: OwnerStationSortBy = "HIGHEST_REVENUE"
   ): Promise<OwnerDashboardData> => {
     const res = await api.get<{ success: boolean; data: OwnerDashboardData }>(
       API_ROUTES.ANALYTICS.OWNER,
@@ -49,6 +51,7 @@ export const analyticsApi = {
           ...(month ? { month } : {}),
           ...(startDate ? { startDate } : {}),
           ...(endDate ? { endDate } : {}),
+          ...(sortBy ? { sortBy } : {}),
         },
       }
     )
