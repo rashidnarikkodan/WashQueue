@@ -40,7 +40,7 @@ export default function IssueActionBar({
     return (
       <div className="p-4 sm:p-5 rounded-3xl bg-card border border-border shadow-xl flex items-center justify-between text-muted-foreground font-bold text-xs sticky bottom-4 z-30 backdrop-blur-md">
         <div className="flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+          <CheckCircle2 className="w-4 h-4 text-success" />
           <span>This issue case is closed. All actions are archived.</span>
         </div>
       </div>
@@ -67,7 +67,7 @@ export default function IssueActionBar({
             type="button"
             onClick={onMarkUnderReview}
             disabled={isSubmitting}
-            className="px-4 py-2.5 rounded-xl border border-blue-500/30 bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 text-xs font-bold transition-all cursor-pointer shadow-xs disabled:opacity-50 flex items-center gap-1.5"
+            className="px-4 py-2.5 rounded-xl border border-info/30 bg-info/10 hover:bg-info/20 text-info text-xs font-bold transition-all cursor-pointer shadow-xs disabled:opacity-50 flex items-center gap-1.5"
           >
             <Eye className="w-3.5 h-3.5" />
             <span>MARK UNDER REVIEW</span>
@@ -94,9 +94,9 @@ export default function IssueActionBar({
             type="button"
             onClick={onEscalate}
             disabled={isSubmitting}
-            className="px-4 sm:px-5 py-2.5 rounded-xl border border-red-500/30 bg-red-950/40 hover:bg-red-900/50 text-red-300 text-xs font-black uppercase tracking-wider transition-all cursor-pointer shadow-sm disabled:opacity-50 flex items-center gap-1.5"
+            className="px-4 sm:px-5 py-2.5 rounded-xl border border-destructive/30 bg-destructive/10 hover:bg-destructive/20 text-destructive text-xs font-black uppercase tracking-wider transition-all cursor-pointer shadow-sm disabled:opacity-50 flex items-center gap-1.5"
           >
-            <ArrowUpRight className="w-3.5 h-3.5 text-red-400" />
+            <ArrowUpRight className="w-3.5 h-3.5 text-destructive" />
             <span>
               {isManager ? "ESCALATE TO OWNER" : isOwner ? "ESCALATE TO ADMIN" : "ESCALATE"}
             </span>
@@ -124,7 +124,7 @@ export default function IssueActionBar({
             type="button"
             onClick={onCloseTicket}
             disabled={isSubmitting}
-            className="px-5 sm:px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-black uppercase tracking-wider transition-all cursor-pointer shadow-md disabled:opacity-50 flex items-center gap-1.5"
+            className="px-5 sm:px-6 py-2.5 rounded-xl bg-success hover:bg-success/90 text-success-foreground text-xs font-black uppercase tracking-wider transition-all cursor-pointer shadow-md disabled:opacity-50 flex items-center gap-1.5"
           >
             <CheckCircle2 className="w-3.5 h-3.5" />
             <span>{isCustomer ? "ACCEPT & CLOSE TICKET" : "CLOSE TICKET"}</span>

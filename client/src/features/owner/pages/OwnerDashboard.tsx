@@ -5,12 +5,12 @@ import {
   Building2,
   CalendarCheck,
   Star,
-  RefreshCw,
   Plus,
   ChevronRight,
   ExternalLink,
   Sparkles,
 } from "lucide-react"
+import RefreshButton from "@/shared/components/ui/RefreshButton"
 import { useNavigate } from "react-router-dom"
 import { toast } from "sonner"
 import {
@@ -163,9 +163,6 @@ export default function OwnerDashboard() {
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
               Station Owner Dashboard
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-primary/10 text-primary border border-primary/20">
-              Provider Hub
-            </span>
           </div>
           <p className="text-xs sm:text-sm text-muted-foreground mt-1 font-medium">
             Aggregated revenue analytics, station utilization, staff coordination, and booking flow
@@ -183,18 +180,12 @@ export default function OwnerDashboard() {
             allowCustom={false}
           />
 
-          <button
-            type="button"
+          <RefreshButton
             onClick={() => fetchDashboardData(dateRange)}
-            disabled={isRefreshing || isLoading}
-            title="Refresh analytics data"
-            className="px-3.5 py-2.5 rounded-xl border border-border bg-card hover:bg-muted text-foreground font-semibold text-xs transition-all cursor-pointer shrink-0 flex items-center gap-1.5"
-          >
-            <RefreshCw
-              className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin text-primary" : "text-primary"}`}
-            />
-            <span>Refresh</span>
-          </button>
+            isRefreshing={isRefreshing}
+            disabled={isLoading}
+            label="Refresh analytics data"
+          />
 
           <button
             type="button"
@@ -232,7 +223,7 @@ export default function OwnerDashboard() {
                   onClick={() => setCompMetric("bookings")}
                   className={`px-2.5 py-1 rounded-md font-semibold transition-all cursor-pointer ${
                     compMetric === "bookings"
-                      ? "bg-emerald-500 text-white shadow-xs"
+                      ? "bg-success text-success-foreground shadow-xs"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -278,7 +269,7 @@ export default function OwnerDashboard() {
               onClick={() => setTrendMetric("all")}
               className={`px-2.5 py-1 rounded-md font-semibold transition-all cursor-pointer ${
                 trendMetric === "all"
-                  ? "bg-purple-600 text-white shadow-xs"
+                  ? "bg-primary text-primary-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -298,7 +289,7 @@ export default function OwnerDashboard() {
               onClick={() => setTrendMetric("bookings")}
               className={`px-2.5 py-1 rounded-md font-semibold transition-all cursor-pointer ${
                 trendMetric === "bookings"
-                  ? "bg-violet-500 text-white shadow-xs"
+                  ? "bg-info text-info-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -308,7 +299,7 @@ export default function OwnerDashboard() {
               onClick={() => setTrendMetric("commission")}
               className={`px-2.5 py-1 rounded-md font-semibold transition-all cursor-pointer ${
                 trendMetric === "commission"
-                  ? "bg-amber-500 text-white shadow-xs"
+                  ? "bg-warning text-warning-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -387,7 +378,7 @@ export default function OwnerDashboard() {
               id: "rating",
               header: "Rating",
               cell: (s: OwnerStationSummary) => (
-                <span className="text-amber-500 font-semibold">★ {s.rating.toFixed(1)}</span>
+                <span className="text-warning font-semibold">★ {s.rating.toFixed(1)}</span>
               ),
             },
             {
@@ -396,7 +387,7 @@ export default function OwnerDashboard() {
               cell: (s: OwnerStationSummary) => (
                 <span className="text-muted-foreground">
                   {s.assignedManagerName || (
-                    <span className="text-amber-500/80 italic">Unassigned</span>
+                    <span className="text-warning/80 italic">Unassigned</span>
                   )}
                 </span>
               ),
@@ -407,9 +398,7 @@ export default function OwnerDashboard() {
               cell: (s: OwnerStationSummary) => (
                 <span
                   className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold ${
-                    s.isActive
-                      ? "bg-emerald-500/15 text-emerald-500"
-                      : "bg-muted text-muted-foreground"
+                    s.isActive ? "bg-success/15 text-success" : "bg-muted text-muted-foreground"
                   }`}
                 >
                   {s.isActive ? "Active" : "Paused"}
@@ -499,12 +488,12 @@ export default function OwnerDashboard() {
                 <span
                   className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold ${
                     b.status === "COMPLETED"
-                      ? "bg-emerald-500/15 text-emerald-500"
+                      ? "bg-success/15 text-success"
                       : b.status === "IN_SERVICE"
                         ? "bg-primary/15 text-primary"
                         : b.status === "CANCELLED"
-                          ? "bg-rose-500/15 text-rose-500"
-                          : "bg-amber-500/15 text-amber-500"
+                          ? "bg-destructive/15 text-destructive"
+                          : "bg-warning/15 text-warning"
                   }`}
                 >
                   {b.status}

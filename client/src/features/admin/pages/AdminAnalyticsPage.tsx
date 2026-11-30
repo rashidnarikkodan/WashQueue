@@ -4,7 +4,6 @@ import {
   Wallet,
   Building2,
   ShieldCheck,
-  RefreshCw,
   Download,
   ExternalLink,
   ReceiptText,
@@ -12,6 +11,7 @@ import {
   Percent,
   ArrowUpRight,
 } from "lucide-react"
+import RefreshButton from "@/shared/components/ui/RefreshButton"
 import { useNavigate } from "react-router-dom"
 import { useUrlListingParams } from "@/shared/hooks/useUrlListingParams"
 import { toast } from "sonner"
@@ -260,19 +260,12 @@ export default function AdminAnalyticsPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">
-          <button
-            type="button"
+          <RefreshButton
             onClick={() => fetchAdminAnalytics(dateRange)}
-            disabled={isRefreshing || isLoading}
-            title="Refresh financial data"
-            className="px-4 py-2.5 rounded-xl border border-border bg-card text-foreground hover:bg-muted font-bold text-xs sm:text-sm flex items-center gap-2 transition-all shadow-xs cursor-pointer"
-          >
-            <RefreshCw
-              size={15}
-              className={isRefreshing ? "animate-spin text-primary" : "text-primary"}
-            />
-            <span>Refresh</span>
-          </button>
+            isRefreshing={isRefreshing}
+            disabled={isLoading}
+            label="Refresh financial data"
+          />
 
           <button
             type="button"
@@ -367,11 +360,11 @@ export default function AdminAnalyticsPage() {
                   <span
                     className={`font-mono font-bold w-6 h-6 rounded-full inline-flex items-center justify-center text-xs ${
                       st.rank === 0
-                        ? "bg-amber-500/20 text-amber-400 border border-amber-500/40"
+                        ? "bg-warning/20 text-warning border border-warning/40"
                         : st.rank === 1
-                          ? "bg-slate-400/20 text-slate-300 border border-slate-400/40"
+                          ? "bg-muted text-foreground border border-border"
                           : st.rank === 2
-                            ? "bg-orange-500/20 text-orange-400 border border-orange-500/40"
+                            ? "bg-warning/10 text-warning border border-warning/30"
                             : "bg-muted text-muted-foreground"
                     }`}
                   >
@@ -418,7 +411,7 @@ export default function AdminAnalyticsPage() {
                 id: "commission",
                 header: "Commission 15% (₹)",
                 cell: (st: TopStation) => (
-                  <span className="font-bold text-amber-500">
+                  <span className="font-bold text-warning">
                     ₹{Math.round((st.totalRevenue || 0) * 0.15).toLocaleString()}
                   </span>
                 ),
@@ -431,7 +424,7 @@ export default function AdminAnalyticsPage() {
                   const comm = Math.round(gmv * 0.15)
                   const partnerShare = gmv - comm
                   return (
-                    <span className="font-black text-emerald-500">
+                    <span className="font-black text-success">
                       ₹{partnerShare.toLocaleString()}
                     </span>
                   )
@@ -441,7 +434,7 @@ export default function AdminAnalyticsPage() {
                 id: "rating",
                 header: "Rating",
                 cell: (st: TopStation) => (
-                  <span className="font-bold text-amber-500">★ {st.rating.toFixed(1)}</span>
+                  <span className="font-bold text-warning">★ {st.rating.toFixed(1)}</span>
                 ),
               },
             ]}
@@ -473,7 +466,7 @@ export default function AdminAnalyticsPage() {
                   <span className="text-muted-foreground font-medium">
                     Pending Station Onboarding
                   </span>
-                  <span className="font-bold text-amber-500 text-sm">
+                  <span className="font-bold text-warning text-sm">
                     {kpis?.pendingApprovals || 0} Pending
                   </span>
                 </div>
@@ -487,7 +480,7 @@ export default function AdminAnalyticsPage() {
 
                 <div className="p-3.5 rounded-2xl bg-muted/40 border border-border/70 flex items-center justify-between">
                   <span className="text-muted-foreground font-medium">Wash Fulfillment Rate</span>
-                  <span className="font-bold text-emerald-500 text-sm">
+                  <span className="font-bold text-success text-sm">
                     {kpis?.completionRate || 0}%
                   </span>
                 </div>

@@ -1,6 +1,7 @@
 import { useEffect, useState, useMemo, useCallback, useRef } from "react"
 import { useUrlListingParams } from "@/shared/hooks/useUrlListingParams"
-import { CheckCircle, Clock, AlertCircle, RefreshCw, Eye, TrendingUp, Receipt } from "lucide-react"
+import { CheckCircle, Clock, AlertCircle, Eye, TrendingUp, Receipt } from "lucide-react"
+import RefreshButton from "@/shared/components/ui/RefreshButton"
 import { toast } from "sonner"
 import Breadcrumbs from "@/shared/components/ui/Breadcrumbs"
 import { SettlementStatusBadge } from "@/shared/components/badges"
@@ -11,6 +12,8 @@ import {
 } from "@/shared/apis/settlement.api"
 import { SettlementDetailModal } from "../../owner/components/SettlementDetailModal"
 import { APP_ROUTES } from "@/shared/constants/appRoutes.const"
+import { getSocketClient } from "@/shared/services/socket.client"
+import { SOCKET_EVENTS } from "@/shared/constants/socket.const"
 import { StatsHUD, type StatItem } from "@/shared/components/stats"
 import {
   DataTable,
@@ -23,10 +26,10 @@ import {
 
 const SETTLEMENT_TABS: TabConfig[] = [
   { id: "ALL", label: "All Settlements" },
-  { id: "PENDING", label: "Pending", activeColor: "border-amber-500 text-amber-500" },
-  { id: "HELD", label: "Held", activeColor: "border-purple-500 text-purple-500" },
-  { id: "PROCESSED", label: "Processed", activeColor: "border-emerald-500 text-emerald-500" },
-  { id: "FAILED", label: "Failed", activeColor: "border-rose-500 text-rose-500" },
+  { id: "PENDING", label: "Pending", activeColor: "border-warning text-warning" },
+  { id: "HELD", label: "Held", activeColor: "border-info text-info" },
+  { id: "PROCESSED", label: "Processed", activeColor: "border-success text-success" },
+  { id: "FAILED", label: "Failed", activeColor: "border-destructive text-destructive" },
 ]
 
 export default function OwnerFinancialRecords() {
@@ -133,6 +136,41 @@ export default function OwnerFinancialRecords() {
       ignore = true
     }
   }, [fetchData])
+
+  useEffect(() => {
+    const socket = getSocketClient()
+    if (!socket) return
+
+    const handleSettlementUpdate = (payload?: {
+      settlementId?: string
+      status?: Settlement["status"]
+      failureReason?: string
+      processedAt?: string | null
+    }) => {
+      if (payload?.settlementId && payload?.status) {
+        setSelectedSettlement((prev) =>
+          prev && prev.id === payload.settlementId
+            ? {
+                ...prev,
+                status: payload.status!,
+                failureReason: payload.failureReason ?? prev.failureReason,
+                processedAt: payload.processedAt ?? prev.processedAt,
+              }
+            : prev
+        )
+      }
+      void fetchSummary()
+      void fetchData()
+    }
+
+    socket.on(SOCKET_EVENTS.SETTLEMENT_UPDATED, handleSettlementUpdate)
+    socket.on("reconnect", handleSettlementUpdate)
+
+    return () => {
+      socket.off(SOCKET_EVENTS.SETTLEMENT_UPDATED, handleSettlementUpdate)
+      socket.off("reconnect", handleSettlementUpdate)
+    }
+  }, [fetchSummary, fetchData])
 
   const handleRefresh = () => {
     fetchSummary()
@@ -262,7 +300,7 @@ export default function OwnerFinancialRecords() {
       id: "stationSettlementAmount",
       header: "Net Settlement",
       cell: (s) => (
-        <span className="font-bold text-emerald-500 whitespace-nowrap">
+        <span className="font-bold text-success whitespace-nowrap">
           ₹{s.stationSettlementAmount.toFixed(2)}
         </span>
       ),
@@ -320,17 +358,7 @@ export default function OwnerFinancialRecords() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">
-          <button
-            type="button"
-            onClick={handleRefresh}
-            className="px-4 py-2.5 rounded-xl border border-border bg-card text-foreground hover:bg-muted font-bold text-xs sm:text-sm flex items-center gap-2 transition-all shadow-xs cursor-pointer"
-            title="Refresh Data"
-          >
-            <RefreshCw
-              className={`w-3.5 h-3.5 ${isLoading ? "animate-spin text-primary" : "text-primary"}`}
-            />
-            <span>Refresh</span>
-          </button>
+          <RefreshButton onClick={handleRefresh} isRefreshing={isLoading} label="Refresh Data" />
         </div>
       </div>
 

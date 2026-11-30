@@ -110,7 +110,7 @@ export default function PaymentModal({
                   <div className="p-3.5 rounded-xl bg-muted/40 border border-border flex flex-col gap-2.5 transition-all">
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+                        <div className="w-7 h-7 rounded-lg bg-success/15 text-success flex items-center justify-center">
                           <Wallet size={15} />
                         </div>
                         <div>
@@ -118,7 +118,7 @@ export default function PaymentModal({
                             <span className="text-xs font-semibold text-foreground">
                               Use Wallet Balance
                             </span>
-                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-success/10 text-success border border-success/20">
                               ₹{availableWallet.toFixed(2)} Available
                             </span>
                           </div>
@@ -140,28 +140,28 @@ export default function PaymentModal({
                         }}
                         className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200 ease-in-out focus:outline-none ${
                           useWalletWithUpi
-                            ? "bg-emerald-500"
+                            ? "bg-success"
                             : "bg-muted-foreground/30 hover:bg-muted-foreground/40"
                         }`}
                         role="switch"
                         aria-checked={useWalletWithUpi}
                       >
                         <span
-                          className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition duration-200 ease-in-out flex items-center justify-center ${
+                          className={`inline-block h-4 w-4 transform rounded-full bg-background shadow transition duration-200 ease-in-out flex items-center justify-center ${
                             useWalletWithUpi ? "translate-x-6" : "translate-x-1"
                           }`}
                         >
                           {useWalletWithUpi && (
-                            <Check size={10} className="text-emerald-700 stroke-[3]" />
+                            <Check size={10} className="text-success stroke-[3]" />
                           )}
                         </span>
                       </button>
                     </div>
 
                     {useWalletWithUpi && (
-                      <div className="flex items-center justify-between text-[11px] px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-500">
+                      <div className="flex items-center justify-between text-[11px] px-3 py-1.5 rounded-lg bg-success/10 border border-success/20 text-success">
                         <div className="flex items-center gap-1.5">
-                          <Sparkles size={12} className="text-emerald-500" />
+                          <Sparkles size={12} className="text-success" />
                           <span>Split Payment Applied</span>
                         </div>
                         <span className="font-semibold">
@@ -212,7 +212,7 @@ export default function PaymentModal({
                 ) : walletBalance !== null ? (
                   <span
                     className={`text-xs font-bold ${
-                      walletBalance < totalAmount ? "text-destructive" : "text-emerald-500"
+                      walletBalance < totalAmount ? "text-destructive" : "text-success"
                     }`}
                   >
                     Bal: ₹{walletBalance.toFixed(2)}
@@ -257,7 +257,7 @@ export default function PaymentModal({
             </div>
 
             {selectedMethod === "upi" && useWalletWithUpi && walletDeduction > 0 && (
-              <div className="flex justify-between text-emerald-500 pt-1 font-medium">
+              <div className="flex justify-between text-success pt-1 font-medium">
                 <span className="flex items-center gap-1">
                   <Wallet size={13} />
                   <span>Wallet Balance Applied</span>
@@ -273,7 +273,7 @@ export default function PaymentModal({
                     ? "Payable via UPI"
                     : "Final Amount"}
                 </span>
-                <div className="flex items-center gap-1 text-[10px] text-emerald-500 font-bold uppercase tracking-wider mt-0.5">
+                <div className="flex items-center gap-1 text-[10px] text-success font-bold uppercase tracking-wider mt-0.5">
                   <ShieldCheck size={12} />
                   <span>Secure Transaction</span>
                 </div>

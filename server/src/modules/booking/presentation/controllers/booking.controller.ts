@@ -64,11 +64,14 @@ export class BookingController {
 
     const query = getBookingListQuerySchema.parse(req.query)
     const search = query.q || query.search
+    const isWalkIn =
+      query.bookingType === "WALK_IN" ? true : query.bookingType === "ONLINE" ? false : undefined
     const result = await this.getUserBookingsUseCase.execute(
       userId,
       {
         ...query,
         search,
+        isWalkIn,
         status: query.status ? (query.status as BookingStatus) : undefined,
       },
       role,

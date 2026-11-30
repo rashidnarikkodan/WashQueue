@@ -219,7 +219,7 @@ export default function PricingConfigurationForm({
       </div>
 
       {formError && (
-        <div className="p-4 rounded-2xl border border-red-500/30 bg-red-500/10 text-red-400 text-sm font-semibold flex items-center gap-2">
+        <div className="p-4 rounded-2xl border border-destructive/30 bg-destructive/10 text-destructive text-sm font-semibold flex items-center gap-2">
           <span>{formError}</span>
         </div>
       )}
@@ -253,7 +253,7 @@ export default function PricingConfigurationForm({
                   <span
                     className={`ml-2 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
                       isActive
-                        ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
+                        ? "bg-success/10 text-success border border-success/20"
                         : "bg-muted text-muted-foreground border border-border"
                     }`}
                   >
@@ -366,7 +366,7 @@ export default function PricingConfigurationForm({
             <button
               type="button"
               onClick={onCancel}
-              className="px-6 py-2.5 rounded-xl border border-red-500/20 text-red-500 hover:bg-red-500/10 text-sm font-bold transition-all cursor-pointer"
+              className="px-6 py-2.5 rounded-xl border border-destructive/20 text-destructive hover:bg-destructive/10 text-sm font-bold transition-all cursor-pointer"
             >
               Cancel
             </button>

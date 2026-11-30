@@ -198,7 +198,7 @@ export default function CategoryModal({ isOpen, onClose, onSave, category }: Cat
 
         <form onSubmit={handleSubmit} className="space-y-4 text-left">
           {error && (
-            <div className="p-3 text-xs bg-red-500/10 border border-red-500/20 text-red-400 rounded-xl">
+            <div className="p-3 text-xs bg-destructive/10 border border-destructive/20 text-destructive rounded-xl">
               {error}
             </div>
           )}
@@ -241,12 +241,12 @@ export default function CategoryModal({ isOpen, onClose, onSave, category }: Cat
               rows={3}
               className={`w-full bg-muted/40 border text-foreground rounded-xl px-4 py-2.5 text-sm outline-none transition-colors disabled:opacity-50 resize-none ${
                 errors.description
-                  ? "border-red-500/80 focus:border-red-500"
+                  ? "border-destructive/80 focus:border-destructive"
                   : "border-border/80 focus:border-primary/50"
               }`}
             />
             {errors.description && (
-              <span className="text-[11px] text-red-400 font-medium pl-1 text-left block">
+              <span className="text-[11px] text-destructive font-medium pl-1 text-left block">
                 {errors.description}
               </span>
             )}

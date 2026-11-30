@@ -33,7 +33,7 @@ export default function ComplaintCard({
     <div className="p-6 sm:p-7 rounded-3xl bg-card border border-border shadow-xl space-y-4 text-left">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border/60 pb-3.5">
         <div className="flex items-center gap-3">
-          <div className="p-2 rounded-xl bg-red-500/10 text-red-400 border border-red-500/20 shrink-0">
+          <div className="p-2 rounded-xl bg-destructive/10 text-destructive border border-destructive/20 shrink-0">
             <AlertCircle className="w-5 h-5" />
           </div>
           <div>

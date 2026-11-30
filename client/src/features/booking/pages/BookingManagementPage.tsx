@@ -1,6 +1,6 @@
 import { useMemo } from "react"
 import { useNavigate } from "react-router-dom"
-import { RefreshCw } from "lucide-react"
+import RefreshButton from "@/shared/components/ui/RefreshButton"
 import Breadcrumbs from "@/shared/components/ui/Breadcrumbs"
 import { DataTable, DataTableToolbar } from "@/shared/components/data-table"
 import { StatsHUD, type StatItem } from "@/shared/components/stats"
@@ -27,6 +27,7 @@ export default function BookingManagementPage({ role = ROLE.MANAGER }: BookingMa
     activeTab,
     selectedStationId,
     dateFilter,
+    bookingType,
     ownerStations,
     page,
     pagination,
@@ -54,8 +55,8 @@ export default function BookingManagementPage({ role = ROLE.MANAGER }: BookingMa
       (b) => b.status === BOOKING_STATUS.COMPLETED
     ).length
     const totalRevenue = filteredBookings
-      .filter((b) => b.status === BOOKING_STATUS.COMPLETED)
-      .reduce((sum, b) => sum + (b.amount || 0), 0)
+      .filter((b) => b.paymentStatus === "PAID" || b.paymentStatus === "REFUNDED")
+      .reduce((sum, b) => sum + Math.max(0, (b.amount || 0) - (b.refundAmount || 0)), 0)
 
     if (isManager) {
       return [
@@ -109,7 +110,7 @@ export default function BookingManagementPage({ role = ROLE.MANAGER }: BookingMa
         {
           label: "Gross Revenue",
           value: `₹${totalRevenue.toLocaleString("en-IN")}`,
-          subtext: "From completed bookings",
+          subtext: "Retained revenue (net of refunds)",
           color: "indigo",
         },
       ]
@@ -221,8 +222,20 @@ export default function BookingManagementPage({ role = ROLE.MANAGER }: BookingMa
       ],
     })
 
+    filters.push({
+      id: "bookingType",
+      label: "Booking Type",
+      value: bookingType,
+      onChange: (val: string) => updateParams({ bookingType: val, page: 1 }),
+      options: [
+        { label: "All Types", value: "ALL" },
+        { label: "Walk-in Bookings", value: "WALK_IN" },
+        { label: "Online Bookings", value: "ONLINE" },
+      ],
+    })
+
     return filters
-  }, [isOwner, ownerStations, selectedStationId, dateFilter, updateParams])
+  }, [isOwner, ownerStations, selectedStationId, dateFilter, bookingType, updateParams])
 
   const toggleFilters = useMemo(() => {
     return [
@@ -258,23 +271,12 @@ export default function BookingManagementPage({ role = ROLE.MANAGER }: BookingMa
         </div>
 
         <div className="flex flex-wrap items-center gap-2 sm:gap-3 shrink-0">
-          <button
-            type="button"
-            onClick={handleRefresh}
-            className="px-3 py-2 sm:px-4 sm:py-2.5 rounded-lg sm:rounded-xl border border-border bg-card text-foreground hover:bg-muted font-bold text-xs sm:text-sm flex items-center gap-1.5 sm:gap-2 transition-all shadow-xs cursor-pointer"
-            title="Refresh list"
-          >
-            <RefreshCw
-              size={14}
-              className={isLoading ? "animate-spin text-primary" : "text-primary"}
-            />
-            <span>Refresh</span>
-          </button>
+          <RefreshButton onClick={handleRefresh} isRefreshing={isLoading} label="Refresh list" />
         </div>
       </div>
 
       {error && (
-        <div className="p-3 sm:p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs sm:text-sm font-semibold flex items-center justify-between">
+        <div className="p-3 sm:p-4 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs sm:text-sm font-semibold flex items-center justify-between">
           <span>{error}</span>
           <button onClick={handleRefresh} className="underline hover:opacity-80 text-xs">
             Retry

@@ -119,10 +119,10 @@ export default function CaseSummaryCard({
           <span
             className={`font-black uppercase tracking-wider ${
               issue.priority === IssuePriority.CRITICAL
-                ? "text-red-400"
+                ? "text-destructive"
                 : issue.priority === IssuePriority.HIGH
-                  ? "text-orange-400"
-                  : "text-amber-400"
+                  ? "text-warning"
+                  : "text-warning"
             }`}
           >
             {issue.priority || "Medium"}
@@ -139,12 +139,12 @@ export default function CaseSummaryCard({
           <div className="pt-2 space-y-2 border-t border-border/60">
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground flex items-center gap-1">
-                <Clock className="w-3 h-3 text-amber-400" />
+                <Clock className="w-3 h-3 text-warning" />
                 SLA TARGET ({targetSlaHours}h)
               </span>
               <span
                 className={`font-mono font-bold text-xs ${
-                  isSlaBreached ? "text-red-400" : "text-amber-400"
+                  isSlaBreached ? "text-destructive" : "text-warning"
                 }`}
               >
                 {formatSlaRemaining()}
@@ -155,10 +155,10 @@ export default function CaseSummaryCard({
               <div
                 className={`h-full rounded-full transition-all duration-500 ${
                   isSlaBreached
-                    ? "bg-red-500"
+                    ? "bg-destructive"
                     : slaProgressPercent > 80
-                      ? "bg-orange-500"
-                      : "bg-emerald-500"
+                      ? "bg-warning"
+                      : "bg-success"
                 }`}
                 style={{ width: `${slaProgressPercent}%` }}
               />
@@ -187,7 +187,7 @@ export default function CaseSummaryCard({
             className="w-full p-3 rounded-xl bg-muted/40 hover:bg-muted text-foreground text-xs font-semibold flex items-center justify-between transition-colors border border-border/40 cursor-pointer"
           >
             <div className="flex items-center gap-2">
-              <Phone className="w-4 h-4 text-emerald-400" />
+              <Phone className="w-4 h-4 text-success" />
               <span>Call Customer ({issue.customerDetails.phone})</span>
             </div>
             <span className="text-muted-foreground">→</span>
@@ -200,7 +200,7 @@ export default function CaseSummaryCard({
           className="w-full p-3 rounded-xl bg-muted/40 hover:bg-muted text-foreground text-xs font-semibold flex items-center justify-between transition-colors border border-border/40 cursor-pointer"
         >
           <div className="flex items-center gap-2">
-            <Printer className="w-4 h-4 text-slate-400" />
+            <Printer className="w-4 h-4 text-muted-foreground" />
             <span>Print Case Report</span>
           </div>
           <span className="text-muted-foreground">→</span>

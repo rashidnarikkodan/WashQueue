@@ -190,18 +190,16 @@ export default function WalletLoyaltySection() {
                     Loyalty Points
                   </span>
                   <span className="text-xl font-extrabold text-foreground flex items-center gap-1.5">
-                    <ShieldCheck className="h-4 w-4 text-emerald-400" />
+                    <ShieldCheck className="h-4 w-4 text-success" />
                     <span>{loyaltyPoints.toLocaleString()} WQ</span>
                   </span>
                 </div>
-                <span className="text-xs font-bold text-emerald-400">
-                  {tierProgress}% to Platinum
-                </span>
+                <span className="text-xs font-bold text-success">{tierProgress}% to Platinum</span>
               </div>
 
               <div className="h-3.5 bg-muted rounded-full overflow-hidden relative border border-border">
                 <div
-                  className="h-full bg-gradient-to-r from-emerald-400 to-primary transition-all duration-700"
+                  className="h-full bg-gradient-to-r from-success to-primary transition-all duration-700"
                   style={{ width: `${tierProgress}%` }}
                 />
               </div>
@@ -252,7 +250,7 @@ export default function WalletLoyaltySection() {
                 className="w-full flex justify-between items-center p-3 rounded-2xl bg-card/50 border border-border/50 hover:bg-muted/50 transition-colors text-left cursor-pointer"
               >
                 <div className="flex items-center gap-2.5">
-                  <MessageSquare size={16} className="text-emerald-400 shrink-0" />
+                  <MessageSquare size={16} className="text-success shrink-0" />
                   <span className="text-xs md:text-sm font-bold text-foreground">
                     Raise Support
                   </span>

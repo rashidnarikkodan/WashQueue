@@ -45,7 +45,7 @@ export default function CustomerMiniProfile({ customer }: CustomerMiniProfilePro
               href={`tel:${customer.phone.replace(/\s+/g, "")}`}
               className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors truncate"
             >
-              <Phone className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              <Phone className="w-3.5 h-3.5 text-success shrink-0" />
               <span>{customer.phone}</span>
             </a>
           )}

@@ -110,23 +110,27 @@ export default function RescheduleModal({
   const todayIso = new Date().toISOString().split("T")[0]
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-      <div className="w-full max-w-2xl bg-card text-card-foreground border border-border rounded-3xl shadow-2xl backdrop-blur-xl overflow-hidden animate-in zoom-in-95 my-8 text-left">
-        <div className="flex items-center justify-between p-6 sm:p-8 pb-4 border-b border-border relative">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-primary/15 text-primary flex items-center justify-center border border-primary/20 shrink-0">
-              <CalendarClock className="w-6 h-6" />
+    <div
+      className="fixed inset-0 z-[120] bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-2 sm:p-4 overscroll-contain"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div className="w-full max-w-2xl max-h-[92dvh] sm:max-h-[88dvh] bg-card text-card-foreground border border-border rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 text-left">
+        <div className="shrink-0 flex items-center justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-5 border-b border-border">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-primary/15 text-primary flex items-center justify-center border border-primary/20 shrink-0">
+              <CalendarClock className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-xl sm:text-2xl font-black text-foreground tracking-tight">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-lg sm:text-xl font-black text-foreground tracking-tight">
                   Reschedule Booking
                 </h2>
-                <span className="px-2 py-0.5 rounded-md bg-primary/10 text-primary border border-primary/20 text-[10px] font-black uppercase">
+                <span className="px-2 py-0.5 rounded-md bg-primary/10 text-primary border border-primary/20 text-[10px] font-black uppercase shrink-0">
                   {rescheduleCount}/2 Used
                 </span>
               </div>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-muted-foreground truncate">
                 Booking #{booking.bookingNumber} • {booking.stationDetails?.name || "Station"}
               </p>
             </div>
@@ -135,13 +139,14 @@ export default function RescheduleModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition-all cursor-pointer"
+            aria-label="Close reschedule modal"
+            className="p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition-all cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="p-6 sm:p-8 space-y-6 max-h-[75vh] overflow-y-auto">
+        <div className="flex-1 min-h-0 p-4 sm:p-6 space-y-5 overflow-y-auto overscroll-contain">
           <div className="p-4 rounded-2xl bg-muted/40 border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-0.5">
               <span className="text-[10px] font-black uppercase text-muted-foreground tracking-widest block">
@@ -156,7 +161,7 @@ export default function RescheduleModal({
               </div>
             </div>
 
-            <span className="self-start sm:self-auto px-3 py-1 rounded-full text-[10px] font-black uppercase bg-amber-500/15 text-amber-500 border border-amber-500/30">
+            <span className="self-start sm:self-auto px-3 py-1 rounded-full text-[10px] font-black uppercase bg-warning/15 text-warning border border-warning/30">
               {booking.status}
             </span>
           </div>
@@ -237,9 +242,9 @@ export default function RescheduleModal({
 
                   if (isSelected) {
                     cardStyle =
-                      "border-2 border-emerald-500 bg-emerald-500/10 shadow-lg shadow-emerald-500/10 scale-[1.01] cursor-pointer"
-                    timeStyle = "text-emerald-500 font-bold"
-                    subStyle = "text-emerald-500/90 font-medium"
+                      "border-2 border-success bg-success/10 shadow-lg shadow-success/10 scale-[1.01] cursor-pointer"
+                    timeStyle = "text-success font-bold"
+                    subStyle = "text-success/90 font-medium"
                   } else if (isCurrent) {
                     cardStyle =
                       "border-primary/40 bg-primary/10 opacity-70 cursor-not-allowed pointer-events-none"
@@ -257,9 +262,9 @@ export default function RescheduleModal({
                     subStyle = "text-destructive font-bold"
                   } else if (isLimited) {
                     cardStyle =
-                      "border-amber-500/30 bg-amber-500/5 hover:border-amber-500/60 cursor-pointer shadow-xs"
+                      "border-warning/30 bg-warning/5 hover:border-warning/60 cursor-pointer shadow-xs"
                     timeStyle = "text-foreground font-bold"
-                    subStyle = "text-amber-500 font-bold"
+                    subStyle = "text-warning font-bold"
                   }
 
                   return (
@@ -287,7 +292,7 @@ export default function RescheduleModal({
                       </div>
 
                       {isSelected ? (
-                        <div className="w-5 h-5 rounded-full bg-emerald-500 text-primary-foreground flex items-center justify-center shrink-0">
+                        <div className="w-5 h-5 rounded-full bg-success text-success-foreground flex items-center justify-center shrink-0">
                           <Check size={13} className="stroke-[3]" />
                         </div>
                       ) : isPast ? (
@@ -295,7 +300,7 @@ export default function RescheduleModal({
                       ) : isFull ? (
                         <Ban size={15} className="text-destructive shrink-0" />
                       ) : isLimited ? (
-                        <AlertCircle size={15} className="text-amber-500 shrink-0" />
+                        <AlertCircle size={15} className="text-warning shrink-0" />
                       ) : null}
                     </div>
                   )
@@ -305,21 +310,21 @@ export default function RescheduleModal({
           </div>
 
           {selectedSlot && !isSameAsCurrentSlot && (
-            <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-between gap-3">
+            <div className="p-4 rounded-2xl bg-success/10 border border-success/20 flex items-center justify-between gap-3">
               <div className="space-y-0.5">
-                <span className="text-[10px] font-black uppercase text-emerald-500 tracking-widest block">
+                <span className="text-[10px] font-black uppercase text-success tracking-widest block">
                   NEW TIME WINDOW PREVIEW
                 </span>
                 <p className="text-xs font-bold text-foreground">
                   {formattedDate} • {selectedSlot.timeWindow}
                 </p>
               </div>
-              <span className="text-xs font-bold text-emerald-500">Ready to update</span>
+              <span className="text-xs font-bold text-success">Ready to update</span>
             </div>
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-3 p-6 sm:p-8 pt-4 border-t border-border bg-muted/40">
+        <div className="shrink-0 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3 px-4 py-3.5 sm:px-6 sm:py-4 border-t border-border bg-muted/40">
           <button
             type="button"
             onClick={onClose}

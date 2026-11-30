@@ -116,7 +116,7 @@ export function BookingQueuePanel({
                     : item.status === "STALLED"
                       ? "bg-destructive/5 border-destructive/30 hover:border-destructive/60"
                       : item.status === "IN_SERVICE"
-                        ? "bg-amber-500/5 border-amber-500/30 hover:border-amber-500/60"
+                        ? "bg-warning/5 border-warning/30 hover:border-warning/60"
                         : "bg-card/60 border-border hover:border-border/80"
                 }`}
               >
@@ -129,10 +129,10 @@ export function BookingQueuePanel({
                       item.status === "STALLED"
                         ? "bg-destructive/15 text-destructive border border-destructive/30"
                         : item.status === "IN_SERVICE"
-                          ? "bg-amber-500/15 text-amber-400 border border-amber-500/30"
+                          ? "bg-warning/15 text-warning border border-warning/30"
                           : item.status === "CHECKED_IN" || item.status === "CHECK_IN"
-                            ? "bg-blue-500/15 text-blue-400 border border-blue-500/30"
-                            : "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
+                            ? "bg-info/15 text-info border border-info/30"
+                            : "bg-success/15 text-success border border-success/30"
                     }`}
                   >
                     {item.status.replace("_", " ")}
@@ -164,8 +164,8 @@ export function BookingQueuePanel({
                 {queueMeta ? (
                   <div className="flex items-center gap-3 text-[10px] font-bold text-muted-foreground pt-1 border-t border-border/60">
                     {queueMeta.isBayActive ? (
-                      <span className="text-amber-400 flex items-center gap-1">
-                        <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-ping" />
+                      <span className="text-warning flex items-center gap-1">
+                        <span className="h-1.5 w-1.5 rounded-full bg-warning animate-ping" />
                         Bay {queueMeta.assignedBayNumber ?? "1"} • In Service
                       </span>
                     ) : (

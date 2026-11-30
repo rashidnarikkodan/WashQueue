@@ -4,7 +4,6 @@ import {
   CheckCircle,
   Clock,
   AlertTriangle,
-  RefreshCw,
   Eye,
   TrendingUp,
   RotateCcw,
@@ -12,6 +11,7 @@ import {
   ShieldAlert,
   ShieldCheck,
 } from "lucide-react"
+import RefreshButton from "@/shared/components/ui/RefreshButton"
 import { toast } from "sonner"
 import Breadcrumbs from "@/shared/components/ui/Breadcrumbs"
 import PromptModal from "@/shared/components/ui/PromptModal"
@@ -36,10 +36,10 @@ import {
 
 const SETTLEMENT_TABS: TabConfig[] = [
   { id: "ALL", label: "All Settlements" },
-  { id: "PENDING", label: "Pending", activeColor: "border-amber-500 text-amber-500" },
-  { id: "HELD", label: "Held", activeColor: "border-purple-500 text-purple-500" },
-  { id: "PROCESSED", label: "Processed", activeColor: "border-emerald-500 text-emerald-500" },
-  { id: "FAILED", label: "Failed", activeColor: "border-rose-500 text-rose-500" },
+  { id: "PENDING", label: "Pending", activeColor: "border-warning text-warning" },
+  { id: "HELD", label: "Held", activeColor: "border-info text-info" },
+  { id: "PROCESSED", label: "Processed", activeColor: "border-success text-success" },
+  { id: "FAILED", label: "Failed", activeColor: "border-destructive text-destructive" },
 ]
 
 const HOLDABLE_STATUSES = new Set(["PENDING", "PROCESSING", "FAILED"])
@@ -334,7 +334,7 @@ export default function AdminSettlementMonitoring() {
       id: "stationSettlementAmount",
       header: "Net Settlement",
       cell: (s) => (
-        <span className="font-bold text-emerald-500 whitespace-nowrap">
+        <span className="font-bold text-success whitespace-nowrap">
           ₹{s.stationSettlementAmount.toFixed(2)}
         </span>
       ),
@@ -374,7 +374,7 @@ export default function AdminSettlementMonitoring() {
             <button
               onClick={() => setHoldTarget(s)}
               title="Hold this settlement"
-              className="p-1.5 text-xs font-bold text-purple-500 hover:bg-purple-500/10 rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
+              className="p-1.5 text-xs font-bold text-info hover:bg-info/10 rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
             >
               <ShieldAlert className="w-3.5 h-3.5" />
               Hold
@@ -384,7 +384,7 @@ export default function AdminSettlementMonitoring() {
             <button
               onClick={() => setReleaseTarget(s)}
               title="Release hold and resume processing"
-              className="p-1.5 text-xs font-bold text-emerald-500 hover:bg-emerald-500/10 rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
+              className="p-1.5 text-xs font-bold text-success hover:bg-success/10 rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
             >
               <ShieldCheck className="w-3.5 h-3.5" />
               Release
@@ -426,18 +426,11 @@ export default function AdminSettlementMonitoring() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">
-          <button
-            type="button"
+          <RefreshButton
             onClick={handleRefresh}
-            className="px-4 py-2.5 rounded-xl border border-border bg-card text-foreground hover:bg-muted font-bold text-xs sm:text-sm flex items-center gap-2 transition-all shadow-xs cursor-pointer"
-            title="Refresh metrics and records"
-          >
-            <RefreshCw
-              size={15}
-              className={isLoading ? "animate-spin text-primary" : "text-primary"}
-            />
-            <span>Refresh</span>
-          </button>
+            isRefreshing={isLoading}
+            label="Refresh metrics and records"
+          />
         </div>
       </div>
 

@@ -25,24 +25,24 @@ export interface StatsHUDProps {
 
 const VARIANT_CONFIG: Record<StatVariant, { text: string; bg: string }> = {
   amber: {
-    text: "text-amber-500",
-    bg: "bg-amber-500/10 text-amber-500",
+    text: "text-warning",
+    bg: "bg-warning/10 text-warning",
   },
   emerald: {
-    text: "text-emerald-500",
-    bg: "bg-emerald-500/10 text-emerald-500",
+    text: "text-success",
+    bg: "bg-success/10 text-success",
   },
   red: {
-    text: "text-red-500",
-    bg: "bg-red-500/10 text-red-500",
+    text: "text-destructive",
+    bg: "bg-destructive/10 text-destructive",
   },
   rose: {
-    text: "text-rose-500",
-    bg: "bg-rose-500/10 text-rose-500",
+    text: "text-destructive",
+    bg: "bg-destructive/10 text-destructive",
   },
   blue: {
-    text: "text-blue-500",
-    bg: "bg-blue-500/10 text-blue-500",
+    text: "text-info",
+    bg: "bg-info/10 text-info",
   },
   primary: {
     text: "text-primary",

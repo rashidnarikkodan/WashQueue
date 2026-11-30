@@ -1,5 +1,6 @@
 import { themes, type ThemeKey } from "@/shared/constants/themes.const"
 import { applyTheme } from "@/shared/utils/theme"
+import { Check } from "lucide-react"
 
 interface ThemeSelectorProps {
   selectedTheme: ThemeKey
@@ -8,7 +9,7 @@ interface ThemeSelectorProps {
 
 export function ThemeSelector({ selectedTheme, onSelect }: ThemeSelectorProps) {
   return (
-    <div className="grid grid-cols-3 gap-1.5">
+    <div className="grid grid-cols-3 gap-y-6 gap-x-3">
       {(Object.entries(themes) as [ThemeKey, (typeof themes)[ThemeKey]][]).map(([key, theme]) => {
         const isSelected = selectedTheme === key
 
@@ -20,19 +21,35 @@ export function ThemeSelector({ selectedTheme, onSelect }: ThemeSelectorProps) {
               applyTheme(key)
               onSelect(key)
             }}
-            className={`flex items-center gap-1.5 rounded-xl border px-2 py-1.5 text-[11px] font-semibold transition-all cursor-pointer ${
-              isSelected
-                ? "border-primary bg-primary/10 text-foreground ring-1 ring-primary/30"
-                : "border-border/60 bg-background/60 text-muted-foreground hover:bg-muted/70 hover:text-foreground"
-            }`}
+            aria-label={theme.label}
+            aria-pressed={isSelected}
+            className="group flex flex-col items-center gap-2 cursor-pointer"
           >
             <span
-              className="w-3.5 h-3.5 rounded-full shrink-0 border border-black/10"
+              className={`
+                  flex h-16 w-16 items-center justify-center rounded-full
+                  transition-all duration-200
+                  group-hover:scale-105
+                  ${
+                    isSelected
+                      ? "ring-[3px] ring-primary ring-offset-[3px] ring-offset-card"
+                      : "border border-black/5"
+                  }
+                `}
               style={{
                 backgroundColor: `rgb(${theme.light.primary})`,
               }}
-            />
-            <span className="truncate">{theme.label}</span>
+            >
+              {isSelected && <Check className="h-6 w-6 text-white drop-shadow" />}
+            </span>
+
+            <span
+              className={`text-sm font-semibold transition-colors ${
+                isSelected ? "text-foreground" : "text-muted-foreground group-hover:text-foreground"
+              }`}
+            >
+              {theme.label}
+            </span>
           </button>
         )
       })}

@@ -27,13 +27,13 @@ function Rule({ ok, children }: { ok: boolean; children: React.ReactNode }) {
     <div className="flex items-center gap-2">
       <span
         className={`w-1.5 h-1.5 rounded-full transition-colors ${
-          ok ? "bg-emerald-400" : "bg-slate-600"
+          ok ? "bg-success" : "bg-muted-foreground/40"
         }`}
       />
 
       <span
         className={`transition-colors ${
-          ok ? "text-emerald-400 font-semibold" : "text-muted-foreground"
+          ok ? "text-success font-semibold" : "text-muted-foreground"
         }`}
       >
         {children}

@@ -9,9 +9,9 @@ export default function ProductPreviewSection() {
 
           <div className="flex justify-between items-center mb-6 border-b border-border/60 pb-4">
             <div className="flex gap-2">
-              <span className="w-3 h-3 rounded-full bg-red-400/80" />
-              <span className="w-3 h-3 rounded-full bg-yellow-400/80" />
-              <span className="w-3 h-3 rounded-full bg-emerald-400/80" />
+              <span className="w-3 h-3 rounded-full bg-destructive/80" />
+              <span className="w-3 h-3 rounded-full bg-warning/80" />
+              <span className="w-3 h-3 rounded-full bg-success/80" />
             </div>
             <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">
               WASH_ENGINE_v4.2
@@ -42,7 +42,7 @@ export default function ProductPreviewSection() {
                 <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest block">
                   WAIT TIME
                 </span>
-                <span className="text-base font-extrabold text-emerald-400 block">~ 8 Min</span>
+                <span className="text-base font-extrabold text-success block">~ 8 Min</span>
               </div>
             </div>
           </div>
@@ -57,10 +57,10 @@ export default function ProductPreviewSection() {
                   Tesla Model 3 • Deep Polish
                 </p>
                 <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden mt-1.5 relative">
-                  <div className="h-full bg-emerald-400 rounded-full" style={{ width: "65%" }} />
+                  <div className="h-full bg-success rounded-full" style={{ width: "65%" }} />
                 </div>
               </div>
-              <span className="text-xs font-bold text-emerald-400">65%</span>
+              <span className="text-xs font-bold text-success">65%</span>
             </div>
           </div>
         </div>

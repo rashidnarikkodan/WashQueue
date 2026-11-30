@@ -61,7 +61,7 @@ export default function CloseIssueModal({
     >
       <div className="flex items-center justify-between px-6 py-5 border-b border-border bg-card">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-2xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          <div className="p-2.5 rounded-2xl bg-success/10 text-success border border-success/20">
             <CheckCircle2 className="w-5 h-5" />
           </div>
           <div>
@@ -111,7 +111,7 @@ export default function CloseIssueModal({
           <button
             type="submit"
             disabled={isSubmitting}
-            className="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs uppercase tracking-wider transition-all flex items-center gap-2 shadow-md cursor-pointer disabled:opacity-50"
+            className="px-6 py-2.5 rounded-xl bg-success hover:bg-success/90 text-success-foreground font-black text-xs uppercase tracking-wider transition-all flex items-center gap-2 shadow-md cursor-pointer disabled:opacity-50"
           >
             {isSubmitting ? (
               <>

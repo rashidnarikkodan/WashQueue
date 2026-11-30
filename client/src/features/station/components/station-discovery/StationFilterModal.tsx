@@ -554,7 +554,7 @@ export const StationFilterModal: React.FC<StationFilterModalProps> = ({
                         }`}
                       >
                         <div className="flex items-center gap-1.5">
-                          <Star className="w-4 h-4 fill-amber-500 text-amber-500" />
+                          <Star className="w-4 h-4 fill-warning text-warning" />
                           <span>{rate.label}</span>
                         </div>
 

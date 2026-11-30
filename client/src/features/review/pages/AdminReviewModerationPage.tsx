@@ -15,8 +15,8 @@ import {
   MessageSquareQuote,
   Loader2,
   ExternalLink,
-  RefreshCw,
 } from "lucide-react"
+import RefreshButton from "@/shared/components/ui/RefreshButton"
 import { toast } from "sonner"
 import Breadcrumbs from "@/shared/components/ui/Breadcrumbs"
 import ConfirmationModal from "@/shared/components/modals/ConfirmationModal"
@@ -40,8 +40,12 @@ import { APP_ROUTES } from "@/shared/constants/appRoutes.const"
 
 const REVIEW_TABS: TabConfig[] = [
   { id: "ALL", label: "All Reviews" },
-  { id: "FLAGGED", label: "Flagged for Moderation", activeColor: "border-rose-500 text-rose-500" },
-  { id: "LOW_RATED", label: "Low Rated (≤2★)", activeColor: "border-amber-500 text-amber-500" },
+  {
+    id: "FLAGGED",
+    label: "Flagged for Moderation",
+    activeColor: "border-destructive text-destructive",
+  },
+  { id: "LOW_RATED", label: "Low Rated (≤2★)", activeColor: "border-warning text-warning" },
 ]
 
 export default function AdminReviewModerationPage() {
@@ -295,8 +299,8 @@ export default function AdminReviewModerationPage() {
                   : tabFilter,
           })
         },
-        activeColor: "bg-rose-500/25 border border-rose-500/30",
-        thumbActiveColor: "bg-rose-400",
+        activeColor: "bg-destructive/25 border border-destructive/30",
+        thumbActiveColor: "bg-destructive",
       },
     ]
   }, [flaggedOnly, tabFilter, updateParams])
@@ -356,7 +360,7 @@ export default function AdminReviewModerationPage() {
                 <Star
                   key={star}
                   className={`w-3.5 h-3.5 ${
-                    star <= r.rating ? "fill-amber-400 text-amber-400" : "text-muted-foreground/30"
+                    star <= r.rating ? "fill-warning text-warning" : "text-muted-foreground/30"
                   }`}
                 />
               ))}
@@ -398,12 +402,12 @@ export default function AdminReviewModerationPage() {
         cell: (r) => (
           <div className="py-1">
             {r.isVisible !== false ? (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-success/10 text-success border border-success/20">
                 <Eye className="w-3 h-3" />
                 Public
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-rose-500/10 text-rose-500 border border-rose-500/20">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-destructive/10 text-destructive border border-destructive/20">
                 <EyeOff className="w-3 h-3" />
                 Hidden
               </span>
@@ -441,8 +445,8 @@ export default function AdminReviewModerationPage() {
                 title={r.isVisible !== false ? "Hide Review" : "Show Review"}
                 className={`p-1.5 rounded-lg transition-colors ${
                   r.isVisible !== false
-                    ? "text-amber-500 hover:bg-amber-500/10"
-                    : "text-emerald-500 hover:bg-emerald-500/10"
+                    ? "text-warning hover:bg-warning/10"
+                    : "text-success hover:bg-success/10"
                 }`}
               >
                 {isActing ? (
@@ -458,7 +462,7 @@ export default function AdminReviewModerationPage() {
                 <button
                   onClick={() => setDismissTarget(r)}
                   title="Dismiss Flag Reports"
-                  className="p-1.5 rounded-lg text-emerald-500 hover:bg-emerald-500/10 transition-colors"
+                  className="p-1.5 rounded-lg text-success hover:bg-success/10 transition-colors"
                 >
                   <ShieldCheck className="w-4 h-4" />
                 </button>
@@ -500,21 +504,13 @@ export default function AdminReviewModerationPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">
-          <button
-            type="button"
+          <RefreshButton
             onClick={() => {
               void fetchReviews()
             }}
-            disabled={isLoading}
-            className="px-4 py-2.5 rounded-xl border border-border bg-card text-foreground hover:bg-muted font-bold text-xs sm:text-sm flex items-center gap-2 transition-all shadow-xs cursor-pointer"
-            title="Refresh reviews"
-          >
-            <RefreshCw
-              size={15}
-              className={isLoading ? "animate-spin text-primary" : "text-primary"}
-            />
-            <span>Refresh</span>
-          </button>
+            isRefreshing={isLoading}
+            label="Refresh reviews"
+          />
         </div>
       </div>
 
@@ -528,7 +524,7 @@ export default function AdminReviewModerationPage() {
           <div className="p-5 rounded-2xl border border-border/80 bg-card/65 backdrop-blur-sm shadow-sm space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-amber-500" />
+                <Sparkles className="w-4 h-4 text-warning" />
                 Rating Distribution
               </h3>
               <span className="text-xs text-muted-foreground">
@@ -540,16 +536,12 @@ export default function AdminReviewModerationPage() {
               {(metrics.ratingBreakdown || []).map((rb) => (
                 <div key={rb.stars} className="flex items-center gap-3 text-xs">
                   <span className="w-12 font-medium text-muted-foreground flex items-center gap-1">
-                    {rb.stars} <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+                    {rb.stars} <Star className="w-3 h-3 fill-warning text-warning" />
                   </span>
                   <div className="flex-1 h-2 rounded-full bg-muted overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all duration-500 ${
-                        rb.stars >= 4
-                          ? "bg-amber-400"
-                          : rb.stars === 3
-                            ? "bg-blue-400"
-                            : "bg-rose-500"
+                        rb.stars >= 4 ? "bg-warning" : rb.stars === 3 ? "bg-info" : "bg-destructive"
                       }`}
                       style={{ width: `${rb.percentage}%` }}
                     />
@@ -613,17 +605,17 @@ export default function AdminReviewModerationPage() {
                         <p className="text-[11px] text-muted-foreground truncate">{st.location}</p>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        <span className="flex items-center gap-1 text-xs font-bold text-amber-500">
-                          <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                        <span className="flex items-center gap-1 text-xs font-bold text-warning">
+                          <Star className="w-3.5 h-3.5 fill-warning text-warning" />
                           {st.rating.toFixed(1)}
                         </span>
                         <span
                           className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                             st.performanceTag === "PEAK"
-                              ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
+                              ? "bg-success/10 text-success border border-success/20"
                               : st.performanceTag === "STABLE"
-                                ? "bg-blue-500/10 text-blue-500 border border-blue-500/20"
-                                : "bg-rose-500/10 text-rose-500 border border-rose-500/20"
+                                ? "bg-info/10 text-info border border-info/20"
+                                : "bg-destructive/10 text-destructive border border-destructive/20"
                           }`}
                         >
                           {st.performanceTag}
@@ -706,8 +698,8 @@ export default function AdminReviewModerationPage() {
               </div>
               <div>
                 <span className="text-muted-foreground">Rating:</span>
-                <p className="font-semibold text-amber-500 mt-0.5 flex items-center gap-1">
-                  <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                <p className="font-semibold text-warning mt-0.5 flex items-center gap-1">
+                  <Star className="w-3.5 h-3.5 fill-warning text-warning" />
                   {selectedReview.rating} / 5
                 </p>
               </div>
@@ -741,10 +733,10 @@ export default function AdminReviewModerationPage() {
                 onClick={() => {
                   handleToggleVisibility(selectedReview)
                 }}
-                className={`px-4 py-2 rounded-xl text-xs font-semibold text-white shadow-sm transition-colors ${
+                className={`px-4 py-2 rounded-xl text-xs font-semibold shadow-sm transition-colors ${
                   selectedReview.isVisible !== false
-                    ? "bg-amber-600 hover:bg-amber-500"
-                    : "bg-emerald-600 hover:bg-emerald-500"
+                    ? "bg-warning hover:bg-warning/90 text-warning-foreground"
+                    : "bg-success hover:bg-success/90 text-success-foreground"
                 }`}
               >
                 {selectedReview.isVisible !== false ? "Hide Review" : "Show Review"}

@@ -85,8 +85,8 @@ export default function BookmarksPage() {
         )}
 
         {!isLoading && error && (
-          <div className="flex flex-col items-center justify-center py-16 px-4 bg-red-500/10 border border-red-500/20 rounded-3xl text-center">
-            <p className="text-red-400 font-semibold text-sm mb-4">{error}</p>
+          <div className="flex flex-col items-center justify-center py-16 px-4 bg-destructive/10 border border-destructive/20 rounded-3xl text-center">
+            <p className="text-destructive font-semibold text-sm mb-4">{error}</p>
             <button
               onClick={() => {
                 setIsLoading(true)

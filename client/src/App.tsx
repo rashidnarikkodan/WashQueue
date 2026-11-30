@@ -6,6 +6,8 @@ import { useAuthStore } from "./features/auth/store/auth.store"
 import { useEffect } from "react"
 import { authApi } from "./shared/apis/auth.api"
 import { TOASTER } from "./shared/constants/toaster.const"
+import { RateExperienceModal } from "./features/review/components/RateExperienceModal"
+import { AccentColorModal } from "./shared/components/modals/AccentColorModal"
 
 function App() {
   useEffect(() => {
@@ -22,10 +24,15 @@ function App() {
   return (
     <ThemeProvider>
       <RouterProvider router={router} />
+      <RateExperienceModal />
+      <AccentColorModal />
       <Toaster
+        className="toaster group"
         position={TOASTER.POSITION}
         theme={TOASTER.THEME}
         duration={TOASTER.DURATION}
+        gap={10}
+        visibleToasts={4}
         closeButton
         toastOptions={{
           classNames: TOASTER.CLASS_NAMES,

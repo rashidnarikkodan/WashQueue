@@ -339,7 +339,7 @@ export function StationSidebarCard({
                     <span
                       className={`font-bold px-2.5 py-1 rounded border text-xs ${
                         group.isClosed
-                          ? "bg-red-500/10 text-red-400 border-red-500/20"
+                          ? "bg-destructive/10 text-destructive border-destructive/20"
                           : "bg-background text-foreground border-border font-mono"
                       }`}
                     >

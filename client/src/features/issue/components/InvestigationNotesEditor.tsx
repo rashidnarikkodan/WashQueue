@@ -34,7 +34,7 @@ export default function InvestigationNotesEditor({
         </span>
 
         {isDirty && !readOnly && (
-          <span className="text-[10px] font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
+          <span className="text-[10px] font-bold text-warning bg-warning/10 px-2 py-0.5 rounded-full border border-warning/20">
             Unsaved changes
           </span>
         )}
@@ -78,7 +78,7 @@ export default function InvestigationNotesEditor({
                 </>
               ) : (
                 <>
-                  <Check className="w-3.5 h-3.5 text-emerald-400" />
+                  <Check className="w-3.5 h-3.5 text-success" />
                   <span>Notes Saved</span>
                 </>
               )}

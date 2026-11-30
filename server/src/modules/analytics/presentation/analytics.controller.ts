@@ -1,5 +1,5 @@
 import { Response } from "express"
-import { DateRange } from "../domain/types/analytics.types"
+import { DateRange, OwnerStationSortBy } from "../domain/types/analytics.types"
 import { AuthenticatedRequest } from "@/shared/infrastructure/http/middleware/authenticate"
 import {
   IGetAdminDashboardUseCase,
@@ -46,6 +46,16 @@ export class AnalyticsController {
     const month = req.query.month ? Number(req.query.month) : undefined
     const startDate = req.query.startDate ? new Date(req.query.startDate as string) : undefined
     const endDate = req.query.endDate ? new Date(req.query.endDate as string) : undefined
+    const validSorts: OwnerStationSortBy[] = [
+      "HIGHEST_REVENUE",
+      "LOWEST_REVENUE",
+      "MOST_BOOKINGS",
+      "HIGHEST_COMPLETED",
+      "BEST_PERFORMING",
+    ]
+    const rawSort = req.query.sortBy as OwnerStationSortBy | undefined
+    const sortBy: OwnerStationSortBy =
+      rawSort && validSorts.includes(rawSort) ? rawSort : "HIGHEST_REVENUE"
     const data = await this.getOwnerDashboardUseCase.execute(
       ownerId,
       range,
@@ -53,7 +63,8 @@ export class AnalyticsController {
       year,
       month,
       startDate,
-      endDate
+      endDate,
+      sortBy
     )
     success(
       res,

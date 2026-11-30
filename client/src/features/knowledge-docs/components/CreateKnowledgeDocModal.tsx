@@ -104,7 +104,7 @@ export const CreateKnowledgeDocModal: React.FC<CreateKnowledgeDocModalProps> = (
         <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto flex-1">
           <div>
             <label className="block text-xs font-semibold text-foreground mb-1.5">
-              Document Title <span className="text-rose-500">*</span>
+              Document Title <span className="text-destructive">*</span>
             </label>
             <input
               type="text"
@@ -148,7 +148,7 @@ export const CreateKnowledgeDocModal: React.FC<CreateKnowledgeDocModalProps> = (
 
           <div>
             <label className="block text-xs font-semibold text-foreground mb-1.5">
-              Knowledge Content (Markdown / Text) <span className="text-rose-500">*</span>
+              Knowledge Content (Markdown / Text) <span className="text-destructive">*</span>
             </label>
             <textarea
               required

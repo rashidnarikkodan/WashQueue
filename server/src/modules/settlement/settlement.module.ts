@@ -78,7 +78,9 @@ export const handlePayoutWebhookUseCase = new HandlePayoutWebhookUseCase(
   payoutRepository,
   settlementRepository,
   razorpayXPayoutProvider,
-  verifyRazorpayXWebhookSignature
+  verifyRazorpayXWebhookSignature,
+  ownerRepository,
+  notificationDispatcherService
 )
 
 // Controllers

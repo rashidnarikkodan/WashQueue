@@ -168,14 +168,14 @@ export function StationReviewsSection({
             <span className="text-5xl sm:text-6xl font-black text-foreground tracking-tight">
               {rating ? rating.toFixed(1) : "0.0"}
             </span>
-            <div className="flex items-center gap-1 text-amber-400">
+            <div className="flex items-center gap-1 text-warning">
               {[...Array(5)].map((_, i) => (
                 <Star
                   key={i}
                   size={20}
                   className={
                     i < Math.round(rating)
-                      ? "fill-amber-400 text-amber-400"
+                      ? "fill-warning text-warning"
                       : "text-muted-foreground/30 fill-transparent"
                   }
                 />
@@ -202,7 +202,7 @@ export function StationReviewsSection({
                 <div key={stars} className="flex items-center gap-3 text-xs">
                   <div className="flex items-center gap-1 w-8 shrink-0 font-bold text-foreground">
                     <span>{stars}</span>
-                    <Star size={12} className="fill-amber-400 text-amber-400" />
+                    <Star size={12} className="fill-warning text-warning" />
                   </div>
 
                   <div className="flex-1 h-2.5 rounded-full bg-muted overflow-hidden">
@@ -302,14 +302,14 @@ export function StationReviewsSection({
                     </div>
 
                     <div className="flex items-center gap-3 shrink-0">
-                      <div className="flex items-center gap-0.5 text-amber-400">
+                      <div className="flex items-center gap-0.5 text-warning">
                         {[...Array(5)].map((_, i) => (
                           <Star
                             key={i}
                             size={13}
                             className={
                               i < rev.rating
-                                ? "fill-amber-400 text-amber-400"
+                                ? "fill-warning text-warning"
                                 : "text-muted-foreground/25 fill-transparent"
                             }
                           />
@@ -324,13 +324,13 @@ export function StationReviewsSection({
                         title={isReported ? "Already reported" : "Report this review"}
                         className={`p-1.5 rounded-lg text-xs transition-colors ${
                           isReported
-                            ? "text-rose-500 opacity-60 cursor-not-allowed"
-                            : "text-muted-foreground hover:text-rose-500 hover:bg-rose-500/10 cursor-pointer"
+                            ? "text-destructive opacity-60 cursor-not-allowed"
+                            : "text-muted-foreground hover:text-destructive hover:bg-destructive/10 cursor-pointer"
                         }`}
                       >
                         <Flag
                           size={13}
-                          className={isReported ? "fill-rose-500 text-rose-500" : ""}
+                          className={isReported ? "fill-destructive text-destructive" : ""}
                         />
                       </button>
                     </div>

@@ -15,9 +15,8 @@ import { useTheme } from "next-themes"
 import { useShallow } from "zustand/react/shallow"
 import { useAuthStore } from "../../../features/auth/store/auth.store"
 import { ROLE, VIEW_MODE, type RoleType } from "../../constants/role.const"
-import { themes, type ThemeKey } from "../../constants/themes.const"
-import { getStoredTheme } from "../../utils/theme"
-import { ThemeSelector } from "../modals/ThemeSelector"
+import { themes } from "../../constants/themes.const"
+import { useAccentThemeStore } from "../../store/accent-theme.store"
 
 interface ProfileDropdownProps {
   currentRole: RoleType
@@ -25,8 +24,12 @@ interface ProfileDropdownProps {
 
 export default function ProfileDropdown({ currentRole }: ProfileDropdownProps) {
   const [isOpen, setIsOpen] = useState(false)
-  const [isAccentPickerOpen, setIsAccentPickerOpen] = useState(false)
-  const [selectedAccent, setSelectedAccent] = useState<ThemeKey>(() => getStoredTheme())
+  const { accentTheme: selectedAccent, openAccentModal } = useAccentThemeStore(
+    useShallow((s) => ({
+      accentTheme: s.accentTheme,
+      openAccentModal: s.openModal,
+    }))
+  )
   const containerRef = useRef<HTMLDivElement>(null)
   const navigate = useNavigate()
   const { user, logout, setActiveViewMode } = useAuthStore(
@@ -250,47 +253,39 @@ export default function ProfileDropdown({ currentRole }: ProfileDropdownProps) {
                 </div>
               </button>
 
-              <div className="space-y-1.5">
-                <button
-                  type="button"
-                  onClick={() => setIsAccentPickerOpen((prev) => !prev)}
-                  className="w-full flex items-center justify-between p-2 sm:p-2.5 rounded-xl hover:bg-muted/60 transition-colors group cursor-pointer"
-                >
-                  <div className="flex items-center gap-2.5 sm:gap-3">
-                    <div className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-lg sm:rounded-xl bg-muted text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary transition-colors shrink-0">
-                      <Palette className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
-                    </div>
-                    <div className="text-left">
-                      <span className="block text-xs font-bold text-foreground">Accent Color</span>
-                      <span className="block text-[10px] sm:text-[11px] text-muted-foreground">
-                        Personalize app highlight
-                      </span>
-                    </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsOpen(false)
+                  openAccentModal()
+                }}
+                className="w-full flex items-center justify-between p-2 sm:p-2.5 rounded-xl hover:bg-muted/60 transition-colors group cursor-pointer"
+              >
+                <div className="flex items-center gap-2.5 sm:gap-3">
+                  <div className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-lg sm:rounded-xl bg-muted text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary transition-colors shrink-0">
+                    <Palette className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
                   </div>
-                  <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-muted border border-border/50 text-[10px] font-semibold text-muted-foreground group-hover:text-foreground">
-                    <span
-                      className="w-2.5 h-2.5 rounded-full shrink-0"
-                      style={{
-                        backgroundColor: `rgb(${
-                          resolvedTheme === "dark"
-                            ? themes[selectedAccent].dark.primary
-                            : themes[selectedAccent].light.primary
-                        })`,
-                      }}
-                    />
-                    <span>{themes[selectedAccent].label}</span>
+                  <div className="text-left">
+                    <span className="block text-xs font-bold text-foreground">Accent Color</span>
+                    <span className="block text-[10px] sm:text-[11px] text-muted-foreground">
+                      Personalize app highlight
+                    </span>
                   </div>
-                </button>
-
-                {isAccentPickerOpen && (
-                  <div className="px-2 pb-1.5">
-                    <ThemeSelector
-                      selectedTheme={selectedAccent}
-                      onSelect={(themeKey) => setSelectedAccent(themeKey)}
-                    />
-                  </div>
-                )}
-              </div>
+                </div>
+                <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-muted border border-border/50 text-[10px] font-semibold text-muted-foreground group-hover:text-foreground">
+                  <span
+                    className="w-2.5 h-2.5 rounded-full shrink-0"
+                    style={{
+                      backgroundColor: `rgb(${
+                        resolvedTheme === "dark"
+                          ? themes[selectedAccent].dark.primary
+                          : themes[selectedAccent].light.primary
+                      })`,
+                    }}
+                  />
+                  <span>{themes[selectedAccent].label}</span>
+                </div>
+              </button>
               {currentRole !== ROLE.ADMIN && (
                 <Link
                   to={currentRole === "customer" ? "/bookings" : `/${currentRole}/bookings`}
@@ -361,7 +356,7 @@ export default function ProfileDropdown({ currentRole }: ProfileDropdownProps) {
                   logout()
                   navigate("/login")
                 }}
-                className="w-full flex items-center justify-center gap-2 p-2 sm:p-2.5 rounded-xl sm:rounded-2xl border border-red-500/30 bg-red-500/5 hover:bg-red-500/10 text-red-500 text-xs font-extrabold transition-all cursor-pointer"
+                className="w-full flex items-center justify-center gap-2 p-2 sm:p-2.5 rounded-xl sm:rounded-2xl border border-destructive/30 bg-destructive/5 hover:bg-destructive/10 text-destructive text-xs font-extrabold transition-all cursor-pointer"
               >
                 <LogOut className="h-4 w-4" />
                 <span>Log Out</span>

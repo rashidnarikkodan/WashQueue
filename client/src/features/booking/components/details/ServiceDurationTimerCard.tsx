@@ -76,6 +76,9 @@ export default function ServiceDurationTimerCard({
   }, [actualElapsedSeconds])
 
   if (mode === "elapsed") {
+    if (booking.status === "CANCELLED") return null
+    if (booking.status === "CANCELLED") return null
+
     return (
       <div className="p-6 rounded-3xl border border-border bg-card shadow-xl space-y-4 text-left">
         <div className="grid grid-cols-2 gap-4 border-b border-border pb-4">
@@ -112,7 +115,7 @@ export default function ServiceDurationTimerCard({
             </span>
             <div className="flex items-center justify-center gap-2 text-primary font-mono text-3xl font-bold">
               {(booking.status === "IN_SERVICE" || booking.status === "CHECKED_IN") && (
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping" />
+                <span className="w-2.5 h-2.5 rounded-full bg-success animate-ping" />
               )}
               <span>{formattedTimer}</span>
             </div>
@@ -150,12 +153,12 @@ export default function ServiceDurationTimerCard({
             </p>
           </div>
         ) : (
-          <div className="p-4 rounded-2xl border border-amber-500/20 bg-amber-500/5 space-y-1 text-left">
+          <div className="p-4 rounded-2xl border border-warning/20 bg-warning/5 space-y-1 text-left">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-black uppercase tracking-wider text-amber-500">
+              <span className="text-[10px] font-black uppercase tracking-wider text-warning">
                 Awaiting Arrival
               </span>
-              <span className="px-2 py-0.5 rounded text-[9px] font-bold uppercase bg-amber-500/20 text-amber-500">
+              <span className="px-2 py-0.5 rounded text-[9px] font-bold uppercase bg-warning/20 text-warning">
                 Upcoming
               </span>
             </div>
@@ -192,6 +195,8 @@ export default function ServiceDurationTimerCard({
 
   const remainingServiceMinutes = Math.max(1, estimatedWashDuration - elapsedServiceMinutes)
 
+  if (booking.status === "CANCELLED") return null
+
   return (
     <div className="p-6 sm:p-8 rounded-3xl border border-border bg-card shadow-xl space-y-6 text-left relative overflow-hidden">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-5">
@@ -209,17 +214,17 @@ export default function ServiceDurationTimerCard({
         </div>
 
         {booking.status === "IN_SERVICE" ? (
-          <div className="px-4 py-2 rounded-2xl bg-blue-500/10 border border-blue-500/30 text-blue-500 text-xs font-bold flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-blue-500 animate-ping" />
+          <div className="px-4 py-2 rounded-2xl bg-info/10 border border-info/30 text-info text-xs font-bold flex items-center gap-2">
+            <span className="w-2.5 h-2.5 rounded-full bg-info animate-ping" />
             <span>Wash In Progress (~{remainingServiceMinutes} mins remaining)</span>
           </div>
         ) : booking.status === "CHECKED_IN" ? (
-          <div className="px-4 py-2 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-500 text-xs font-bold flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse" />
+          <div className="px-4 py-2 rounded-2xl bg-warning/10 border border-warning/30 text-warning text-xs font-bold flex items-center gap-2">
+            <span className="w-2.5 h-2.5 rounded-full bg-warning animate-pulse" />
             <span>Checked In · Bay Assignment in Queue</span>
           </div>
         ) : booking.status === "COMPLETED" ? (
-          <div className="px-4 py-2 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-500 text-xs font-bold flex items-center gap-2">
+          <div className="px-4 py-2 rounded-2xl bg-success/10 border border-success/30 text-success text-xs font-bold flex items-center gap-2">
             <CheckCircle2 size={16} />
             <span>Service Completed Cleanly</span>
           </div>

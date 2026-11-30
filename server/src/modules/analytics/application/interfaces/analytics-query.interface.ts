@@ -3,6 +3,7 @@ import {
   OwnerDashboardData,
   ManagerDashboardData,
   DateRange,
+  OwnerStationSortBy,
 } from "../../domain/types/analytics.types"
 
 export interface IAnalyticsQueryService {
@@ -21,7 +22,8 @@ export interface IAnalyticsQueryService {
     year?: number,
     month?: number,
     startDate?: Date | null,
-    endDate?: Date | null
+    endDate?: Date | null,
+    sortBy?: OwnerStationSortBy
   ): Promise<OwnerDashboardData>
 
   getManagerDashboardData(

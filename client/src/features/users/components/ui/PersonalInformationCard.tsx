@@ -42,7 +42,7 @@ export default function PersonalInformationCard({ user }: PersonalInformationCar
           <div className="flex items-center gap-2">
             <p className="font-semibold text-foreground">{user.email}</p>
             {user.isVerified && (
-              <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[9px] font-bold bg-success/10 text-success border border-success/20">
                 <CheckCircle size={9} />
                 <span>Verified</span>
               </span>

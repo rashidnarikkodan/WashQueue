@@ -31,13 +31,13 @@ export const RefundTrackerCard: React.FC<RefundTrackerCardProps> = ({ totalRefun
             </span>
             <p className="text-sm font-bold text-foreground">Booking Cancellation Refunds</p>
           </div>
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-success/10 text-success border border-success/20">
             Auto-Processed
           </span>
         </div>
 
         <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
-          <div className="h-full bg-emerald-500 w-3/4 rounded-full" />
+          <div className="h-full bg-success w-3/4 rounded-full" />
         </div>
 
         <p className="text-xs text-muted-foreground flex items-center gap-1.5">

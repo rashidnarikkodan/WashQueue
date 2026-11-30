@@ -118,8 +118,8 @@ export default function CategoryCard({
             <span
               className={`px-2 py-0.5 rounded-md text-[9px] font-extrabold uppercase tracking-wider border shrink-0 ${
                 category.isActive
-                  ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/25"
-                  : "bg-red-500/10 text-red-400 border-red-500/20"
+                  ? "bg-success/10 text-success border-success/25"
+                  : "bg-destructive/10 text-destructive border-destructive/20"
               }`}
             >
               {category.isActive ? "Active" : "Inactive"}
@@ -165,7 +165,7 @@ export default function CategoryCard({
         <button
           onClick={(e) => onDelete(category, e)}
           title="Delete Category"
-          className="p-2.5 rounded-xl border border-red-500/10 bg-red-500/5 text-red-400 hover:text-white hover:border-red-500/30 hover:bg-red-600 transition-all cursor-pointer shrink-0"
+          className="p-2.5 rounded-xl border border-destructive/20 bg-destructive/5 text-destructive hover:text-destructive-foreground hover:border-destructive/30 hover:bg-destructive transition-all cursor-pointer shrink-0"
         >
           <Trash2 size={14} />
         </button>

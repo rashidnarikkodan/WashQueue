@@ -274,7 +274,7 @@ export default function AddVehicleModal({
         onClose()
       }}
       onClick={handleBackdropClick}
-      className="fixed inset-0 m-auto bg-card border border-border/80 shadow-2xl rounded-3xl p-0 w-full max-w-lg overflow-hidden backdrop:bg-slate-900/60 backdrop:backdrop-blur-sm"
+      className="fixed inset-0 m-auto bg-card border border-border/80 shadow-2xl rounded-3xl p-0 w-full max-w-lg overflow-hidden backdrop:bg-black/60 backdrop:backdrop-blur-sm"
     >
       <div className="flex justify-between items-center px-6 py-5 border-b border-border/60">
         <div className="flex items-center gap-2.5">
@@ -309,7 +309,7 @@ export default function AddVehicleModal({
                   setImageFile(null)
                   setImagePreview(null)
                 }}
-                className="flex items-center gap-1 text-[11px] text-red-400 hover:text-red-300 transition-colors cursor-pointer"
+                className="flex items-center gap-1 text-[11px] text-destructive hover:text-destructive/80 transition-colors cursor-pointer"
               >
                 <Trash2 className="w-3 h-3" /> Remove
               </button>

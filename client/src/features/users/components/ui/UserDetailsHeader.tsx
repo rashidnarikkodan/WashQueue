@@ -66,12 +66,12 @@ export default function UserDetailsHeader({
             <span
               className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${
                 user.isBlocked
-                  ? "bg-rose-500/10 text-rose-400 border-rose-500/20"
-                  : "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+                  ? "bg-destructive/10 text-destructive border-destructive/20"
+                  : "bg-success/10 text-success border-success/20"
               }`}
             >
               <span
-                className={`w-2 h-2 rounded-full ${user.isBlocked ? "bg-rose-400" : "bg-emerald-400"}`}
+                className={`w-2 h-2 rounded-full ${user.isBlocked ? "bg-destructive" : "bg-success"}`}
               />
               {user.isBlocked ? "BLOCKED" : "ACTIVE"}
             </span>
@@ -142,7 +142,7 @@ export default function UserDetailsHeader({
           </p>
           <p>
             LAST ACTIVE:{" "}
-            <span className="text-emerald-400">
+            <span className="text-success">
               {getRelativeTime(user.lastLoginAt || user.updatedAt)}
             </span>
           </p>

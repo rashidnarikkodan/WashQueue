@@ -38,19 +38,19 @@ const CustomTooltip: React.FC<CustomTooltipProps> = ({ active, payload, label })
     return (
       <div className="bg-card/95 backdrop-blur-md border border-border p-3.5 rounded-xl shadow-xl text-xs space-y-1.5 z-50 min-w-[170px]">
         <p className="font-bold text-foreground border-b border-border/70 pb-1">{label}</p>
-        <div className="flex items-center justify-between gap-3 text-blue-500 font-semibold">
+        <div className="flex items-center justify-between gap-3 text-info font-semibold">
           <span>Gross Revenue:</span>
           <span>₹{gross.toLocaleString()}</span>
         </div>
-        <div className="flex items-center justify-between gap-3 text-emerald-500 font-bold">
+        <div className="flex items-center justify-between gap-3 text-success font-bold">
           <span>Net Take:</span>
           <span>₹{net.toLocaleString()}</span>
         </div>
-        <div className="flex items-center justify-between gap-3 text-amber-500 font-medium">
+        <div className="flex items-center justify-between gap-3 text-warning font-medium">
           <span>Commission:</span>
           <span>₹{comm.toLocaleString()}</span>
         </div>
-        <div className="flex items-center justify-between gap-3 text-violet-400 font-semibold pt-1 border-t border-border/50">
+        <div className="flex items-center justify-between gap-3 text-primary font-semibold pt-1 border-t border-border/50">
           <span>Bookings Count:</span>
           <span>{current.bookingsCount || 0}</span>
         </div>

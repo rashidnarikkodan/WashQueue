@@ -115,8 +115,8 @@ export default function LoginForm() {
 
       <form action={formAction} className="space-y-4" noValidate>
         {!state.success && state.message && (
-          <div className="rounded-xl border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-400 font-medium flex items-center gap-2 animate-in fade-in slide-in-from-top-1 duration-200">
-            <AlertCircle className="h-4.5 w-4.5 text-red-400 shrink-0" />
+          <div className="rounded-xl border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive font-medium flex items-center gap-2 animate-in fade-in slide-in-from-top-1 duration-200">
+            <AlertCircle className="h-4.5 w-4.5 text-destructive shrink-0" />
             <span>{state.message}</span>
           </div>
         )}

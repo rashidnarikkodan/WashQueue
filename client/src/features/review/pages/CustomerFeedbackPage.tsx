@@ -9,8 +9,8 @@ import {
   MessageCircle,
   Flag,
   AlertTriangle,
-  RefreshCw,
 } from "lucide-react"
+import RefreshButton from "@/shared/components/ui/RefreshButton"
 import { toast } from "sonner"
 import { reviewApi } from "@/shared/apis/review.api"
 import { APP_ROUTES } from "@/shared/constants/appRoutes.const"
@@ -222,8 +222,7 @@ export default function CustomerFeedbackPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">
-          <button
-            type="button"
+          <RefreshButton
             onClick={() => {
               if (page !== 1) {
                 updateParams({ page: 1 }, { resetPage: false })
@@ -231,15 +230,9 @@ export default function CustomerFeedbackPage() {
                 void fetchReviews()
               }
             }}
-            disabled={isLoading}
-            className="px-4 py-2.5 rounded-xl border border-border bg-card text-foreground hover:bg-muted font-bold text-xs sm:text-sm flex items-center gap-2 transition-all shadow-xs cursor-pointer"
-            title="Refresh reviews"
-          >
-            <RefreshCw
-              className={`w-3.5 h-3.5 ${isLoading ? "animate-spin text-primary" : "text-primary"}`}
-            />
-            <span>Refresh</span>
-          </button>
+            isRefreshing={isLoading}
+            label="Refresh reviews"
+          />
         </div>
       </div>
 
@@ -333,7 +326,7 @@ export default function CustomerFeedbackPage() {
                               key={star}
                               className={`w-3.5 h-3.5 ${
                                 star <= review.rating
-                                  ? "fill-amber-400 text-amber-400"
+                                  ? "fill-warning text-warning"
                                   : "text-muted-foreground/30"
                               }`}
                             />
@@ -381,8 +374,8 @@ export default function CustomerFeedbackPage() {
                       title={isReported ? "Already reported" : "Report review to admin"}
                       className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border text-xs font-medium transition-colors ${
                         isReported
-                          ? "text-rose-500 bg-rose-500/10 opacity-60 cursor-not-allowed"
-                          : "text-muted-foreground hover:text-rose-500 hover:bg-rose-500/10 cursor-pointer"
+                          ? "text-destructive bg-destructive/10 opacity-60 cursor-not-allowed"
+                          : "text-muted-foreground hover:text-destructive hover:bg-destructive/10 cursor-pointer"
                       }`}
                     >
                       <Flag className="w-3.5 h-3.5" />

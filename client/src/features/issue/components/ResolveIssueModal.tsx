@@ -82,7 +82,7 @@ export default function ResolveIssueModal({
     >
       <div className="flex items-center justify-between px-6 py-5 border-b border-border bg-card">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-2xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          <div className="p-2.5 rounded-2xl bg-success/10 text-success border border-success/20">
             <CheckCircle2 className="w-5 h-5" />
           </div>
           <div>
@@ -143,7 +143,7 @@ export default function ResolveIssueModal({
 
         <div className="space-y-1.5">
           <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            Resolution Notes &amp; Outcome <span className="text-red-400">*</span>
+            Resolution Notes &amp; Outcome <span className="text-destructive">*</span>
           </label>
           <textarea
             required
@@ -156,7 +156,7 @@ export default function ResolveIssueModal({
         </div>
 
         {error && (
-          <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs flex items-center gap-2">
+          <div className="p-3.5 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{error}</span>
           </div>

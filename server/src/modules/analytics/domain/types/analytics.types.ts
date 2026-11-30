@@ -58,6 +58,9 @@ export interface AdminDashboardData {
   }>
 }
 
+export type OwnerStationSortBy =
+  "HIGHEST_REVENUE" | "LOWEST_REVENUE" | "MOST_BOOKINGS" | "HIGHEST_COMPLETED" | "BEST_PERFORMING"
+
 export interface OwnerStationSummary {
   stationId: string
   name: string
@@ -65,7 +68,11 @@ export interface OwnerStationSummary {
   totalBays: number
   activeBays: number
   todayBookings: number
+  bookingsCount?: number
+  completedBookings?: number
+  completionRate?: number
   totalRevenue: number
+  netSettlementAmount?: number
   rating: number
   isActive: boolean
   assignedManagerName?: string

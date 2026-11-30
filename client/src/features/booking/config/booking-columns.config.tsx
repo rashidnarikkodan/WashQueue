@@ -14,14 +14,16 @@ export function getCustomerColumns({ onNavigate }: CustomerColumnHandlers): Colu
       header: "Booking ID",
       accessor: "bookingNumber",
       cell: (b) => (
-        <div
-          onClick={() => onNavigate(b.id)}
-          className="space-y-0.5 text-left cursor-pointer group"
-        >
-          <span className="font-mono font-bold text-foreground text-xs group-hover:text-primary transition-colors flex items-center gap-1">
-            <span>{b.bookingNumber}</span>
-            <Eye size={12} className="opacity-0 group-hover:opacity-100 transition-opacity" />
-          </span>
+        <div onClick={() => onNavigate(b.id)} className="space-y-1 text-left cursor-pointer group">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span className="font-mono font-bold text-foreground text-xs group-hover:text-primary transition-colors flex items-center gap-1">
+              <span>{b.bookingNumber}</span>
+              <Eye size={12} className="opacity-0 group-hover:opacity-100 transition-opacity" />
+            </span>
+            <span className="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase tracking-wider border bg-warning/10 text-warning border-warning/25">
+              Walk-in
+            </span>
+          </div>
           <div className="text-[10px] text-muted-foreground">{b.slotDate}</div>
         </div>
       ),
@@ -78,10 +80,10 @@ export function getCustomerColumns({ onNavigate }: CustomerColumnHandlers): Colu
             <span
               className={`px-1.5 py-0.5 rounded font-bold uppercase ${
                 b.paymentStatus === "PAID"
-                  ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+                  ? "bg-success/10 text-success border border-success/20"
                   : b.paymentStatus === "FAILED"
-                    ? "bg-red-500/10 text-red-400 border border-red-500/20"
-                    : "bg-amber-500/10 text-amber-400 border border-amber-500/20"
+                    ? "bg-destructive/10 text-destructive border border-destructive/20"
+                    : "bg-warning/10 text-warning border border-warning/20"
               }`}
             >
               {b.paymentStatus}
@@ -97,15 +99,15 @@ export function getCustomerColumns({ onNavigate }: CustomerColumnHandlers): Colu
       cell: (b) => {
         let badgeStyle = "bg-muted text-muted-foreground border-border"
         if (b.status === BOOKING_STATUS.COMPLETED)
-          badgeStyle = "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+          badgeStyle = "bg-success/10 text-success border-success/20"
         if (b.status === BOOKING_STATUS.IN_SERVICE)
-          badgeStyle = "bg-blue-500/10 text-blue-400 border-blue-500/20 animate-pulse"
+          badgeStyle = "bg-info/10 text-info border-info/20 animate-pulse"
         if (b.status === BOOKING_STATUS.CONFIRMED)
-          badgeStyle = "bg-amber-500/10 text-amber-400 border-amber-500/20"
+          badgeStyle = "bg-warning/10 text-warning border-warning/20"
         if (b.status === BOOKING_STATUS.CANCELLED)
-          badgeStyle = "bg-red-500/10 text-red-400 border-red-500/20"
+          badgeStyle = "bg-destructive/10 text-destructive border-destructive/20"
         if (b.status === BOOKING_STATUS.NO_SHOW)
-          badgeStyle = "bg-rose-500/10 text-rose-400 border-rose-500/20"
+          badgeStyle = "bg-destructive/10 text-destructive border-destructive/20"
 
         return (
           <span
@@ -135,14 +137,22 @@ export function getManagementColumns({
       header: "Booking ID",
       accessor: "bookingNumber",
       cell: (b) => (
-        <div
-          onClick={() => onNavigate(b.id)}
-          className="space-y-0.5 text-left cursor-pointer group"
-        >
-          <span className="font-mono font-bold text-foreground text-xs group-hover:text-primary transition-colors flex items-center gap-1">
-            <span>{b.bookingNumber}</span>
-            <Eye size={12} className="opacity-0 group-hover:opacity-100 transition-opacity" />
-          </span>
+        <div onClick={() => onNavigate(b.id)} className="space-y-1 text-left cursor-pointer group">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span className="font-mono font-bold text-foreground text-xs group-hover:text-primary transition-colors flex items-center gap-1">
+              <span>{b.bookingNumber}</span>
+              <Eye size={12} className="opacity-0 group-hover:opacity-100 transition-opacity" />
+            </span>
+            <span
+              className={`px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase tracking-wider border ${
+                b.isWalkIn
+                  ? "bg-warning/10 text-warning border-warning/25"
+                  : "bg-info/10 text-info border-info/25"
+              }`}
+            >
+              {b.isWalkIn ? "Walk-in" : "Online"}
+            </span>
+          </div>
           <div className="text-[10px] text-muted-foreground">{b.slotDate}</div>
         </div>
       ),
@@ -221,10 +231,10 @@ export function getManagementColumns({
             <span
               className={`px-1.5 py-0.5 rounded font-bold uppercase ${
                 b.paymentStatus === "PAID"
-                  ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+                  ? "bg-success/10 text-success border border-success/20"
                   : b.paymentStatus === "FAILED"
-                    ? "bg-red-500/10 text-red-400 border border-red-500/20"
-                    : "bg-amber-500/10 text-amber-400 border border-amber-500/20"
+                    ? "bg-destructive/10 text-destructive border border-destructive/20"
+                    : "bg-warning/10 text-warning border border-warning/20"
               }`}
             >
               {b.paymentStatus}
@@ -240,15 +250,15 @@ export function getManagementColumns({
       cell: (b) => {
         let badgeStyle = "bg-muted text-muted-foreground border-border"
         if (b.status === BOOKING_STATUS.COMPLETED)
-          badgeStyle = "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+          badgeStyle = "bg-success/10 text-success border-success/20"
         if (b.status === BOOKING_STATUS.IN_SERVICE)
-          badgeStyle = "bg-blue-500/10 text-blue-400 border-blue-500/20 animate-pulse"
+          badgeStyle = "bg-info/10 text-info border-info/20 animate-pulse"
         if (b.status === BOOKING_STATUS.CONFIRMED)
-          badgeStyle = "bg-amber-500/10 text-amber-400 border-amber-500/20"
+          badgeStyle = "bg-warning/10 text-warning border-warning/20"
         if (b.status === BOOKING_STATUS.CANCELLED)
-          badgeStyle = "bg-red-500/10 text-red-400 border-red-500/20"
+          badgeStyle = "bg-destructive/10 text-destructive border-destructive/20"
         if (b.status === BOOKING_STATUS.NO_SHOW)
-          badgeStyle = "bg-rose-500/10 text-rose-400 border-rose-500/20"
+          badgeStyle = "bg-destructive/10 text-destructive border-destructive/20"
 
         return (
           <span

@@ -98,17 +98,17 @@ export function NotificationCenterCard({
         }
       case "BOOKING":
         return {
-          icon: <Calendar className="h-6 w-6 text-blue-400" />,
-          bgColor: "bg-blue-500/15 border-blue-500/20 text-blue-400",
+          icon: <Calendar className="h-6 w-6 text-info" />,
+          bgColor: "bg-info/15 border-info/20 text-info",
           badgeText: "BOOKING",
-          badgeClass: "bg-blue-500/10 text-blue-400 border-blue-500/20",
+          badgeClass: "bg-info/10 text-info border-info/20",
         }
       case "PAYMENT":
         return {
-          icon: <CreditCard className="h-6 w-6 text-emerald-400" />,
-          bgColor: "bg-emerald-500/15 border-emerald-500/20 text-emerald-400",
+          icon: <CreditCard className="h-6 w-6 text-success" />,
+          bgColor: "bg-success/15 border-success/20 text-success",
           badgeText: "PAYMENT",
-          badgeClass: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
+          badgeClass: "bg-success/10 text-success border-success/20",
         }
       default:
         return {

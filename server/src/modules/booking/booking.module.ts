@@ -25,6 +25,8 @@ import { createBookingRouter } from "./presentation/routers/booking.routes"
 
 import type { IBookingQueueService } from "@/modules/queue/application/interfaces/booking-queue.interface"
 import type { IEvaluateAndProcessRefundUseCase } from "@/modules/payment/application/interfaces/payment-usecases.interface"
+import { SettlementRepository } from "@/modules/settlement/infrastructure/repositories/settlement.mongo.repository"
+import { CreateSettlementUseCase } from "@/modules/settlement/application/use-cases/create-settlement.use-case"
 
 export const bookingRepository = new BookingMongoRepository()
 export const bookingStatusLogRepository = new BookingStatusLogMongoRepository()
@@ -78,6 +80,7 @@ export function createCancelBookingUseCase(
   queueService: IBookingQueueService,
   refundUseCase?: IEvaluateAndProcessRefundUseCase
 ): CancelBookingUseCase {
+  const cancelSettlementUseCase = new CreateSettlementUseCase(new SettlementRepository())
   return new CancelBookingUseCase(
     bookingRepository,
     bookingStatusLogRepository,
@@ -85,7 +88,8 @@ export function createCancelBookingUseCase(
     bookingNotificationService,
     refundUseCase,
     transactionRunner,
-    timeWindowRepository
+    timeWindowRepository,
+    cancelSettlementUseCase
   )
 }
 

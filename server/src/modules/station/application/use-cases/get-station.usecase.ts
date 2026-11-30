@@ -5,6 +5,7 @@ import { IExtraServiceRepository } from "../../domain/repositories/extra-service
 import { StationDetailResponseDto } from "../dtos/get-station.dto"
 import { IGetStationUseCase } from "../interfaces/station-usecases.interface"
 import { StationDTOMapper } from "../mappers/station-dto.mapper"
+import { StationRedisHydrationService } from "../../infrastructure/services/station-redis-hydration.service"
 
 export class GetStationUseCase implements IGetStationUseCase {
   constructor(
@@ -19,9 +20,14 @@ export class GetStationUseCase implements IGetStationUseCase {
       throw new NotFoundError("Station not found")
     }
 
-    const pricing = await this.stationPricingRepository.findByStationId(stationId)
-    const extraServices = await this.extraServiceRepository.findByStationId(stationId)
+    const [pricing, extraServices, liveStateMap] = await Promise.all([
+      this.stationPricingRepository.findByStationId(stationId),
+      this.extraServiceRepository.findByStationId(stationId),
+      StationRedisHydrationService.hydrateLiveStates([station]),
+    ])
 
-    return StationDTOMapper.toDetailDTO(station, pricing, extraServices)
+    const liveState = liveStateMap.get(station.id)
+
+    return StationDTOMapper.toDetailDTO(station, pricing, extraServices, liveState)
   }
 }

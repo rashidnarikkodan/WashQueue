@@ -285,16 +285,16 @@ export default function WalkInComponent() {
 
   return (
     <>
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <div className="lg:col-span-8 space-y-6">
-          <div className="rounded-3xl bg-card border border-border p-6 sm:p-8 space-y-6 text-card-foreground shadow-md">
-            <div className="flex items-center gap-3 border-b border-border pb-4">
-              <Car className="h-6 w-6 text-primary" />
-              <h2 className="text-xl font-bold text-foreground">Vehicle Details</h2>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 lg:gap-8 items-start">
+        <div className="lg:col-span-8 space-y-5 sm:space-y-6 min-w-0">
+          <div className="rounded-2xl sm:rounded-3xl bg-card border border-border p-4 sm:p-6 lg:p-8 space-y-5 sm:space-y-6 text-card-foreground shadow-md">
+            <div className="flex items-center gap-2.5 sm:gap-3 border-b border-border pb-3.5 sm:pb-4">
+              <Car className="h-5 w-5 sm:h-6 sm:w-6 text-primary shrink-0" />
+              <h2 className="text-lg sm:text-xl font-bold text-foreground">Vehicle Details</h2>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <div className="space-y-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+              <div className="space-y-2 min-w-0">
                 <label className="block text-xs font-bold uppercase tracking-widest text-muted-foreground">
                   REGISTRATION NUMBER
                 </label>
@@ -303,7 +303,7 @@ export default function WalkInComponent() {
                   value={registrationNumber}
                   onChange={(e) => setRegistrationNumber(e.target.value)}
                   placeholder="e.g. MH 12 AB 1234"
-                  className="w-full uppercase px-5 py-3.5 rounded-2xl bg-muted border border-border text-foreground font-mono text-base font-bold focus:outline-none focus:border-primary transition-colors"
+                  className="w-full uppercase px-4 py-3 sm:px-5 sm:py-3.5 rounded-xl sm:rounded-2xl bg-muted border border-border text-foreground font-mono text-sm sm:text-base font-bold focus:outline-none focus:border-primary transition-colors"
                 />
               </div>
 
@@ -341,13 +341,13 @@ export default function WalkInComponent() {
                   No vehicle classes available for this station in the selected category.
                 </div>
               ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
                   {availableClasses.map((cls) => (
                     <button
                       key={cls.id}
                       type="button"
                       onClick={() => setVehicleClass(cls.id)}
-                      className={`py-3 px-4 rounded-2xl text-sm font-bold transition-all cursor-pointer border ${
+                      className={`py-2.5 px-3 sm:py-3 sm:px-4 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer border truncate ${
                         effectiveVehicleClass === cls.id
                           ? "bg-primary/10 text-primary border-primary/80 shadow-md shadow-primary/10"
                           : "bg-muted text-muted-foreground border-border hover:border-border/80"
@@ -361,23 +361,23 @@ export default function WalkInComponent() {
             </div>
           </div>
 
-          <div className="rounded-3xl bg-card border border-border p-6 sm:p-8 space-y-6 text-card-foreground shadow-md">
-            <div className="flex items-center gap-3 border-b border-border pb-4">
-              <Sparkles className="h-6 w-6 text-primary" />
-              <h2 className="text-xl font-bold text-foreground">Service Details</h2>
+          <div className="rounded-2xl sm:rounded-3xl bg-card border border-border p-4 sm:p-6 lg:p-8 space-y-5 sm:space-y-6 text-card-foreground shadow-md">
+            <div className="flex items-center gap-2.5 sm:gap-3 border-b border-border pb-3.5 sm:pb-4">
+              <Sparkles className="h-5 w-5 sm:h-6 sm:w-6 text-primary shrink-0" />
+              <h2 className="text-lg sm:text-xl font-bold text-foreground">Service Details</h2>
             </div>
 
             <div
               className={`grid grid-cols-1 ${
                 availableExtras.length > 0 ? "sm:grid-cols-2" : ""
-              } gap-6`}
+              } gap-5 sm:gap-6`}
             >
-              <div className="space-y-3">
+              <div className="space-y-3 min-w-0">
                 <span className="block text-xs font-bold uppercase tracking-widest text-muted-foreground">
                   WASH TYPE
                 </span>
 
-                <div className="space-y-3">
+                <div className="space-y-2.5 sm:space-y-3">
                   {[
                     { type: "HALF", name: "Half Wash", price: halfWashPrice },
                     { type: "FULL", name: "Full Wash", price: fullWashPrice },
@@ -385,15 +385,15 @@ export default function WalkInComponent() {
                     <div
                       key={w.type}
                       onClick={() => setServiceType(w.type as "HALF" | "FULL")}
-                      className={`p-4 rounded-2xl border transition-all cursor-pointer flex items-center justify-between ${
+                      className={`p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-2 ${
                         serviceType === w.type
                           ? "bg-card border-primary shadow-md shadow-primary/10"
                           : "bg-muted border-border hover:border-border/80"
                       }`}
                     >
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
                         <div
-                          className={`h-5 w-5 rounded-full border flex items-center justify-center ${
+                          className={`h-5 w-5 rounded-full border flex items-center justify-center shrink-0 ${
                             serviceType === w.type
                               ? "bg-primary border-primary text-primary-foreground"
                               : "border-border bg-muted"
@@ -401,16 +401,18 @@ export default function WalkInComponent() {
                         >
                           {serviceType === w.type && <Check className="h-3 w-3 stroke-[3]" />}
                         </div>
-                        <span className="text-sm font-bold text-foreground">{w.name}</span>
+                        <span className="text-sm font-bold text-foreground truncate">{w.name}</span>
                       </div>
-                      <span className="text-sm font-extrabold text-primary">₹{w.price}</span>
+                      <span className="text-sm font-extrabold text-primary shrink-0">
+                        ₹{w.price}
+                      </span>
                     </div>
                   ))}
                 </div>
               </div>
 
               {availableExtras.length > 0 && (
-                <div className="space-y-3">
+                <div className="space-y-3 min-w-0">
                   <span className="block text-xs font-bold uppercase tracking-widest text-muted-foreground">
                     ADD-ON EXTRAS
                   </span>
@@ -422,15 +424,15 @@ export default function WalkInComponent() {
                         <div
                           key={ex.id}
                           onClick={() => toggleExtra(ex.id)}
-                          className={`p-3.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between ${
+                          className={`p-3.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-2 ${
                             isChecked
                               ? "bg-card border-primary/60"
                               : "bg-muted border-border hover:border-border/80"
                           }`}
                         >
-                          <div className="flex items-center gap-3">
+                          <div className="flex items-center gap-3 min-w-0">
                             <div
-                              className={`h-4 w-4 rounded border flex items-center justify-center ${
+                              className={`h-4 w-4 rounded border flex items-center justify-center shrink-0 ${
                                 isChecked
                                   ? "bg-primary border-primary text-primary-foreground"
                                   : "border-border"
@@ -438,9 +440,11 @@ export default function WalkInComponent() {
                             >
                               {isChecked && <Check className="h-3 w-3 stroke-[3]" />}
                             </div>
-                            <span className="text-xs font-medium text-foreground">{ex.label}</span>
+                            <span className="text-xs font-medium text-foreground truncate">
+                              {ex.label}
+                            </span>
                           </div>
-                          <span className="text-xs font-bold text-muted-foreground">
+                          <span className="text-xs font-bold text-muted-foreground shrink-0">
                             +₹{ex.price}
                           </span>
                         </div>
@@ -452,13 +456,15 @@ export default function WalkInComponent() {
             </div>
           </div>
 
-          <div className="rounded-3xl bg-card border border-border p-6 sm:p-8 space-y-6 text-card-foreground shadow-md">
-            <div className="flex items-center gap-3 border-b border-border pb-4">
-              <h2 className="text-xl font-bold text-foreground">Customer Details (Optional)</h2>
+          <div className="rounded-2xl sm:rounded-3xl bg-card border border-border p-4 sm:p-6 lg:p-8 space-y-5 sm:space-y-6 text-card-foreground shadow-md">
+            <div className="flex items-center gap-3 border-b border-border pb-3.5 sm:pb-4">
+              <h2 className="text-lg sm:text-xl font-bold text-foreground">
+                Customer Details (Optional)
+              </h2>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <div className="space-y-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+              <div className="space-y-2 min-w-0">
                 <label className="block text-xs font-bold uppercase tracking-widest text-muted-foreground">
                   FULL NAME
                 </label>
@@ -467,11 +473,11 @@ export default function WalkInComponent() {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="e.g. John Doe"
-                  className="w-full px-5 py-3.5 rounded-2xl bg-muted border border-border text-foreground font-medium text-base focus:outline-none focus:border-primary transition-colors"
+                  className="w-full px-4 py-3 sm:px-5 sm:py-3.5 rounded-xl sm:rounded-2xl bg-muted border border-border text-foreground font-medium text-sm sm:text-base focus:outline-none focus:border-primary transition-colors"
                 />
               </div>
 
-              <div className="space-y-2">
+              <div className="space-y-2 min-w-0">
                 <label className="block text-xs font-bold uppercase tracking-widest text-muted-foreground">
                   PHONE NUMBER
                 </label>
@@ -481,24 +487,24 @@ export default function WalkInComponent() {
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="e.g. 9876543210"
                   maxLength={15}
-                  className="w-full px-5 py-3.5 rounded-2xl bg-muted border border-border text-foreground font-medium text-base focus:outline-none focus:border-primary transition-colors"
+                  className="w-full px-4 py-3 sm:px-5 sm:py-3.5 rounded-xl sm:rounded-2xl bg-muted border border-border text-foreground font-medium text-sm sm:text-base focus:outline-none focus:border-primary transition-colors"
                 />
               </div>
             </div>
           </div>
         </div>
 
-        <div className="lg:col-span-4 space-y-6">
-          <div className="rounded-3xl bg-card border border-border overflow-hidden space-y-6 text-card-foreground shadow-md">
-            <div className="p-4 bg-emerald-500/10 border-b border-emerald-500/20 flex items-center justify-between">
-              <span className="text-xs font-extrabold uppercase tracking-widest text-emerald-500 flex items-center gap-2">
-                <Clock className="h-4 w-4" /> LIVE QUEUE AVAILABILITY
+        <div className="lg:col-span-4 space-y-5 sm:space-y-6 min-w-0">
+          <div className="rounded-2xl sm:rounded-3xl bg-card border border-border overflow-hidden text-card-foreground shadow-md">
+            <div className="p-3.5 sm:p-4 bg-success/10 border-b border-success/20 flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[11px] sm:text-xs font-extrabold uppercase tracking-widest text-success flex items-center gap-2">
+                <Clock className="h-4 w-4 shrink-0" /> LIVE QUEUE AVAILABILITY
               </span>
               <span
-                className={`px-2.5 py-0.5 rounded text-[10px] font-black uppercase ${
+                className={`px-2.5 py-0.5 rounded text-[10px] font-black uppercase shrink-0 ${
                   currentSlot?.status === "FULL"
-                    ? "bg-amber-500 text-slate-950"
-                    : "bg-emerald-500 text-slate-950"
+                    ? "bg-warning text-warning-foreground"
+                    : "bg-success text-success-foreground"
                 }`}
               >
                 {currentSlot?.status === "FULL"
@@ -509,38 +515,38 @@ export default function WalkInComponent() {
               </span>
             </div>
 
-            <div className="p-6 space-y-6">
+            <div className="p-4 sm:p-6 space-y-5 sm:space-y-6">
               <div className="space-y-2">
                 <span className="text-[10px] font-extrabold uppercase tracking-widest text-muted-foreground">
                   CURRENT TIME WINDOW (FIXED)
                 </span>
 
                 {isLoadingSlots ? (
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground p-3.5 rounded-2xl bg-muted border border-border">
-                    <Loader2 className="h-4 w-4 animate-spin text-primary" /> Loading today&apos;s
-                    slot window...
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground p-3.5 rounded-xl sm:rounded-2xl bg-muted border border-border">
+                    <Loader2 className="h-4 w-4 animate-spin text-primary shrink-0" /> Loading
+                    today&apos;s slot window...
                   </div>
                 ) : currentSlot ? (
-                  <div className="p-4 rounded-2xl bg-muted/70 border border-border flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="h-9 w-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold">
+                  <div className="p-3.5 sm:p-4 rounded-xl sm:rounded-2xl bg-muted/70 border border-border flex flex-wrap items-center justify-between gap-2.5">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="h-9 w-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold shrink-0">
                         <Clock className="h-5 w-5" />
                       </div>
-                      <div>
-                        <span className="text-sm font-extrabold text-foreground block">
+                      <div className="min-w-0">
+                        <span className="text-sm font-extrabold text-foreground block truncate">
                           {formatSlotTime(currentSlot)}
                         </span>
-                        <span className="text-[11px] font-medium text-muted-foreground">
+                        <span className="text-[11px] font-medium text-muted-foreground block truncate">
                           Auto-assigned for current arrival
                         </span>
                       </div>
                     </div>
                     <span
-                      className={`px-2.5 py-1 rounded-lg text-[10px] font-extrabold uppercase tracking-wider ${
+                      className={`px-2.5 py-1 rounded-lg text-[10px] font-extrabold uppercase tracking-wider shrink-0 ${
                         currentSlot.status === "FULL"
-                          ? "bg-amber-500/20 text-amber-500 border border-amber-500/30"
+                          ? "bg-warning/20 text-warning border border-warning/30"
                           : currentSlot.status === "OPEN"
-                            ? "bg-emerald-500/20 text-emerald-500 border border-emerald-500/30"
+                            ? "bg-success/20 text-success border border-success/30"
                             : "bg-muted text-muted-foreground border border-border"
                       }`}
                     >
@@ -548,45 +554,51 @@ export default function WalkInComponent() {
                     </span>
                   </div>
                 ) : (
-                  <div className="p-4 rounded-2xl bg-muted/70 border border-border text-xs text-muted-foreground font-medium">
+                  <div className="p-3.5 sm:p-4 rounded-xl sm:rounded-2xl bg-muted/70 border border-border text-xs text-muted-foreground font-medium">
                     Vehicle will be auto-assigned to the current active window.
                   </div>
                 )}
               </div>
 
               {currentSlot && (
-                <div className="grid grid-cols-2 gap-4 pt-2">
-                  <div>
-                    <span className="text-[10px] font-bold text-muted-foreground uppercase">
+                <div className="grid grid-cols-2 gap-3 sm:gap-4 pt-2">
+                  <div className="min-w-0">
+                    <span className="text-[10px] font-bold text-muted-foreground uppercase block truncate">
                       QUEUE LENGTH
                     </span>
-                    <p className="text-xl font-bold text-foreground">{currentSlot.bookedCount}</p>
+                    <p className="text-lg sm:text-xl font-bold text-foreground">
+                      {currentSlot.bookedCount}
+                    </p>
                   </div>
-                  <div>
-                    <span className="text-[10px] font-bold text-muted-foreground uppercase">
+                  <div className="min-w-0">
+                    <span className="text-[10px] font-bold text-muted-foreground uppercase block truncate">
                       CAPACITY
                     </span>
-                    <p className="text-xl font-bold text-emerald-500">{slotCapacity} Slots</p>
+                    <p className="text-lg sm:text-xl font-bold text-success">
+                      {slotCapacity} Slots
+                    </p>
                   </div>
-                  <div>
-                    <span className="text-[10px] font-bold text-muted-foreground uppercase">
+                  <div className="min-w-0">
+                    <span className="text-[10px] font-bold text-muted-foreground uppercase block truncate">
                       REMAINING
                     </span>
-                    <p className="text-xl font-bold text-primary">
+                    <p className="text-lg sm:text-xl font-bold text-primary">
                       {currentSlot.remainingCapacity} Open
                     </p>
                   </div>
-                  <div>
-                    <span className="text-[10px] font-bold text-muted-foreground uppercase">
+                  <div className="min-w-0">
+                    <span className="text-[10px] font-bold text-muted-foreground uppercase block truncate">
                       STATUS
                     </span>
-                    <p className="text-xl font-bold text-foreground">{currentSlot.status}</p>
+                    <p className="text-lg sm:text-xl font-bold text-foreground truncate">
+                      {currentSlot.status}
+                    </p>
                   </div>
                 </div>
               )}
 
               {nextWindow && (
-                <div className="pt-4 border-t border-border flex items-center justify-between text-xs text-muted-foreground font-medium">
+                <div className="pt-4 border-t border-border flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground font-medium">
                   <span>Next Window</span>
                   <span className="font-bold text-foreground">{formatSlotTime(nextWindow)}</span>
                 </div>
@@ -594,36 +606,36 @@ export default function WalkInComponent() {
             </div>
           </div>
 
-          <div className="rounded-3xl bg-card border border-border p-6 space-y-6 text-card-foreground shadow-md">
+          <div className="rounded-2xl sm:rounded-3xl bg-card border border-border p-4 sm:p-6 space-y-5 sm:space-y-6 text-card-foreground shadow-md">
             <h3 className="text-lg font-bold text-foreground border-b border-border pb-3">
               Booking Summary
             </h3>
 
             <div className="space-y-3 text-sm">
-              <div className="flex items-center justify-between text-muted-foreground">
+              <div className="flex items-center justify-between gap-2 text-muted-foreground">
                 <span>{serviceType} Wash</span>
                 <span className="font-bold text-foreground">₹{basePrice}</span>
               </div>
 
               {extrasTotal > 0 && (
-                <div className="flex items-center justify-between text-muted-foreground">
+                <div className="flex items-center justify-between gap-2 text-muted-foreground">
                   <span>Add-on Extras</span>
                   <span className="font-bold text-foreground">₹{extrasTotal}</span>
                 </div>
               )}
 
-              <div className="pt-3 border-t border-border flex items-center justify-between text-base">
+              <div className="pt-3 border-t border-border flex items-center justify-between gap-2 text-base">
                 <span className="font-extrabold text-foreground">Grand Total</span>
-                <span className="font-black text-2xl text-primary">₹{grandTotal}</span>
+                <span className="font-black text-xl sm:text-2xl text-primary">₹{grandTotal}</span>
               </div>
             </div>
 
             <button
               onClick={handleCreateWalkIn}
               disabled={isSubmitting}
-              className="w-full py-4 rounded-2xl bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 font-extrabold text-sm transition-all shadow-md cursor-pointer flex items-center justify-center gap-2"
+              className="w-full py-3.5 sm:py-4 rounded-xl sm:rounded-2xl bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 font-extrabold text-sm transition-all shadow-md cursor-pointer flex items-center justify-center gap-2"
             >
-              <Printer className="h-4 w-4" />
+              <Printer className="h-4 w-4 shrink-0" />
               <span>{isSubmitting ? "Creating..." : "Create Walk-In & Print Ticket"}</span>
             </button>
           </div>
@@ -632,18 +644,20 @@ export default function WalkInComponent() {
 
       {createdBooking && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-card text-card-foreground border border-border rounded-3xl w-full max-w-md p-6 space-y-6 text-center shadow-2xl animate-in zoom-in-95">
-            <CheckCircle2 className="h-16 w-16 text-emerald-500 mx-auto" />
+          <div className="bg-card text-card-foreground border border-border rounded-2xl sm:rounded-3xl w-full max-w-md p-5 sm:p-6 space-y-5 sm:space-y-6 text-center shadow-2xl animate-in zoom-in-95">
+            <CheckCircle2 className="h-14 w-14 sm:h-16 sm:w-16 text-success mx-auto" />
 
             <div>
-              <h3 className="text-2xl font-bold text-foreground">Walk-In Booking Created</h3>
+              <h3 className="text-xl sm:text-2xl font-bold text-foreground">
+                Walk-In Booking Created
+              </h3>
               <p className="text-xs text-muted-foreground mt-1">
                 Ticket #{createdBooking.bookingNumber || createdBooking.id || "N/A"} • Cash Paid: ₹
                 {grandTotal}
               </p>
             </div>
 
-            <div className="flex items-center gap-3 pt-2">
+            <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-3 pt-2">
               <button
                 onClick={() => {
                   setCreatedBooking(null)

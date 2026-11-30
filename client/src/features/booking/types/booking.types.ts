@@ -34,8 +34,10 @@ export interface Booking {
     currency?: string
   }
   amount: number
+  refundAmount?: number
   paymentStatus: PaymentStatus
   status: BookingStatus
+  isWalkIn?: boolean
   notes?: string
   createdAt: string
   updatedAt?: string

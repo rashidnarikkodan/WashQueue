@@ -15,8 +15,8 @@ export function QueuePageHeader({ stationName, currentDateFormatted }: QueuePage
             {stationName}
           </h1>
         </div>
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 uppercase tracking-widest">
-          <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-success/10 border border-success/20 text-success uppercase tracking-widest">
+          <span className="h-2 w-2 rounded-full bg-success animate-pulse" />
           ACTIVE STATION
         </span>
       </div>

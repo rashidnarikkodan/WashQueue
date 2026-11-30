@@ -17,49 +17,57 @@ import { STATION_STATUS, MAX_STATIONS_PER_OWNER, type Station } from "../types"
 
 const ADMIN_TABS: TabConfig[] = [
   { id: "all", label: "All Stations" },
-  { id: STATION_STATUS.DRAFT, label: "Draft", activeColor: "border-blue-500 text-blue-500" },
+  { id: STATION_STATUS.DRAFT, label: "Draft", activeColor: "border-info text-info" },
   {
     id: STATION_STATUS.PENDING_REVIEW,
     label: "Pending Review",
-    activeColor: "border-amber-500 text-amber-500",
+    activeColor: "border-warning text-warning",
   },
   {
     id: STATION_STATUS.ACTIVE,
     label: "Active",
-    activeColor: "border-emerald-500 text-emerald-500",
+    activeColor: "border-success text-success",
   },
   {
     id: STATION_STATUS.SUSPENDED,
     label: "Suspended",
-    activeColor: "border-amber-500 text-amber-500",
+    activeColor: "border-warning text-warning",
   },
-  { id: STATION_STATUS.REJECTED, label: "Rejected", activeColor: "border-red-500 text-red-500" },
+  {
+    id: STATION_STATUS.REJECTED,
+    label: "Rejected",
+    activeColor: "border-destructive text-destructive",
+  },
 ]
 
 const OWNER_TABS: TabConfig[] = [
   { id: "all", label: "All Stations" },
-  { id: STATION_STATUS.DRAFT, label: "Draft", activeColor: "border-blue-500 text-blue-500" },
+  { id: STATION_STATUS.DRAFT, label: "Draft", activeColor: "border-info text-info" },
   {
     id: STATION_STATUS.PENDING_REVIEW,
     label: "Pending Review",
-    activeColor: "border-amber-500 text-amber-500",
+    activeColor: "border-warning text-warning",
   },
   {
     id: STATION_STATUS.ACTIVE,
     label: "Active",
-    activeColor: "border-emerald-500 text-emerald-500",
+    activeColor: "border-success text-success",
   },
   {
     id: STATION_STATUS.INACTIVE,
     label: "Inactive",
-    activeColor: "border-slate-400 text-slate-400",
+    activeColor: "border-muted-foreground text-muted-foreground",
   },
   {
     id: STATION_STATUS.SUSPENDED,
     label: "Suspended",
-    activeColor: "border-amber-500 text-amber-500",
+    activeColor: "border-warning text-warning",
   },
-  { id: STATION_STATUS.REJECTED, label: "Rejected", activeColor: "border-red-500 text-red-500" },
+  {
+    id: STATION_STATUS.REJECTED,
+    label: "Rejected",
+    activeColor: "border-destructive text-destructive",
+  },
 ]
 
 export interface StationManagementProps {
@@ -179,7 +187,7 @@ export default function StationManagement({ role: explicitRole }: StationManagem
       header: "Rating",
       cell: (station) => (
         <div className="flex items-center gap-1">
-          <Star size={13} className="fill-amber-500 text-amber-500" />
+          <Star size={13} className="fill-warning text-warning" />
           <span className="text-xs font-semibold text-muted-foreground ">
             {station.rating ? station.rating.toFixed(1) : "0.0"}
           </span>
@@ -191,29 +199,29 @@ export default function StationManagement({ role: explicitRole }: StationManagem
       id: "status",
       header: "Status",
       cell: (station) => {
-        let badgeStyle = "bg-slate-500/10 text-slate-500 border-slate-500/20"
-        let dotStyle = "bg-slate-500"
+        let badgeStyle = "bg-muted text-muted-foreground border-border"
+        let dotStyle = "bg-muted-foreground"
 
         switch (station.status) {
           case STATION_STATUS.ACTIVE:
-            badgeStyle = "bg-emerald-500/10 text-emerald-500 border-emerald-500/20"
-            dotStyle = "bg-emerald-500"
+            badgeStyle = "bg-success/10 text-success border-success/20"
+            dotStyle = "bg-success"
             break
           case STATION_STATUS.PENDING_REVIEW:
-            badgeStyle = "bg-amber-500/10 text-amber-500 border-amber-500/20"
-            dotStyle = "bg-amber-500"
+            badgeStyle = "bg-warning/10 text-warning border-warning/20"
+            dotStyle = "bg-warning"
             break
           case STATION_STATUS.SUSPENDED:
-            badgeStyle = "bg-amber-500/10 text-amber-500 border-amber-500/20"
-            dotStyle = "bg-amber-500"
+            badgeStyle = "bg-warning/10 text-warning border-warning/20"
+            dotStyle = "bg-warning"
             break
           case STATION_STATUS.REJECTED:
-            badgeStyle = "bg-red-500/10 text-red-500 border-red-500/20"
-            dotStyle = "bg-red-500"
+            badgeStyle = "bg-destructive/10 text-destructive border-destructive/20"
+            dotStyle = "bg-destructive"
             break
           case STATION_STATUS.DRAFT:
-            badgeStyle = "bg-blue-500/10 text-blue-500 border-blue-500/20"
-            dotStyle = "bg-blue-500"
+            badgeStyle = "bg-info/10 text-info border-info/20"
+            dotStyle = "bg-info"
             break
         }
 
@@ -347,7 +355,7 @@ export default function StationManagement({ role: explicitRole }: StationManagem
       />
 
       {error && (
-        <div className="bg-red-500/10 text-red-400 p-4 rounded-xl text-sm border border-red-500/20">
+        <div className="bg-destructive/10 text-destructive p-4 rounded-xl text-sm border border-destructive/20">
           {error}
         </div>
       )}

@@ -100,15 +100,6 @@ export function StationLiveQueueSection({ stationId }: StationLiveQueueSectionPr
               {activeServices.length} / {totalBays} Active
             </strong>
           </div>
-
-          <button
-            type="button"
-            onClick={fetchLiveQueue}
-            className="p-2 rounded-xl bg-card border border-border text-muted-foreground hover:text-foreground transition-all cursor-pointer shadow-xs"
-            title="Sync Live Queue"
-          >
-            <RefreshCw size={13} className={isLoading ? "animate-spin text-primary" : ""} />
-          </button>
         </div>
       </div>
 

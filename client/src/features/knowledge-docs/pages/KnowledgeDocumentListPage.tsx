@@ -1,16 +1,8 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react"
 import { Link } from "react-router-dom"
 import { useUrlListingParams } from "@/shared/hooks/useUrlListingParams"
-import {
-  Plus,
-  RefreshCw,
-  FileText,
-  Trash2,
-  ExternalLink,
-  CheckCircle2,
-  Clock,
-  Layers,
-} from "lucide-react"
+import { Plus, FileText, Trash2, ExternalLink, CheckCircle2, Clock, Layers } from "lucide-react"
+import RefreshButton from "@/shared/components/ui/RefreshButton"
 import { toast } from "sonner"
 import Breadcrumbs from "@/shared/components/ui/Breadcrumbs"
 import ConfirmationModal from "@/shared/components/modals/ConfirmationModal"
@@ -35,10 +27,14 @@ const STATUS_TABS: TabConfig[] = [
   {
     id: "PUBLISHED",
     label: "Published (Live)",
-    activeColor: "border-emerald-500 text-emerald-500",
+    activeColor: "border-success text-success",
   },
-  { id: "DRAFT", label: "Drafts", activeColor: "border-amber-500 text-amber-500" },
-  { id: "ARCHIVED", label: "Archived", activeColor: "border-slate-500 text-slate-500" },
+  { id: "DRAFT", label: "Drafts", activeColor: "border-warning text-warning" },
+  {
+    id: "ARCHIVED",
+    label: "Archived",
+    activeColor: "border-muted-foreground text-muted-foreground",
+  },
 ]
 
 export default function KnowledgeDocumentListPage() {
@@ -249,7 +245,7 @@ export default function KnowledgeDocumentListPage() {
             <button
               onClick={() => setDeleteTarget(doc)}
               title="Delete document"
-              className="p-1.5 rounded-lg border border-border bg-card hover:bg-rose-500/10 text-muted-foreground hover:text-rose-500 transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg border border-border bg-card hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>
@@ -288,19 +284,12 @@ export default function KnowledgeDocumentListPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">
-          <button
-            type="button"
+          <RefreshButton
             onClick={() => fetchDocuments(true)}
-            disabled={isRefreshing || isLoading}
-            title="Refresh knowledge documents"
-            className="px-4 py-2.5 rounded-xl border border-border bg-card text-foreground hover:bg-muted font-bold text-xs sm:text-sm flex items-center gap-2 transition-all shadow-xs cursor-pointer"
-          >
-            <RefreshCw
-              size={15}
-              className={isRefreshing ? "animate-spin text-primary" : "text-primary"}
-            />
-            <span>Refresh</span>
-          </button>
+            isRefreshing={isRefreshing}
+            disabled={isLoading}
+            label="Refresh knowledge documents"
+          />
 
           <button
             type="button"

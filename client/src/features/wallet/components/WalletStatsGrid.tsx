@@ -36,7 +36,7 @@ export const WalletStatsGrid: React.FC<WalletStatsGridProps> = ({
 
       <div className="rounded-2xl bg-card p-5 border border-border space-y-1 shadow-sm">
         <span className="text-xs font-medium text-muted-foreground">Wallet Status</span>
-        <p className="text-xl sm:text-2xl font-bold text-emerald-500">{statusText}</p>
+        <p className="text-xl sm:text-2xl font-bold text-success">{statusText}</p>
       </div>
     </div>
   )

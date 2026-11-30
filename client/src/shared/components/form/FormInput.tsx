@@ -123,7 +123,7 @@ export default function FormInput({
             prefix ? prefixPadding : leftIcon ? "pl-11" : "pl-4"
           } ${
             error
-              ? "border-red-500/80 focus:ring-red-500/20 focus:border-red-500"
+              ? "border-destructive/80 focus:ring-destructive/20 focus:border-destructive"
               : "border-border/80 hover:border-border"
           } ${className}`}
         />
@@ -139,7 +139,7 @@ export default function FormInput({
         )}
       </div>
       {error && (
-        <span className="text-[11px] text-red-400 font-medium pl-1 animate-in fade-in slide-in-from-top-1 duration-200 text-left">
+        <span className="text-[11px] text-destructive font-medium pl-1 animate-in fade-in slide-in-from-top-1 duration-200 text-left">
           {error}
         </span>
       )}

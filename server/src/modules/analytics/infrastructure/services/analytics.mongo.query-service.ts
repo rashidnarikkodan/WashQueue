@@ -9,6 +9,7 @@ import {
   StationLeaderboardItem,
   ServiceDistributionItem,
   OwnerStationSummary,
+  OwnerStationSortBy,
   LiveBayState,
   HourlyTrafficPoint,
 } from "../../domain/types/analytics.types"
@@ -19,6 +20,45 @@ import { IOwner } from "@/modules/owner/infrastructure/model/owner.model"
 import { IManagerAssignment } from "@/modules/manager/infrastructure/models/manager-assignment.model"
 import { IReview } from "@/modules/review/infrastructure/models/review.model"
 import { ROLE } from "@/shared/constants/role.constants"
+
+const buildIsPaidOrPartialRefundExpr = () => ({
+  $in: ["$paymentStatus", ["PAID", "REFUNDED"]],
+})
+
+const buildHasRetainedBalanceExpr = () => ({
+  $and: [
+    buildIsPaidOrPartialRefundExpr(),
+    {
+      $lt: [{ $ifNull: ["$refundAmount", 0] }, { $ifNull: ["$pricingSnapshot.totalPrice", 0] }],
+    },
+  ],
+})
+
+const buildRecognizedRevenueExpr = () => ({
+  $cond: [
+    buildIsPaidOrPartialRefundExpr(),
+    {
+      $max: [
+        0,
+        {
+          $subtract: [
+            { $ifNull: ["$pricingSnapshot.totalPrice", 0] },
+            { $ifNull: ["$refundAmount", 0] },
+          ],
+        },
+      ],
+    },
+    0,
+  ],
+})
+
+const buildRecognizedSettlementExpr = () => ({
+  $cond: [buildHasRetainedBalanceExpr(), { $ifNull: ["$settlement.stationSettlement", 0] }, 0],
+})
+
+const buildRecognizedCommissionExpr = () => ({
+  $cond: [buildHasRetainedBalanceExpr(), { $ifNull: ["$settlement.platformCommission", 0] }, 0],
+})
 
 interface AggregatedBookingRecord {
   _id: unknown
@@ -307,8 +347,8 @@ export class AnalyticsMongoQueryService implements IAnalyticsQueryService {
       {
         $group: {
           _id: null,
-          totalGrossVolume: { $sum: "$pricingSnapshot.totalPrice" },
-          totalPlatformCommission: { $sum: "$settlement.platformCommission" },
+          totalGrossVolume: { $sum: buildRecognizedRevenueExpr() },
+          totalPlatformCommission: { $sum: buildRecognizedCommissionExpr() },
           totalBookings: { $sum: 1 },
           completedBookings: {
             $sum: { $cond: [{ $eq: ["$status", "COMPLETED"] }, 1, 0] },
@@ -404,9 +444,9 @@ export class AnalyticsMongoQueryService implements IAnalyticsQueryService {
           _id: {
             $dateToString: { format: dateFormat, date: "$createdAt" },
           },
-          revenue: { $sum: "$pricingSnapshot.totalPrice" },
+          revenue: { $sum: buildRecognizedRevenueExpr() },
           bookingsCount: { $sum: 1 },
-          commission: { $sum: "$settlement.platformCommission" },
+          commission: { $sum: buildRecognizedCommissionExpr() },
         },
       },
       { $sort: { _id: 1 } },
@@ -438,7 +478,7 @@ export class AnalyticsMongoQueryService implements IAnalyticsQueryService {
         $group: {
           _id: "$stationId",
           totalBookings: { $sum: 1 },
-          totalRevenue: { $sum: "$pricingSnapshot.totalPrice" },
+          totalRevenue: { $sum: buildRecognizedRevenueExpr() },
         },
       },
       { $sort: { totalRevenue: -1 } },
@@ -515,7 +555,8 @@ export class AnalyticsMongoQueryService implements IAnalyticsQueryService {
     year?: number,
     month?: number,
     startDate?: Date | null,
-    endDate?: Date | null
+    endDate?: Date | null,
+    sortBy: OwnerStationSortBy = "HIGHEST_REVENUE"
   ): Promise<OwnerDashboardData> {
     const userObjectId = Types.ObjectId.isValid(userId) ? new Types.ObjectId(userId) : null
 
@@ -601,14 +642,18 @@ export class AnalyticsMongoQueryService implements IAnalyticsQueryService {
       dateMatch.createdAt = createdAtMatch
     }
 
-    // 4. Booking KPIs
+    // 4. Booking KPIs (exclude unpaid and fully refunded bookings from recognized revenue/settlement)
+    const recognizedRevenueExpr = buildRecognizedRevenueExpr()
+    const recognizedSettlementExpr = buildRecognizedSettlementExpr()
+    const recognizedCommissionExpr = buildRecognizedCommissionExpr()
+
     const [bookingStats] = await this.bookingModel.aggregate([
       { $match: dateMatch },
       {
         $group: {
           _id: null,
-          totalGrossRevenue: { $sum: "$pricingSnapshot.totalPrice" },
-          netSettlementAmount: { $sum: "$settlement.stationSettlement" },
+          totalGrossRevenue: { $sum: recognizedRevenueExpr },
+          netSettlementAmount: { $sum: recognizedSettlementExpr },
           totalBookings: { $sum: 1 },
           completedBookings: {
             $sum: { $cond: [{ $eq: ["$status", "COMPLETED"] }, 1, 0] },
@@ -649,9 +694,9 @@ export class AnalyticsMongoQueryService implements IAnalyticsQueryService {
           _id: {
             $dateToString: { format: dateFormat, date: "$createdAt" },
           },
-          revenue: { $sum: "$pricingSnapshot.totalPrice" },
+          revenue: { $sum: recognizedRevenueExpr },
           bookingsCount: { $sum: 1 },
-          commission: { $sum: "$settlement.platformCommission" },
+          commission: { $sum: recognizedCommissionExpr },
         },
       },
       { $sort: { _id: 1 } },
@@ -665,22 +710,41 @@ export class AnalyticsMongoQueryService implements IAnalyticsQueryService {
       {
         $group: {
           _id: "$stationId",
-          revenue: { $sum: "$pricingSnapshot.totalPrice" },
+          revenue: { $sum: recognizedRevenueExpr },
+          netSettlement: { $sum: recognizedSettlementExpr },
           bookingsCount: { $sum: 1 },
+          completedBookings: {
+            $sum: { $cond: [{ $eq: ["$status", "COMPLETED"] }, 1, 0] },
+          },
         },
       },
     ])
 
-    const compMap = new Map<string, { revenue: number; bookingsCount: number }>()
+    const compMap = new Map<
+      string,
+      {
+        revenue: number
+        netSettlement: number
+        bookingsCount: number
+        completedBookings: number
+      }
+    >()
     stationCompRaw.forEach((sc) => {
       compMap.set(String(sc._id), {
         revenue: sc.revenue || 0,
+        netSettlement: sc.netSettlement || 0,
         bookingsCount: sc.bookingsCount || 0,
+        completedBookings: sc.completedBookings || 0,
       })
     })
 
     const stationComparison = stations.map((s) => {
-      const stats = compMap.get(String(s._id)) || { revenue: 0, bookingsCount: 0 }
+      const stats = compMap.get(String(s._id)) || {
+        revenue: 0,
+        netSettlement: 0,
+        bookingsCount: 0,
+        completedBookings: 0,
+      }
       return {
         stationId: String(s._id),
         name: s.name || "Station",
@@ -697,7 +761,7 @@ export class AnalyticsMongoQueryService implements IAnalyticsQueryService {
         $group: {
           _id: "$serviceType",
           count: { $sum: 1 },
-          revenue: { $sum: "$pricingSnapshot.totalPrice" },
+          revenue: { $sum: recognizedRevenueExpr },
         },
       },
     ])
@@ -738,6 +802,10 @@ export class AnalyticsMongoQueryService implements IAnalyticsQueryService {
     const stationSummaries: OwnerStationSummary[] = stations.map((s) => {
       const sId = String(s._id)
       const comp = compMap.get(sId)
+      const periodBookings = comp?.bookingsCount || 0
+      const periodCompleted = comp?.completedBookings || 0
+      const periodCompletionRate =
+        periodBookings > 0 ? Math.round((periodCompleted / periodBookings) * 100) : 0
       const assignedAssignment = managerAssignments.find((ma) => String(ma.stationId) === sId)
       return {
         stationId: sId,
@@ -746,10 +814,61 @@ export class AnalyticsMongoQueryService implements IAnalyticsQueryService {
         totalBays: Math.max(1, s.slotConfig?.bays || 1),
         activeBays: Math.max(1, s.slotConfig?.bays || 1),
         todayBookings: todayMap.get(sId) || 0,
+        bookingsCount: periodBookings,
+        completedBookings: periodCompleted,
+        completionRate: periodCompletionRate,
         totalRevenue: comp?.revenue || 0,
+        netSettlementAmount: comp?.netSettlement || 0,
         rating: s.rating || 0.0,
         isActive: s.status === "APPROVED" && s.isActive !== false,
         assignedManagerName: assignedAssignment?.managerUserId?.name || undefined,
+      }
+    })
+
+    const maxRev = Math.max(1, ...stationSummaries.map((st) => st.totalRevenue))
+    const maxCompleted = Math.max(1, ...stationSummaries.map((st) => st.completedBookings || 0))
+
+    const performanceScore = (st: OwnerStationSummary) => {
+      const revNorm = st.totalRevenue / maxRev
+      const compNorm = (st.completedBookings || 0) / maxCompleted
+      const rateNorm = (st.completionRate || 0) / 100
+      const ratingNorm = (st.rating || 0) / 5
+      return revNorm * 0.5 + compNorm * 0.3 + rateNorm * 0.15 + ratingNorm * 0.05
+    }
+
+    stationSummaries.sort((a, b) => {
+      switch (sortBy) {
+        case "LOWEST_REVENUE":
+          return (
+            a.totalRevenue - b.totalRevenue ||
+            (b.bookingsCount || 0) - (a.bookingsCount || 0) ||
+            a.name.localeCompare(b.name)
+          )
+        case "MOST_BOOKINGS":
+          return (
+            (b.bookingsCount || 0) - (a.bookingsCount || 0) ||
+            b.totalRevenue - a.totalRevenue ||
+            a.name.localeCompare(b.name)
+          )
+        case "HIGHEST_COMPLETED":
+          return (
+            (b.completedBookings || 0) - (a.completedBookings || 0) ||
+            (b.completionRate || 0) - (a.completionRate || 0) ||
+            b.totalRevenue - a.totalRevenue
+          )
+        case "BEST_PERFORMING":
+          return (
+            performanceScore(b) - performanceScore(a) ||
+            b.totalRevenue - a.totalRevenue ||
+            (b.completedBookings || 0) - (a.completedBookings || 0)
+          )
+        case "HIGHEST_REVENUE":
+        default:
+          return (
+            b.totalRevenue - a.totalRevenue ||
+            (b.completedBookings || 0) - (a.completedBookings || 0) ||
+            a.name.localeCompare(b.name)
+          )
       }
     })
 
@@ -979,7 +1098,7 @@ export class AnalyticsMongoQueryService implements IAnalyticsQueryService {
           _id: {
             $dateToString: { format: dateFormat, date: "$createdAt" },
           },
-          revenue: { $sum: "$pricingSnapshot.totalPrice" },
+          revenue: { $sum: buildRecognizedRevenueExpr() },
           bookingsCount: { $sum: 1 },
         },
       },

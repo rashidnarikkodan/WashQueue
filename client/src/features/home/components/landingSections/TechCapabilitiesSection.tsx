@@ -4,7 +4,7 @@ export default function TechCapabilitiesSection() {
   return (
     <section className="py-24 border-b border-border bg-background/10">
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
-        <div className="p-8 md:p-12 rounded-[2.5rem] border border-border bg-gradient-to-br from-slate-900 to-slate-950 shadow-2xl relative overflow-hidden">
+        <div className="p-8 md:p-12 rounded-[2.5rem] border border-border bg-card shadow-2xl relative overflow-hidden">
           <div className="absolute bottom-0 right-0 w-80 h-80 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">

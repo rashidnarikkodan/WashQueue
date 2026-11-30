@@ -73,7 +73,7 @@ export default function EscalateIssueModal({
     >
       <div className="flex items-center justify-between px-6 py-5 border-b border-border bg-card">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-2xl bg-red-500/10 text-red-400 border border-red-500/20">
+          <div className="p-2.5 rounded-2xl bg-destructive/10 text-destructive border border-destructive/20">
             <AlertTriangle className="w-5 h-5" />
           </div>
           <div>
@@ -100,7 +100,7 @@ export default function EscalateIssueModal({
 
         <div className="space-y-1.5">
           <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            Escalation Reason &amp; Summary <span className="text-red-400">*</span>
+            Escalation Reason &amp; Summary <span className="text-destructive">*</span>
           </label>
           <textarea
             required
@@ -117,7 +117,7 @@ export default function EscalateIssueModal({
         </div>
 
         {error && (
-          <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs flex items-center gap-2">
+          <div className="p-3.5 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 shrink-0" />
             <span>{error}</span>
           </div>
@@ -136,7 +136,7 @@ export default function EscalateIssueModal({
           <button
             type="submit"
             disabled={isSubmitting}
-            className="px-6 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-black text-xs uppercase tracking-wider shadow-md transition-all cursor-pointer flex items-center gap-2 disabled:opacity-50"
+            className="px-6 py-2.5 rounded-xl bg-destructive hover:bg-destructive/90 text-destructive-foreground font-black text-xs uppercase tracking-wider shadow-md transition-all cursor-pointer flex items-center gap-2 disabled:opacity-50"
           >
             {isSubmitting ? (
               <Loader2 className="w-4 h-4 animate-spin" />

@@ -14,6 +14,7 @@ export interface FindBookingsFilter {
   upcomingOnly?: boolean
   historyOnly?: boolean
   noShowOnly?: boolean
+  isWalkIn?: boolean
 }
 
 export interface FindBookingsResult {

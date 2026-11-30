@@ -3,13 +3,13 @@ import {
   TrendingUp,
   Wallet,
   Building2,
-  RefreshCw,
   Download,
   CreditCard,
   ReceiptText,
   BadgeIndianRupee,
   ArrowUpRight,
 } from "lucide-react"
+import RefreshButton from "@/shared/components/ui/RefreshButton"
 import { useNavigate } from "react-router-dom"
 import { useUrlListingParams } from "@/shared/hooks/useUrlListingParams"
 import { toast } from "sonner"
@@ -17,6 +17,7 @@ import {
   analyticsApi,
   type OwnerDashboardData,
   type OwnerStationSummary,
+  type OwnerStationSortBy,
   type DateRangeFilter,
 } from "@/shared/apis/analytics.api"
 import { APP_ROUTES } from "@/shared/constants/appRoutes.const"
@@ -26,6 +27,16 @@ import { DataTable } from "@/shared/components/data-table"
 
 import DateRangeTabs from "@/shared/components/analytics/DateRangeTabs"
 
+const STATION_SORT_OPTIONS: Array<{ label: string; value: OwnerStationSortBy }> = [
+  { label: "Highest Revenue", value: "HIGHEST_REVENUE" },
+  { label: "Lowest Revenue", value: "LOWEST_REVENUE" },
+  { label: "Most Bookings", value: "MOST_BOOKINGS" },
+  { label: "Highest Completed", value: "HIGHEST_COMPLETED" },
+  { label: "Best Performing", value: "BEST_PERFORMING" },
+]
+
+const STATIONS_PAGE_SIZE = 10
+
 export default function OwnerAnalyticsPage() {
   const navigate = useNavigate()
   const { getParam, getNumberParam, updateParams } = useUrlListingParams()
@@ -34,6 +45,8 @@ export default function OwnerAnalyticsPage() {
 
   const dateRange = (getParam("range", "30_DAYS") as DateRangeFilter) || "30_DAYS"
   const selectedStationId = getParam("stationId", "ALL")
+  const sortBy = (getParam("sort", "HIGHEST_REVENUE") as OwnerStationSortBy) || "HIGHEST_REVENUE"
+  const currentPage = getNumberParam("page", 1, 1, 1000)
   const selectedYear = getNumberParam("year", defaultYear, 2020, 2100)
   const selectedMonth = getNumberParam("month", defaultMonth, 1, 12)
   const customStartDate = getParam("start", "")
@@ -51,7 +64,8 @@ export default function OwnerAnalyticsPage() {
       year: number = selectedYear,
       month: number = selectedMonth,
       start?: string,
-      end?: string
+      end?: string,
+      targetSort: OwnerStationSortBy = sortBy
     ) => {
       setIsRefreshing(true)
       try {
@@ -61,9 +75,10 @@ export default function OwnerAnalyticsPage() {
           year,
           month,
           start || customStartDate,
-          end || customEndDate
+          end || customEndDate,
+          targetSort
         )
-        const cacheKey = `${targetRange}_${targetStation}_${year}_${month}_${start || customStartDate}_${end || customEndDate}`
+        const cacheKey = `${targetRange}_${targetStation}_${year}_${month}_${start || customStartDate}_${end || customEndDate}_${targetSort}`
         cacheRef.current[cacheKey] = res
         setData(res)
       } catch {
@@ -72,7 +87,15 @@ export default function OwnerAnalyticsPage() {
         setIsRefreshing(false)
       }
     },
-    [dateRange, selectedStationId, selectedYear, selectedMonth, customStartDate, customEndDate]
+    [
+      dateRange,
+      selectedStationId,
+      selectedYear,
+      selectedMonth,
+      customStartDate,
+      customEndDate,
+      sortBy,
+    ]
   )
 
   const handleDateRangeChange = (newRange: DateRangeFilter) => {
@@ -80,16 +103,21 @@ export default function OwnerAnalyticsPage() {
     if (newRange !== "CUSTOM") {
       updateParams(
         { range: newRange === "30_DAYS" ? null : newRange, start: null, end: null },
-        { resetPage: false }
+        { resetPage: true }
       )
     } else {
-      updateParams({ range: newRange }, { resetPage: false })
+      updateParams({ range: newRange }, { resetPage: true })
     }
   }
 
   const handleStationChange = (newStationId: string) => {
     if (newStationId === selectedStationId) return
-    updateParams({ stationId: newStationId === "ALL" ? null : newStationId }, { resetPage: false })
+    updateParams({ stationId: newStationId === "ALL" ? null : newStationId }, { resetPage: true })
+  }
+
+  const handleSortChange = (newSort: string) => {
+    if (newSort === sortBy) return
+    updateParams({ sort: newSort === "HIGHEST_REVENUE" ? null : newSort }, { resetPage: true })
   }
 
   useEffect(() => {
@@ -101,7 +129,7 @@ export default function OwnerAnalyticsPage() {
         return
       }
 
-      const cacheKey = `${dateRange}_${selectedStationId}_${selectedYear}_${selectedMonth}_${customStartDate}_${customEndDate}`
+      const cacheKey = `${dateRange}_${selectedStationId}_${selectedYear}_${selectedMonth}_${customStartDate}_${customEndDate}_${sortBy}`
       const cached = cacheRef.current[cacheKey]
       if (cached) {
         setData(cached)
@@ -116,7 +144,8 @@ export default function OwnerAnalyticsPage() {
           selectedYear,
           selectedMonth,
           customStartDate,
-          customEndDate
+          customEndDate,
+          sortBy
         )
         if (ignore) return
         cacheRef.current[cacheKey] = res
@@ -130,7 +159,15 @@ export default function OwnerAnalyticsPage() {
     return () => {
       ignore = true
     }
-  }, [dateRange, selectedStationId, selectedYear, selectedMonth, customStartDate, customEndDate])
+  }, [
+    dateRange,
+    selectedStationId,
+    selectedYear,
+    selectedMonth,
+    customStartDate,
+    customEndDate,
+    sortBy,
+  ])
 
   const kpis = data?.kpis
   const totalGross = kpis?.totalGrossRevenue || 0
@@ -159,6 +196,13 @@ export default function OwnerAnalyticsPage() {
     if (selectedStationId === "ALL") return stations
     return stations.filter((s) => s.stationId === selectedStationId)
   }, [data?.stations, selectedStationId])
+
+  const totalPages = Math.max(1, Math.ceil(filteredStations.length / STATIONS_PAGE_SIZE))
+  const safeCurrentPage = Math.min(currentPage, totalPages)
+  const paginatedStations = useMemo(() => {
+    const startIdx = (safeCurrentPage - 1) * STATIONS_PAGE_SIZE
+    return filteredStations.slice(startIdx, startIdx + STATIONS_PAGE_SIZE)
+  }, [filteredStations, safeCurrentPage])
 
   const exportFinancialCSV = async () => {
     setIsRefreshing(true)
@@ -265,18 +309,12 @@ export default function OwnerAnalyticsPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">
-          <button
-            type="button"
+          <RefreshButton
             onClick={() => fetchAnalyticsData(dateRange, selectedStationId)}
-            disabled={isRefreshing || isLoading}
-            title="Refresh financial ledger"
-            className="px-3.5 py-2.5 rounded-xl border border-border bg-card hover:bg-muted text-foreground font-semibold text-xs transition-all cursor-pointer shrink-0 flex items-center gap-1.5"
-          >
-            <RefreshCw
-              className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin text-primary" : "text-primary"}`}
-            />
-            <span>Refresh</span>
-          </button>
+            isRefreshing={isRefreshing}
+            disabled={isLoading}
+            label="Refresh financial ledger"
+          />
 
           <button
             type="button"
@@ -321,35 +359,56 @@ export default function OwnerAnalyticsPage() {
               })),
             ],
           },
+          {
+            id: "sortBy",
+            label: "Sort Stations",
+            value: sortBy,
+            onChange: handleSortChange,
+            options: STATION_SORT_OPTIONS,
+          },
         ]}
       />
 
-      <div className="rounded-3xl border border-border/80 bg-card/65 backdrop-blur-md p-6 shadow-sm">
+      <div className="rounded-3xl border border-border/80 bg-card/65 backdrop-blur-md p-4 sm:p-6 shadow-sm">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6">
           <div>
             <h3 className="font-bold text-lg text-foreground tracking-tight">
               Station Financial Performance Ledger
             </h3>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Individual station breakdown including gross sales, platform deductions, net earnings,
+              Individual station breakdown including gross sales, completed washes, net earnings,
               and bay yields
             </p>
           </div>
-
-          <span className="px-3 py-1 rounded-full text-xs font-semibold bg-muted text-muted-foreground border border-border">
-            {filteredStations.length} Station{filteredStations.length === 1 ? "" : "s"} Monitored
-          </span>
         </div>
 
         <DataTable
           variant="widget"
           columns={[
             {
+              id: "rank",
+              header: "Rank",
+              cell: (st: OwnerStationSummary) => {
+                const rank = filteredStations.findIndex((s) => s.stationId === st.stationId) + 1
+                return (
+                  <span
+                    className={`inline-flex items-center justify-center w-7 h-7 rounded-lg text-xs font-black ${
+                      rank === 1
+                        ? "bg-warning/15 text-warning border border-warning/30"
+                        : "bg-muted text-muted-foreground border border-border"
+                    }`}
+                  >
+                    #{rank}
+                  </span>
+                )
+              },
+            },
+            {
               id: "name",
               header: "Station Name",
               cell: (st: OwnerStationSummary) => (
                 <div className="flex items-center gap-2">
-                  <Building2 className="w-4 h-4 text-primary" />
+                  <Building2 className="w-4 h-4 text-primary shrink-0" />
                   <span className="font-bold text-foreground">{st.name}</span>
                 </div>
               ),
@@ -372,14 +431,30 @@ export default function OwnerAnalyticsPage() {
             },
             {
               id: "washes",
-              header: "Washes",
+              header: "Bookings",
               cell: (st: OwnerStationSummary) => (
-                <span className="font-semibold text-foreground">{st.todayBookings}</span>
+                <span className="font-semibold text-foreground">
+                  {st.bookingsCount ?? st.todayBookings}
+                </span>
+              ),
+            },
+            {
+              id: "completed",
+              header: "Completed",
+              cell: (st: OwnerStationSummary) => (
+                <div className="flex items-center gap-1.5">
+                  <span className="font-semibold text-success">{st.completedBookings ?? 0}</span>
+                  {typeof st.completionRate === "number" && (
+                    <span className="text-[10px] text-muted-foreground font-mono">
+                      ({st.completionRate}%)
+                    </span>
+                  )}
+                </div>
               ),
             },
             {
               id: "gross",
-              header: "Gross Billings (₹)",
+              header: "Revenue (₹)",
               cell: (st: OwnerStationSummary) => (
                 <span className="font-bold text-foreground">
                   ₹{(st.totalRevenue || 0).toLocaleString()}
@@ -387,17 +462,12 @@ export default function OwnerAnalyticsPage() {
               ),
             },
             {
-              id: "fee",
-              header: "Platform Fee",
-              cell: () => (
-                <span className="text-muted-foreground text-xs italic">See account total</span>
-              ),
-            },
-            {
               id: "net",
               header: "Net Take",
-              cell: () => (
-                <span className="text-muted-foreground text-xs italic">Pending settlement</span>
+              cell: (st: OwnerStationSummary) => (
+                <span className="font-bold text-success">
+                  ₹{(st.netSettlementAmount ?? 0).toLocaleString()}
+                </span>
               ),
             },
             {
@@ -416,7 +486,7 @@ export default function OwnerAnalyticsPage() {
                 <span
                   className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
                     st.isActive
-                      ? "bg-emerald-500/15 text-emerald-500 border border-emerald-500/30"
+                      ? "bg-success/15 text-success border border-success/30"
                       : "bg-muted text-muted-foreground border border-border"
                   }`}
                 >
@@ -439,9 +509,24 @@ export default function OwnerAnalyticsPage() {
               ),
             },
           ]}
-          data={filteredStations}
+          data={paginatedStations}
           rowKey={(st) => st.stationId}
           emptyMessage="No station financial records found for the active filter."
+          pagination={
+            filteredStations.length > STATIONS_PAGE_SIZE
+              ? {
+                  total: filteredStations.length,
+                  page: safeCurrentPage,
+                  limit: STATIONS_PAGE_SIZE,
+                  totalPages,
+                  hasNextPage: safeCurrentPage < totalPages,
+                  hasPrevPage: safeCurrentPage > 1,
+                }
+              : undefined
+          }
+          onPageChange={(p: number) =>
+            updateParams({ page: p === 1 ? null : p }, { resetPage: false })
+          }
         />
       </div>
     </div>

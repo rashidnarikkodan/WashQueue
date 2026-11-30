@@ -30,43 +30,43 @@ export const KnowledgeDocCategoryBadge: React.FC<KnowledgeDocCategoryBadgeProps>
       case "FAQ":
         return {
           icon: HelpCircle,
-          colorClass: "bg-blue-500/10 text-blue-500 border-blue-500/20",
+          colorClass: "bg-info/10 text-info border-info/20",
           label: "FAQ",
         }
       case "POLICY":
         return {
           icon: ShieldAlert,
-          colorClass: "bg-purple-500/10 text-purple-500 border-purple-500/20",
+          colorClass: "bg-primary/10 text-primary border-primary/20",
           label: "Policy",
         }
       case "SERVICE":
         return {
           icon: Sparkles,
-          colorClass: "bg-cyan-500/10 text-cyan-500 border-cyan-500/20",
+          colorClass: "bg-info/10 text-info border-info/20",
           label: "Service",
         }
       case "BOOKING":
         return {
           icon: CalendarCheck,
-          colorClass: "bg-emerald-500/10 text-emerald-500 border-emerald-500/20",
+          colorClass: "bg-success/10 text-success border-success/20",
           label: "Booking",
         }
       case "PAYMENT":
         return {
           icon: CreditCard,
-          colorClass: "bg-amber-500/10 text-amber-500 border-amber-500/20",
+          colorClass: "bg-warning/10 text-warning border-warning/20",
           label: "Payment",
         }
       case "QUEUE":
         return {
           icon: Layers,
-          colorClass: "bg-indigo-500/10 text-indigo-500 border-indigo-500/20",
+          colorClass: "bg-primary/10 text-primary border-primary/20",
           label: "Queue",
         }
       case "SUPPORT":
         return {
           icon: LifeBuoy,
-          colorClass: "bg-rose-500/10 text-rose-500 border-rose-500/20",
+          colorClass: "bg-destructive/10 text-destructive border-destructive/20",
           label: "Support",
         }
       default:

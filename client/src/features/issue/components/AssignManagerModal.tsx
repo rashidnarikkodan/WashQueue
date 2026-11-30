@@ -106,7 +106,7 @@ export default function AssignManagerModal({
     >
       <div className="flex items-center justify-between px-6 py-5 border-b border-border bg-card">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-2xl bg-blue-500/10 text-blue-400 border border-blue-500/20">
+          <div className="p-2.5 rounded-2xl bg-info/10 text-info border border-info/20">
             <UserCheck className="w-5 h-5" />
           </div>
           <div>
@@ -176,7 +176,7 @@ export default function AssignManagerModal({
         <div className="space-y-1.5">
           <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
             {stationManagers.length > 0 ? "Or Enter Manager ID / User ID" : "Manager ID / User ID"}{" "}
-            <span className="text-red-400">*</span>
+            <span className="text-destructive">*</span>
           </label>
           <input
             type="text"

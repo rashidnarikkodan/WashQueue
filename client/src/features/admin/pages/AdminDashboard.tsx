@@ -5,11 +5,11 @@ import {
   Building2,
   CalendarCheck,
   Users,
-  RefreshCw,
   ChevronRight,
   Sparkles,
   ArrowUpRight,
 } from "lucide-react"
+import RefreshButton from "@/shared/components/ui/RefreshButton"
 import { useNavigate } from "react-router-dom"
 import { toast } from "sonner"
 import {
@@ -174,19 +174,12 @@ export default function AdminDashboard() {
             allowCustom={false}
           />
 
-          <button
-            type="button"
+          <RefreshButton
             onClick={() => fetchDashboardData(dateRange)}
-            disabled={isRefreshing || isLoading}
-            title="Refresh analytics data"
-            className="px-4 py-2.5 rounded-xl border border-border bg-card text-foreground hover:bg-muted font-bold text-xs sm:text-sm flex items-center gap-2 transition-all shadow-xs cursor-pointer"
-          >
-            <RefreshCw
-              size={15}
-              className={isRefreshing ? "animate-spin text-primary" : "text-primary"}
-            />
-            <span>Refresh</span>
-          </button>
+            isRefreshing={isRefreshing}
+            disabled={isLoading}
+            label="Refresh analytics data"
+          />
         </div>
       </div>
 
@@ -205,7 +198,7 @@ export default function AdminDashboard() {
                   onClick={() => setTrendMetric("all")}
                   className={`px-2.5 py-1 rounded-md font-semibold transition-all cursor-pointer ${
                     trendMetric === "all"
-                      ? "bg-purple-600 text-white shadow-xs"
+                      ? "bg-primary text-primary-foreground shadow-xs"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -225,7 +218,7 @@ export default function AdminDashboard() {
                   onClick={() => setTrendMetric("bookings")}
                   className={`px-2.5 py-1 rounded-md font-semibold transition-all cursor-pointer ${
                     trendMetric === "bookings"
-                      ? "bg-violet-500 text-white shadow-xs"
+                      ? "bg-info text-info-foreground shadow-xs"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -235,7 +228,7 @@ export default function AdminDashboard() {
                   onClick={() => setTrendMetric("commission")}
                   className={`px-2.5 py-1 rounded-md font-semibold transition-all cursor-pointer ${
                     trendMetric === "commission"
-                      ? "bg-amber-500 text-white shadow-xs"
+                      ? "bg-warning text-warning-foreground shadow-xs"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -310,7 +303,7 @@ export default function AdminDashboard() {
         <div className="rounded-2xl border border-border/80 bg-card/65 backdrop-blur-sm p-5 sm:p-6 shadow-sm flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2 mb-4">
-              <div className="p-2 rounded-xl bg-amber-500/10 text-amber-500">
+              <div className="p-2 rounded-xl bg-warning/10 text-warning">
                 <Sparkles className="w-5 h-5" />
               </div>
               <div>
@@ -325,7 +318,7 @@ export default function AdminDashboard() {
                 className="w-full flex items-center justify-between p-3 rounded-xl border border-border/70 bg-card hover:bg-muted/80 transition-all text-left cursor-pointer group"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-2 h-2 rounded-full bg-amber-500" />
+                  <div className="w-2 h-2 rounded-full bg-warning" />
                   <div>
                     <p className="text-xs font-bold text-foreground group-hover:text-primary">
                       Owner Onboarding Queue
@@ -343,7 +336,7 @@ export default function AdminDashboard() {
                 className="w-full flex items-center justify-between p-3 rounded-xl border border-border/70 bg-card hover:bg-muted/80 transition-all text-left cursor-pointer group"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-2 h-2 rounded-full bg-emerald-500" />
+                  <div className="w-2 h-2 rounded-full bg-success" />
                   <div>
                     <p className="text-xs font-bold text-foreground group-hover:text-primary">
                       Financial Settlements
@@ -361,7 +354,7 @@ export default function AdminDashboard() {
                 className="w-full flex items-center justify-between p-3 rounded-xl border border-border/70 bg-card hover:bg-muted/80 transition-all text-left cursor-pointer group"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-2 h-2 rounded-full bg-rose-500" />
+                  <div className="w-2 h-2 rounded-full bg-destructive" />
                   <div>
                     <p className="text-xs font-bold text-foreground group-hover:text-primary">
                       Review Moderation
@@ -378,8 +371,8 @@ export default function AdminDashboard() {
 
           <div className="mt-4 pt-3 border-t border-border/60 flex items-center justify-between text-xs text-muted-foreground">
             <span>System Status: Optimal</span>
-            <span className="flex items-center gap-1 text-emerald-500 font-semibold">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" /> Live
+            <span className="flex items-center gap-1 text-success font-semibold">
+              <span className="w-2 h-2 rounded-full bg-success animate-pulse" /> Live
             </span>
           </div>
         </div>
@@ -450,12 +443,12 @@ export default function AdminDashboard() {
                 <span
                   className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold ${
                     b.status === "COMPLETED"
-                      ? "bg-emerald-500/15 text-emerald-500"
+                      ? "bg-success/15 text-success"
                       : b.status === "IN_SERVICE"
                         ? "bg-primary/15 text-primary"
                         : b.status === "CANCELLED"
-                          ? "bg-rose-500/15 text-rose-500"
-                          : "bg-amber-500/15 text-amber-500"
+                          ? "bg-destructive/15 text-destructive"
+                          : "bg-warning/15 text-warning"
                   }`}
                 >
                   {b.status}

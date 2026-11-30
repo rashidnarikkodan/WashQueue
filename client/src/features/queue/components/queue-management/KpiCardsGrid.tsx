@@ -23,7 +23,7 @@ export function KpiCardsGrid({
   const changeColorClass = isLoading
     ? "text-muted-foreground"
     : bookingsChangePercent > 0
-      ? "text-emerald-500"
+      ? "text-success"
       : bookingsChangePercent < 0
         ? "text-destructive"
         : "text-muted-foreground"
@@ -77,7 +77,7 @@ export function KpiCardsGrid({
             ? `${liveQueueData.activeServicesCount}/${liveQueueData.totalBays}`
             : "1/1"}
         </div>
-        <p className="text-[10px] sm:text-xs text-emerald-500 font-semibold flex items-center gap-1 truncate">
+        <p className="text-[10px] sm:text-xs text-success font-semibold flex items-center gap-1 truncate">
           <span>{liveQueueData ? `${liveQueueData.availableBays} available` : "Capacity Ok"}</span>
         </p>
       </div>

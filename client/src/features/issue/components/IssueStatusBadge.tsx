@@ -9,29 +9,29 @@ interface IssueStatusBadgeProps {
 const STATUS_CONFIG: Record<string, { label: string; dotClass: string; containerClass: string }> = {
   [IssueStatus.OPEN]: {
     label: "Open",
-    dotClass: "bg-amber-400 animate-pulse",
-    containerClass: "bg-amber-500/10 text-amber-400 border-amber-500/20 hover:bg-amber-500/15",
+    dotClass: "bg-warning animate-pulse",
+    containerClass: "bg-warning/10 text-warning border-warning/20 hover:bg-warning/15",
   },
   [IssueStatus.UNDER_REVIEW]: {
     label: "Under Review",
-    dotClass: "bg-blue-400 animate-pulse",
-    containerClass: "bg-blue-500/10 text-blue-400 border-blue-500/20 hover:bg-blue-500/15",
+    dotClass: "bg-info animate-pulse",
+    containerClass: "bg-info/10 text-info border-info/20 hover:bg-info/15",
   },
   [IssueStatus.ESCALATED]: {
     label: "Escalated",
-    dotClass: "bg-purple-400 animate-pulse",
-    containerClass: "bg-purple-500/10 text-purple-400 border-purple-500/20 hover:bg-purple-500/15",
+    dotClass: "bg-destructive animate-pulse",
+    containerClass:
+      "bg-destructive/10 text-destructive border-destructive/20 hover:bg-destructive/15",
   },
   [IssueStatus.RESOLVED]: {
     label: "Resolved",
-    dotClass: "bg-emerald-400",
-    containerClass:
-      "bg-emerald-500/10 text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/15",
+    dotClass: "bg-success",
+    containerClass: "bg-success/10 text-success border-success/20 hover:bg-success/15",
   },
   [IssueStatus.CLOSED]: {
     label: "Closed",
-    dotClass: "bg-slate-400",
-    containerClass: "bg-slate-500/10 text-slate-400 border-slate-500/20 hover:bg-slate-500/15",
+    dotClass: "bg-muted-foreground",
+    containerClass: "bg-muted text-muted-foreground border-border hover:bg-muted/80",
   },
 }
 
@@ -43,8 +43,8 @@ export default function IssueStatusBadge({
   const normStatus = (status || IssueStatus.OPEN).toUpperCase()
   const config = STATUS_CONFIG[normStatus] || {
     label: normStatus.replace("_", " "),
-    dotClass: "bg-slate-400",
-    containerClass: "bg-slate-500/10 text-slate-400 border-slate-500/20",
+    dotClass: "bg-muted-foreground",
+    containerClass: "bg-muted text-muted-foreground border-border",
   }
 
   const sizeClasses = {

@@ -7,7 +7,7 @@ export default function HeroSection() {
   return (
     <section className="relative overflow-hidden pt-32 pb-20 md:pt-40 md:pb-32 lg:pb-36 border-b border-border bg-background/20">
       <div className="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-72 h-72 md:w-96 md:h-96 rounded-full bg-primary/10 blur-[80px] pointer-events-none" />
-      <div className="absolute bottom-10 right-1/4 w-80 h-80 rounded-full bg-blue-500/10 blur-[100px] pointer-events-none" />
+      <div className="absolute bottom-10 right-1/4 w-80 h-80 rounded-full bg-primary/10 blur-[100px] pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
         <div className="lg:col-span-6 flex flex-col items-start space-y-6 text-left relative z-10">
@@ -19,9 +19,7 @@ export default function HeroSection() {
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight text-foreground leading-[1.05]">
             The Live Queue
             <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-blue-400">
-              For Premium Detailing
-            </span>
+            <span className="text-primary">For Premium Detailing</span>
           </h1>
 
           <p className="text-base sm:text-lg text-muted-foreground font-normal leading-relaxed max-w-lg">
@@ -47,7 +45,7 @@ export default function HeroSection() {
         </div>
 
         <div className="lg:col-span-6 flex justify-center lg:justify-end relative">
-          <div className="relative w-full max-w-[480px] h-[340px] rounded-[2.5rem] border border-border bg-gradient-to-br from-slate-900/60 to-slate-950/60 shadow-2xl overflow-hidden backdrop-blur-md">
+          <div className="relative w-full max-w-[480px] h-[340px] rounded-[2.5rem] border border-border bg-card/80 shadow-2xl overflow-hidden backdrop-blur-md">
             <div className="absolute inset-0 opacity-15 pointer-events-none">
               <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
                 <path
@@ -72,7 +70,7 @@ export default function HeroSection() {
                 <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">
                   Bay 3 active
                 </span>
-                <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="flex h-2 w-2 rounded-full bg-success animate-pulse" />
               </div>
 
               <div className="space-y-2">

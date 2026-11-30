@@ -56,9 +56,9 @@ export default function IssueTimeline({ history = [], createdAt }: IssueTimeline
               <div
                 className={`absolute -left-6 top-0.5 w-5 h-5 rounded-full border flex items-center justify-center ${
                   isEscalate
-                    ? "bg-red-500/20 text-red-400 border-red-500/40"
+                    ? "bg-destructive/20 text-destructive border-destructive/40"
                     : isResolved || isClosed
-                      ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/40"
+                      ? "bg-success/20 text-success border-success/40"
                       : isReview
                         ? "bg-primary/20 text-primary border-primary/40"
                         : "bg-muted text-muted-foreground border-border"

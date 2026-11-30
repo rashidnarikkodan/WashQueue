@@ -17,6 +17,7 @@ export interface LoadBookingsParams {
   userPhone?: string
   startDate?: string
   endDate?: string
+  bookingType?: "ALL" | "WALK_IN" | "ONLINE"
   /** Forces the result to be scoped strictly to the caller's own userId, regardless of role. */
   mine?: boolean
 }
@@ -115,6 +116,10 @@ export const useBookingStore = create<BookingStore>((set) => ({
         apiParams.stationId = stationId
       }
 
+      if (opts.bookingType && opts.bookingType !== "ALL") {
+        apiParams.bookingType = opts.bookingType
+      }
+
       if (activeTab && activeTab !== "ALL") {
         if (activeTab === "CONFIRMED") {
           apiParams.status = "CONFIRMED"
@@ -171,8 +176,10 @@ export const useBookingStore = create<BookingStore>((set) => ({
           scheduling: b.scheduling,
           pricingSnapshot: b.pricingSnapshot,
           amount: b.pricingSnapshot.totalPrice,
+          refundAmount: b.refundAmount ?? 0,
           paymentStatus: b.paymentStatus as PaymentStatus,
           status: b.status as BookingStatus,
+          isWalkIn: Boolean(b.isWalkIn),
           createdAt: b.createdAt,
         }
       })

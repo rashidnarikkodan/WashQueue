@@ -77,6 +77,14 @@ export class SavePostInspectionUseCase implements ISavePostInspectionUseCase {
       )
     }
 
+    if (booking.status === BookingStatus.COMPLETED && booking.postServiceInspection) {
+      logger.info(
+        { bookingId: booking.id, managerUserId },
+        "Post-inspection retry detected for already-completed booking; returning existing record"
+      )
+      return BookingDTOMapper.toDTO(booking)
+    }
+
     const allowedStatuses = [
       BookingStatus.IN_SERVICE,
       BookingStatus.SERVICE_COMPLETED,
@@ -150,7 +158,14 @@ export class SavePostInspectionUseCase implements ISavePostInspectionUseCase {
         : "Post-service inspection verified & vehicle handed over to customer",
       createdAt: now,
     })
-    await this.bookingStatusLogRepository.save(statusLog)
+    try {
+      await this.bookingStatusLogRepository.save(statusLog)
+    } catch (err) {
+      logger.warn(
+        { err, bookingId: domainBooking.id },
+        "Failed to save booking status log on post-inspection completion"
+      )
+    }
 
     if (this.vehicleRepository && domainBooking.vehicleId) {
       try {
@@ -163,9 +178,23 @@ export class SavePostInspectionUseCase implements ISavePostInspectionUseCase {
       }
     }
 
-    await this.redisQueueService.updateQueueStatus(domainBooking)
+    try {
+      await this.redisQueueService.updateQueueStatus(domainBooking)
+    } catch (err) {
+      logger.warn(
+        { err, bookingId: domainBooking.id },
+        "Failed to sync Redis queue status on post-inspection completion"
+      )
+    }
 
-    await this.notificationService.notify("WASH_COMPLETED", domainBooking)
+    try {
+      await this.notificationService.notify("WASH_COMPLETED", domainBooking)
+    } catch (err) {
+      logger.warn(
+        { err, bookingId: domainBooking.id },
+        "Failed to send WASH_COMPLETED notification on post-inspection completion"
+      )
+    }
 
     const bookingDTO = BookingDTOMapper.toDTO(domainBooking)
 

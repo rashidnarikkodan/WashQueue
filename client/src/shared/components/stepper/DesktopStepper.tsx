@@ -17,12 +17,12 @@ export default function DesktopStepper({
         <div className="space-y-10">
           <div className="space-y-4">
             {heading && (
-              <h1 className="text-3xl lg:text-4xl font-extrabold text-forground tracking-tight leading-tight">
+              <h1 className="text-3xl lg:text-4xl font-extrabold text-foreground tracking-tight leading-tight">
                 {heading}
               </h1>
             )}
             {description && (
-              <p className="text-base text-slate-400 font-medium leading-relaxed max-w-sm">
+              <p className="text-base text-muted-foreground font-medium leading-relaxed max-w-sm">
                 {description}
               </p>
             )}
@@ -48,10 +48,10 @@ export default function DesktopStepper({
               <div
                 className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm transition-all border ${
                   isCompleted
-                    ? "bg-emerald-500 border-emerald-500 text-slate-950 shadow-md shadow-emerald-500/10"
+                    ? "bg-success border-success text-success-foreground shadow-md shadow-success/10"
                     : isActive
                       ? "bg-primary border-primary text-primary-foreground shadow-lg shadow-primary/20"
-                      : "border-slate-700 bg-transparent text-slate-500"
+                      : "border-border bg-transparent text-muted-foreground"
                 }`}
               >
                 {isCompleted ? <Check size={16} strokeWidth={3} /> : <span>{step.id}</span>}
@@ -60,7 +60,11 @@ export default function DesktopStepper({
               <div className="flex flex-col">
                 <span
                   className={`text-sm font-bold transition-colors ${
-                    isActive ? "text-white" : isCompleted ? "text-emerald-400" : "text-slate-500"
+                    isActive
+                      ? "text-foreground"
+                      : isCompleted
+                        ? "text-success"
+                        : "text-muted-foreground"
                   }`}
                 >
                   {step.title}
@@ -77,7 +81,7 @@ export default function DesktopStepper({
       </div>
 
       {footerNote && (
-        <div className="text-xs text-slate-500 leading-normal font-semibold max-w-xs pt-4 border-t border-slate-800/40">
+        <div className="text-xs text-muted-foreground leading-normal font-semibold max-w-xs pt-4 border-t border-border">
           {footerNote}
         </div>
       )}

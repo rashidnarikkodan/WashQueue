@@ -4,10 +4,13 @@ import { CheckCircle2, Camera, Check, Upload } from "lucide-react"
 import { toast } from "sonner"
 import { bookingApi } from "@/shared/apis/booking.api"
 import type { BookingResponse, InspectionChecklistItem } from "@/shared/apis/booking.api"
-import { PhotoCaptureCamera } from "@/features/queue/components/ui/PhotoCaptureCamera"
+import { Camera as CameraView } from "@/shared/components/ui/Camera"
 import PromptModal from "@/shared/components/ui/PromptModal"
 import { useQueueBasePath } from "@/features/queue/hooks/useQueueBasePath"
-import { inspectionImagesUpload } from "@/shared/utils/inspectionImagesUpload"
+import {
+  inspectionImagesUpload,
+  type UploadedInspectionPhoto,
+} from "@/shared/utils/inspectionImagesUpload"
 
 interface PhotoSlotConfig {
   key: "front" | "rear" | "left" | "right"
@@ -81,6 +84,8 @@ export default function ManagerPostInspectionPage() {
   } | null>(null)
   const [handoverNotes, setHandoverNotes] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const uploadedPhotosRef = useRef<UploadedInspectionPhoto[] | null>(null)
+  const [nowMs, setNowMs] = useState(() => Date.now())
 
   const fetchBooking = useCallback(async () => {
     if (!id) return
@@ -98,6 +103,7 @@ export default function ManagerPostInspectionPage() {
   }
 
   const handlePhotoCaptured = (slotKey: PhotoSlot, file: File) => {
+    uploadedPhotosRef.current = null
     const previewUrl = URL.createObjectURL(file)
 
     setCapturedPhotos((prev) => {
@@ -121,6 +127,7 @@ export default function ManagerPostInspectionPage() {
   }
 
   const handleRemovePhoto = (slotKey: PhotoSlot) => {
+    uploadedPhotosRef.current = null
     setCapturedPhotos((prev) => {
       const previous = prev[slotKey]
       if (previous) {
@@ -206,8 +213,14 @@ export default function ManagerPostInspectionPage() {
   )
   const allChecklistReviewed = failedItemsMissingRemark.length === 0
 
+  useEffect(() => {
+    if (booking?.serviceCompletedAt || booking?.completedAt) return
+    const timer = setInterval(() => setNowMs(Date.now()), 30000)
+    return () => clearInterval(timer)
+  }, [booking?.serviceCompletedAt, booking?.completedAt])
+
   const handleCompleteInspectionAndHandover = async () => {
-    if (!booking) return
+    if (!booking || isSubmitting) return
     if (!allPhotosCaptured) {
       toast.error(
         `Capture all 4 angle photos before completing inspection (missing: ${missingPhotoSlots
@@ -226,11 +239,15 @@ export default function ManagerPostInspectionPage() {
     }
     setIsSubmitting(true)
     try {
-      const photosToUpload = PHOTO_SLOTS.map((slot) => ({
-        position: slot.key,
-        file: capturedPhotos[slot.key]!.file,
-      }))
-      const uploadedPhotos = await inspectionImagesUpload(photosToUpload)
+      let uploadedPhotos = uploadedPhotosRef.current
+      if (!uploadedPhotos) {
+        const photosToUpload = PHOTO_SLOTS.map((slot) => ({
+          position: slot.key,
+          file: capturedPhotos[slot.key]!.file,
+        }))
+        uploadedPhotos = await inspectionImagesUpload(photosToUpload)
+        uploadedPhotosRef.current = uploadedPhotos
+      }
       const checklistPayload: InspectionChecklistItem[] = CHECKLIST_ITEMS.map((item) => ({
         key: item.key,
         label: item.label,
@@ -283,54 +300,81 @@ export default function ManagerPostInspectionPage() {
     booking?.walkInVehicle?.registrationNumber ||
     "N/A"
 
+  const startIso = booking?.serviceStartedAt || booking?.checkedInAt || null
+  const endIso = booking?.serviceCompletedAt || booking?.completedAt || null
+
+  const startedDisplay = (() => {
+    if (!startIso) return "N/A"
+    const d = new Date(startIso)
+    if (Number.isNaN(d.getTime())) return "N/A"
+    return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+  })()
+
+  const durationDisplay = (() => {
+    if (!startIso) return "N/A"
+    const startMs = new Date(startIso).getTime()
+    const endMs = endIso ? new Date(endIso).getTime() : nowMs
+    if (Number.isNaN(startMs) || Number.isNaN(endMs)) return "N/A"
+    const totalMins = Math.max(0, Math.round((endMs - startMs) / 60000))
+    if (totalMins < 1) return "< 1 Min"
+    if (totalMins < 60) return `${totalMins} Min${totalMins === 1 ? "" : "s"}`
+    const hrs = Math.floor(totalMins / 60)
+    const mins = totalMins % 60
+    return mins > 0 ? `${hrs}h ${mins}m` : `${hrs}h`
+  })()
+
   return (
-    <div className="min-h-screen bg-background text-foreground p-4 sm:p-6 lg:p-10 space-y-8 max-w-[1600px] mx-auto">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-6">
-        <div className="space-y-1">
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight">
+    <div className="w-full max-w-[1600px] mx-auto px-1 sm:px-4 md:px-6 pt-2 pb-12 sm:pb-16 space-y-5 sm:space-y-6 min-w-0">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 border-b border-border pb-4 sm:pb-6">
+        <div className="space-y-1 min-w-0">
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-foreground tracking-tight">
             Post Service Inspection
           </h1>
-          <p className="text-sm text-muted-foreground font-medium">
+          <p className="text-xs sm:text-sm text-muted-foreground font-medium break-words">
             Review quality standards and finalize handover for vehicle #{bookingIdStr}
           </p>
         </div>
 
-        <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-black bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 uppercase tracking-widest">
-          <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+        <span className="self-start sm:self-auto inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-[10px] sm:text-xs font-black bg-success/10 text-success border border-success/20 uppercase tracking-widest whitespace-nowrap shrink-0">
+          <span className="h-2 w-2 rounded-full bg-success animate-pulse" />
           SERVICE COMPLETED
         </span>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <div className="lg:col-span-7 space-y-6">
-          <div className="rounded-3xl bg-card border border-border p-6 space-y-6 text-card-foreground shadow-md">
-            <div className="flex items-center justify-between border-b border-border pb-4">
-              <div>
-                <span className="text-[10px] font-black text-primary uppercase tracking-widest">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 lg:gap-8 items-start">
+        <div className="lg:col-span-7 space-y-5 sm:space-y-6 min-w-0">
+          <div className="rounded-2xl sm:rounded-3xl bg-card border border-border p-4 sm:p-6 space-y-5 sm:space-y-6 text-card-foreground shadow-md">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3.5 sm:pb-4">
+              <div className="min-w-0">
+                <span className="text-[10px] font-black text-primary uppercase tracking-widest block">
                   BOOKING ID
                 </span>
-                <h2 className="text-2xl font-bold text-foreground">#{bookingIdStr}</h2>
+                <h2 className="text-xl sm:text-2xl font-bold text-foreground break-all sm:break-normal">
+                  #{bookingIdStr}
+                </h2>
               </div>
 
-              <div className="text-right">
-                <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">
+              <div className="text-left sm:text-right min-w-0">
+                <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block">
                   CUSTOMER
                 </span>
-                <h3 className="text-lg font-bold text-foreground">{customerName}</h3>
+                <h3 className="text-base sm:text-lg font-bold text-foreground truncate">
+                  {customerName}
+                </h3>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
-              <div>
-                <span className="text-[10px] font-bold text-muted-foreground uppercase">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 text-xs">
+              <div className="min-w-0">
+                <span className="text-[10px] font-bold text-muted-foreground uppercase block">
                   VEHICLE
                 </span>
-                <p className="font-bold text-foreground text-sm">{vehicleName}</p>
-                <p className="text-muted-foreground text-[11px]">{plate}</p>
+                <p className="font-bold text-foreground text-sm truncate">{vehicleName}</p>
+                <p className="text-muted-foreground text-[11px] truncate">{plate}</p>
               </div>
 
-              <div>
-                <span className="text-[10px] font-bold text-muted-foreground uppercase">
+              <div className="min-w-0">
+                <span className="text-[10px] font-bold text-muted-foreground uppercase block">
                   WASH TYPE
                 </span>
                 <p className="font-bold text-foreground text-sm">
@@ -339,26 +383,26 @@ export default function ManagerPostInspectionPage() {
                 <p className="text-muted-foreground text-[11px]">Exterior + Interior</p>
               </div>
 
-              <div>
-                <span className="text-[10px] font-bold text-muted-foreground uppercase">
+              <div className="min-w-0">
+                <span className="text-[10px] font-bold text-muted-foreground uppercase block">
                   STARTED
                 </span>
-                <p className="font-bold text-foreground text-sm">10:02 AM</p>
+                <p className="font-bold text-foreground text-sm">{startedDisplay}</p>
               </div>
 
-              <div>
-                <span className="text-[10px] font-bold text-muted-foreground uppercase">
+              <div className="min-w-0">
+                <span className="text-[10px] font-bold text-muted-foreground uppercase block">
                   DURATION
                 </span>
-                <p className="font-bold text-foreground text-sm">43 Mins</p>
+                <p className="font-bold text-foreground text-sm">{durationDisplay}</p>
               </div>
             </div>
           </div>
 
-          <div className="rounded-3xl bg-card border border-border p-6 sm:p-8 space-y-6 text-card-foreground shadow-md">
-            <div className="flex items-center gap-3 border-b border-border pb-4">
-              <CheckCircle2 className="h-6 w-6 text-primary" />
-              <h2 className="text-xl font-bold text-foreground">Inspection Checklist</h2>
+          <div className="rounded-2xl sm:rounded-3xl bg-card border border-border p-4 sm:p-6 lg:p-8 space-y-5 sm:space-y-6 text-card-foreground shadow-md">
+            <div className="flex items-center gap-2.5 sm:gap-3 border-b border-border pb-3.5 sm:pb-4">
+              <CheckCircle2 className="h-5 w-5 sm:h-6 sm:w-6 text-primary shrink-0" />
+              <h2 className="text-lg sm:text-xl font-bold text-foreground">Inspection Checklist</h2>
             </div>
 
             {CHECKLIST_GROUPS.map((group) => (
@@ -371,9 +415,9 @@ export default function ManagerPostInspectionPage() {
                   {CHECKLIST_ITEMS.filter((item) => item.group === group).map((item) => (
                     <div
                       key={item.key}
-                      className="p-4 rounded-xl bg-muted border border-border space-y-2"
+                      className="p-3.5 sm:p-4 rounded-xl bg-muted border border-border space-y-2"
                     >
-                      <div className="flex items-center justify-between gap-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
                         <div
                           onClick={() => toggleChecklistItem(item.key)}
                           className="flex items-center gap-3 cursor-pointer min-w-0"
@@ -418,16 +462,16 @@ export default function ManagerPostInspectionPage() {
           </div>
         </div>
 
-        <div className="lg:col-span-5 space-y-6">
-          <div className="rounded-3xl bg-card border border-border p-6 space-y-4 text-card-foreground shadow-md">
-            <div className="flex items-center justify-between border-b border-border pb-3">
-              <div className="flex items-center gap-2">
-                <Camera className="h-5 w-5 text-primary" />
-                <h3 className="text-base font-bold text-foreground">
+        <div className="lg:col-span-5 space-y-5 sm:space-y-6 min-w-0">
+          <div className="rounded-2xl sm:rounded-3xl bg-card border border-border p-4 sm:p-6 space-y-4 text-card-foreground shadow-md">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+              <div className="flex items-center gap-2 min-w-0">
+                <Camera className="h-5 w-5 text-primary shrink-0" />
+                <h3 className="text-base font-bold text-foreground truncate">
                   Post-Service Photos (4 Angles)
                 </h3>
               </div>
-              <span className="text-xs font-bold text-primary uppercase tracking-wider">
+              <span className="text-xs font-bold text-primary uppercase tracking-wider whitespace-nowrap shrink-0">
                 {Object.values(capturedPhotos).filter(Boolean).length} / 4 CAPTURED
               </span>
             </div>
@@ -441,7 +485,7 @@ export default function ManagerPostInspectionPage() {
                       onClick={() => !photoUrl && triggerCamera(slot.key)}
                       className={`relative rounded-xl overflow-hidden aspect-video border transition-all flex flex-col items-center justify-center p-2 text-center ${
                         photoUrl
-                          ? "border-emerald-500/40 bg-black"
+                          ? "border-success/40 bg-black"
                           : "border-dashed border-border bg-muted/40 hover:border-primary hover:bg-muted/70 cursor-pointer"
                       }`}
                     >
@@ -480,7 +524,7 @@ export default function ManagerPostInspectionPage() {
                                 e.stopPropagation()
                                 handleRemovePhoto(slot.key)
                               }}
-                              className="p-1 rounded bg-rose-500/80 hover:bg-rose-600 text-white text-[10px] backdrop-blur-md cursor-pointer"
+                              className="p-1 rounded bg-destructive/80 hover:bg-destructive text-destructive-foreground text-[10px] backdrop-blur-md cursor-pointer"
                             >
                               ✕
                             </button>
@@ -511,7 +555,7 @@ export default function ManagerPostInspectionPage() {
             </div>
           </div>
 
-          <div className="rounded-3xl bg-card border border-border p-6 space-y-6 text-card-foreground shadow-md">
+          <div className="rounded-2xl sm:rounded-3xl bg-card border border-border p-4 sm:p-6 space-y-5 sm:space-y-6 text-card-foreground shadow-md">
             <h3 className="text-base font-bold text-foreground border-b border-border pb-3">
               Readiness Check
             </h3>
@@ -599,7 +643,8 @@ export default function ManagerPostInspectionPage() {
       </div>
 
       {activeCameraSlot && (
-        <PhotoCaptureCamera
+        <CameraView
+          variant="modal"
           title={`Capture ${PHOTO_SLOTS.find((s) => s.key === activeCameraSlot)?.title || activeCameraSlot}`}
           subtitle={PHOTO_SLOTS.find((s) => s.key === activeCameraSlot)?.subtitle}
           onCapture={(file) => handlePhotoCaptured(activeCameraSlot as PhotoSlot, file)}

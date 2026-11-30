@@ -79,7 +79,7 @@ export default function StationContactCard({ station }: StationContactCardProps)
             <MessageSquare className="w-3.5 h-3.5 text-muted-foreground" />
             Assigned Desk
           </span>
-          <span className="font-bold text-emerald-400">Station Supervisor</span>
+          <span className="font-bold text-success">Station Supervisor</span>
         </div>
       </div>
 

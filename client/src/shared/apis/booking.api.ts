@@ -114,10 +114,14 @@ export const bookingApi = {
       if (targetStatus === "COMPLETED") {
         return await bookingApi.completeHandover(bookingId, reason)
       }
-      const response = await api.patch(`${API_ROUTES.BOOKINGS.ROOT}/${bookingId}/status`, {
-        targetStatus,
-        reason,
-      })
+      const response = await api.patch(
+        `${API_ROUTES.BOOKINGS.ROOT}/${bookingId}/status`,
+        {
+          targetStatus,
+          reason,
+        },
+        { skipToast: true }
+      )
       return response.data.data
     } catch (error) {
       throw handleApiError(error, "Failed to update booking status")
@@ -127,10 +131,14 @@ export const bookingApi = {
   validateQr: async (inputVal: string): Promise<BookingResponse> => {
     try {
       const cleanVal = inputVal.trim().replace(/^#+\s*/, "")
-      const response = await api.post(API_ROUTES.BOOKINGS.VALIDATE_QR, {
-        qrToken: cleanVal,
-        bookingId: cleanVal,
-      })
+      const response = await api.post(
+        API_ROUTES.BOOKINGS.VALIDATE_QR,
+        {
+          qrToken: cleanVal,
+          bookingId: cleanVal,
+        },
+        { skipToast: true }
+      )
       return response.data.data
     } catch (error) {
       throw handleApiError(error, "QR pass validation failed")
@@ -139,10 +147,14 @@ export const bookingApi = {
 
   completeHandover: async (bookingId: string, notes?: string): Promise<BookingResponse> => {
     try {
-      const response = await api.post(API_ROUTES.BOOKINGS.HANDOVER_BY_ID(bookingId), {
-        notes,
-        bookingId,
-      })
+      const response = await api.post(
+        API_ROUTES.BOOKINGS.HANDOVER_BY_ID(bookingId),
+        {
+          notes,
+          bookingId,
+        },
+        { skipToast: true }
+      )
       return response.data.data
     } catch (error) {
       throw handleApiError(error, "Failed to complete vehicle handover")
@@ -156,7 +168,8 @@ export const bookingApi = {
     try {
       const response = await api.post(
         `${API_ROUTES.BOOKINGS.ROOT}/${bookingId}/post-inspection`,
-        data
+        data,
+        { skipToast: true }
       )
       return response.data.data
     } catch (error) {
@@ -166,9 +179,13 @@ export const bookingApi = {
 
   stallBooking: async (bookingId: string, reason: string): Promise<BookingResponse> => {
     try {
-      const response = await api.post(`${API_ROUTES.BOOKINGS.ROOT}/${bookingId}/stall`, {
-        reason,
-      })
+      const response = await api.post(
+        `${API_ROUTES.BOOKINGS.ROOT}/${bookingId}/stall`,
+        {
+          reason,
+        },
+        { skipToast: true }
+      )
       return response.data.data
     } catch (error) {
       throw handleApiError(error, "Failed to stall booking")
@@ -181,10 +198,14 @@ export const bookingApi = {
     targetStatus?: "CHECKED_IN" | "IN_SERVICE" | "CANCELLED"
   ): Promise<BookingResponse> => {
     try {
-      const response = await api.post(`${API_ROUTES.BOOKINGS.ROOT}/${bookingId}/resolve-stalled`, {
-        resolution,
-        targetStatus,
-      })
+      const response = await api.post(
+        `${API_ROUTES.BOOKINGS.ROOT}/${bookingId}/resolve-stalled`,
+        {
+          resolution,
+          targetStatus,
+        },
+        { skipToast: true }
+      )
       return response.data.data
     } catch (error) {
       throw handleApiError(error, "Failed to resolve stalled booking")
@@ -198,7 +219,8 @@ export const bookingApi = {
     try {
       const response = await api.post(
         `${API_ROUTES.BOOKINGS.ROOT}/${bookingId}/pre-inspection`,
-        data
+        data,
+        { skipToast: true }
       )
       return response.data.data
     } catch (error) {
@@ -208,7 +230,9 @@ export const bookingApi = {
 
   getLiveQueue: async (stationId: string): Promise<StationQueueResponse> => {
     try {
-      const response = await api.get(`${API_ROUTES.BOOKINGS.ROOT}/stations/${stationId}/queue`)
+      const response = await api.get(`${API_ROUTES.BOOKINGS.ROOT}/stations/${stationId}/queue`, {
+        skipToast: true,
+      })
       return response.data.data
     } catch (error) {
       throw handleApiError(error, "Failed to load live station queue")
@@ -217,7 +241,11 @@ export const bookingApi = {
 
   startService: async (bookingId: string): Promise<BookingResponse> => {
     try {
-      const response = await api.post(`${API_ROUTES.BOOKINGS.ROOT}/${bookingId}/start-service`)
+      const response = await api.post(
+        `${API_ROUTES.BOOKINGS.ROOT}/${bookingId}/start-service`,
+        {},
+        { skipToast: true }
+      )
       return response.data.data
     } catch (error) {
       throw handleApiError(error, "Failed to start wash service")
@@ -261,7 +289,9 @@ export const bookingApi = {
               }
             : undefined),
       }
-      const response = await api.post(`${API_ROUTES.BOOKINGS.ROOT}/walk-in`, payload)
+      const response = await api.post(`${API_ROUTES.BOOKINGS.ROOT}/walk-in`, payload, {
+        skipToast: true,
+      })
       return response.data.data
     } catch (error) {
       throw handleApiError(error, "Failed to create walk-in booking")
@@ -272,6 +302,7 @@ export const bookingApi = {
     try {
       const response = await api.get(`${API_ROUTES.BOOKINGS.ROOT}/${bookingId}/invoice`, {
         responseType: "blob",
+        skipToast: true,
       })
       const blob = new Blob([response.data], { type: "application/pdf" })
       const url = window.URL.createObjectURL(blob)

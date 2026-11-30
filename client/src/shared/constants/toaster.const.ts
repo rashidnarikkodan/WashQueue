@@ -1,18 +1,25 @@
 export const TOASTER = {
   POSITION: "top-right",
   THEME: "system",
-  DURATION: 2500,
+  DURATION: 3000,
   CLASS_NAMES: {
     toast:
-      "group-[.toaster]:bg-white/90 dark:group-[.toaster]:bg-[#151B2D]/85 group-[.toaster]:text-slate-900 dark:group-[.toaster]:text-[#DCE1FB] group-[.toaster]:border-slate-200/80 dark:group-[.toaster]:border-slate-800/80 group-[.toaster]:shadow-2xl group-[.toaster]:rounded-2xl group-[.toaster]:border group-[.toaster]:p-4 group-[.toaster]:font-sans group-[.toaster]:backdrop-blur-md transition-all duration-200",
-    title: "group-[.toast]:font-bold group-[.toast]:text-sm",
-    description:
-      "group-[.toast]:text-xs group-[.toast]:text-slate-500 dark:group-[.toast]:text-slate-400",
+      "group toast w-full max-w-[380px] !bg-card !text-card-foreground !border !border-border/90 !shadow-xl !rounded-2xl !px-4 !py-3.5 !font-sans !backdrop-blur-md !items-start !gap-3 transition-all duration-200",
+    title: "!font-bold !text-sm !leading-snug !text-foreground",
+    description: "!text-xs !text-muted-foreground !mt-0.5 !leading-relaxed",
+    icon: "!mt-0.5 !shrink-0",
+    closeButton:
+      "!bg-muted/60 hover:!bg-muted !text-muted-foreground hover:!text-foreground !border !border-border !transition-colors",
+    actionButton:
+      "!bg-primary !text-primary-foreground !font-semibold !text-xs !rounded-lg !px-3 !py-1.5",
+    cancelButton:
+      "!bg-muted !text-muted-foreground !font-semibold !text-xs !rounded-lg !px-3 !py-1.5",
     success:
-      "!bg-emerald-50/95 dark:!bg-emerald-950/90 !border-emerald-500/30 !text-emerald-700 dark:!text-emerald-400",
-    error: "!bg-red-50/95 dark:!bg-red-950/90 !border-red-500/30 !text-red-700 dark:!text-red-400",
+      "!border-primary/40 !border-l-4 !border-l-primary [&_[data-icon]]:!text-primary [&_[data-title]]:!text-foreground",
+    error:
+      "!border-destructive/40 !border-l-4 !border-l-destructive [&_[data-icon]]:!text-destructive [&_[data-title]]:!text-destructive",
     warning:
-      "!bg-amber-50/95 dark:!bg-amber-950/90 !border-amber-500/30 !text-amber-700 dark:!text-amber-400",
-    info: "!bg-sky-50/95 dark:!bg-sky-950/90 !border-sky-500/30 !text-sky-700 dark:!text-sky-400",
+      "!border-warning/40 !border-l-4 !border-l-warning [&_[data-icon]]:!text-warning [&_[data-title]]:!text-foreground",
+    info: "!border-primary/35 !border-l-4 !border-l-primary [&_[data-icon]]:!text-primary [&_[data-title]]:!text-foreground",
   },
 } as const

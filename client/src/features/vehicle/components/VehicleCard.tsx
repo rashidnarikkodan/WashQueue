@@ -62,7 +62,7 @@ const VehicleCard = ({
     >
       {!isAvailable && (
         <div className="absolute inset-0 z-20 bg-background/80 backdrop-blur-[2px] flex flex-col items-center justify-center p-3 sm:p-4 text-center cursor-not-allowed">
-          <span className="px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-red-500/10 text-red-500 border border-red-500/20 text-[9px] sm:text-[10px] font-black uppercase tracking-wider shadow-xs sm:shadow-md">
+          <span className="px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-destructive/10 text-destructive border border-destructive/20 text-[9px] sm:text-[10px] font-black uppercase tracking-wider shadow-xs sm:shadow-md">
             Class Not Serviced
           </span>
           <span className="text-[10px] sm:text-[11px] font-medium text-muted-foreground mt-1 sm:mt-1.5 max-w-[200px] leading-snug">

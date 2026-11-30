@@ -167,17 +167,17 @@ export default function ActiveBookingSection() {
     ? `#${activeBooking.bookingNumber}`
     : `#WQ-${activeBooking.id.slice(-6).toUpperCase()}`
 
-  let statusBadgeColor = "bg-blue-500/10 text-blue-400 border-blue-500/20"
+  let statusBadgeColor = "bg-info/10 text-info border-info/20"
   let statusBadgeText = `STATUS: ${status.replace(/_/g, " ")}`
 
   if (status === "IN_SERVICE") {
-    statusBadgeColor = "bg-emerald-500/10 text-emerald-400 border-emerald-500/20 animate-pulse"
+    statusBadgeColor = "bg-success/10 text-success border-success/20 animate-pulse"
     statusBadgeText = "LIVE STATUS: IN SERVICE"
   } else if (status === "CHECKED_IN") {
-    statusBadgeColor = "bg-amber-500/10 text-amber-400 border-amber-500/20 animate-pulse"
+    statusBadgeColor = "bg-warning/10 text-warning border-warning/20 animate-pulse"
     statusBadgeText = "LIVE STATUS: QUEUED"
   } else if (isReady) {
-    statusBadgeColor = "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+    statusBadgeColor = "bg-success/10 text-success border-success/20"
     statusBadgeText = "READY FOR PICKUP"
   }
 

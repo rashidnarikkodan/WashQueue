@@ -404,7 +404,7 @@ const StationDiscovery = () => {
       )}
 
       {locationError && (
-        <div className="flex items-center justify-between p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs sm:text-sm">
+        <div className="flex items-center justify-between p-3.5 rounded-2xl bg-warning/10 border border-warning/20 text-warning text-xs sm:text-sm">
           <span>{locationError}</span>
           <button
             onClick={() => setLocationError(null)}
@@ -418,9 +418,9 @@ const StationDiscovery = () => {
       {(filters.sortBy === "nearest" || filters.sortBy === "DISTANCE") &&
         !userLocation &&
         !locationError && (
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 rounded-2xl bg-blue-500/10 border border-blue-500/20 text-blue-300 text-xs sm:text-sm">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 rounded-2xl bg-info/10 border border-info/20 text-info text-xs sm:text-sm">
             <div className="flex items-center gap-2">
-              <Crosshair className="w-4 h-4 text-blue-400 shrink-0" />
+              <Crosshair className="w-4 h-4 text-info shrink-0" />
               <span>
                 Nearest sorting requires your location. Enable location to calculate accurate
                 station distance.
@@ -429,7 +429,7 @@ const StationDiscovery = () => {
             <button
               onClick={handleGetLocation}
               disabled={isLocating}
-              className="px-4 py-1.5 rounded-xl bg-blue-500 hover:bg-blue-400 text-slate-950 font-bold text-xs shrink-0 cursor-pointer transition-all disabled:opacity-50"
+              className="px-4 py-1.5 rounded-xl bg-info hover:bg-info/90 text-info-foreground font-bold text-xs shrink-0 cursor-pointer transition-all disabled:opacity-50"
             >
               {isLocating ? "Locating…" : "Enable Location"}
             </button>
@@ -437,7 +437,7 @@ const StationDiscovery = () => {
         )}
 
       {error && (
-        <div className="flex items-center justify-between p-4 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
+        <div className="flex items-center justify-between p-4 rounded-2xl bg-destructive/10 border border-destructive/20 text-destructive text-sm">
           <span>{error}</span>
           <button
             onClick={loadData}
@@ -505,7 +505,6 @@ const StationDiscovery = () => {
               queueCount={station.queueDepth ?? 0}
               baysCount={station.slotConfig?.bays || 0}
               services={station.amenities || ["Basic Wash", "Full Wash", "Interior Clean"]}
-              categories={["Car", "Bike", "SUV"]}
               distanceKm={station.distanceKm}
               startingPrice={station.startingPrice}
               halfWashPrice={station.halfWashPrice}

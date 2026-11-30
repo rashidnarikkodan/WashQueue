@@ -49,7 +49,7 @@ const CustomTooltip: React.FC<CustomTooltipProps> = ({ active, payload }) => {
           <p className="text-muted-foreground">Share: {item.percentage}%</p>
         )}
         {item.revenue !== undefined && (
-          <p className="text-emerald-500 font-medium">Revenue: ₹{item.revenue.toLocaleString()}</p>
+          <p className="text-success font-medium">Revenue: ₹{item.revenue.toLocaleString()}</p>
         )}
       </div>
     )

@@ -33,19 +33,19 @@ export function getBookingStatusBadgeStyle(status?: string): string {
   switch (s) {
     case "CONFIRMED":
     case "PENDING":
-      return "bg-blue-500/10 text-blue-400 border-blue-500/20"
+      return "bg-info/10 text-info border-info/20"
     case "CHECKED_IN":
     case "IN_QUEUE":
-      return "bg-amber-500/10 text-amber-400 border-amber-500/20"
+      return "bg-warning/10 text-warning border-warning/20"
     case "IN_SERVICE":
-      return "bg-purple-500/10 text-purple-400 border-purple-500/20 shadow-xs shadow-purple-500/20 animate-pulse"
+      return "bg-primary/10 text-primary border-primary/20 shadow-xs shadow-primary/20 animate-pulse"
     case "SERVICE_COMPLETED":
     case "AWAITING_HANDOVER":
     case "COMPLETED":
-      return "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+      return "bg-success/10 text-success border-success/20"
     case "CANCELLED":
     case "NO_SHOW":
-      return "bg-rose-500/10 text-rose-400 border-rose-500/20"
+      return "bg-destructive/10 text-destructive border-destructive/20"
     default:
       return "bg-muted text-muted-foreground border-border/40"
   }

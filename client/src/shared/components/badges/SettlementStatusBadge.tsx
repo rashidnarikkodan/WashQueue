@@ -12,32 +12,32 @@ const STATUS_CONFIG: Record<string, StatusConfig> = {
   PENDING: {
     label: "Pending",
     icon: Clock,
-    className: "bg-amber-500/10 text-amber-500 border-amber-500/20",
+    className: "bg-warning/10 text-warning border-warning/20",
   },
   PROCESSING: {
     label: "Processing",
     icon: Loader2,
-    className: "bg-amber-500/10 text-amber-500 border-amber-500/20",
+    className: "bg-warning/10 text-warning border-warning/20",
   },
   PROCESSED: {
     label: "Processed",
     icon: CheckCircle,
-    className: "bg-emerald-500/10 text-emerald-500 border-emerald-500/20",
+    className: "bg-success/10 text-success border-success/20",
   },
   HELD: {
     label: "Held",
     icon: ShieldAlert,
-    className: "bg-purple-500/10 text-purple-500 border-purple-500/20",
+    className: "bg-info/10 text-info border-info/20",
   },
   FAILED: {
     label: "Failed",
     icon: AlertTriangle,
-    className: "bg-rose-500/10 text-rose-500 border-rose-500/20",
+    className: "bg-destructive/10 text-destructive border-destructive/20",
   },
   REVERSED: {
     label: "Reversed",
     icon: RotateCcw,
-    className: "bg-slate-500/10 text-slate-500 border-slate-500/20",
+    className: "bg-muted text-muted-foreground border-border",
   },
 }
 

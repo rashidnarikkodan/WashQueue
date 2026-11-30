@@ -36,7 +36,7 @@ export default function BookingHistoryCard({ bookings }: BookingHistoryCardProps
           <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-2">
             Completed
           </p>
-          <p className="text-2xl font-black text-emerald-400">
+          <p className="text-2xl font-black text-success">
             {bookings.filter((b) => b.status === "COMPLETED").length}
           </p>
         </div>
@@ -44,7 +44,7 @@ export default function BookingHistoryCard({ bookings }: BookingHistoryCardProps
           <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-2">
             Cancelled
           </p>
-          <p className="text-2xl font-black text-rose-400">
+          <p className="text-2xl font-black text-destructive">
             {bookings.filter((b) => b.status === "CANCELLED").length}
           </p>
         </div>
@@ -125,9 +125,9 @@ export default function BookingHistoryCard({ bookings }: BookingHistoryCardProps
                   <span
                     className={`inline-flex items-center px-2 py-0.5 rounded font-bold border text-[9px] ${
                       b.status === "COMPLETED"
-                        ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+                        ? "bg-success/10 text-success border-success/20"
                         : b.status === "CANCELLED"
-                          ? "bg-rose-500/10 text-rose-400 border-rose-500/20"
+                          ? "bg-destructive/10 text-destructive border-destructive/20"
                           : "bg-muted text-muted-foreground border-border"
                     }`}
                   >

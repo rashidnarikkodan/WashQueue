@@ -1,16 +1,19 @@
 import { Link, useLocation, useNavigate } from "react-router-dom"
-import { Heart } from "lucide-react"
+import { Heart, Palette } from "lucide-react"
 import { NotificationDropdown } from "@/features/notification"
 import ProfileDropdown from "../header/ProfileDropdown"
 import { useAuthStore } from "../../../features/auth/store/auth.store"
 import { APP_ROUTES } from "../../constants/appRoutes.const"
+import { useAccentThemeStore } from "../../store/accent-theme.store"
 import ThemeToggle from "../header/ThemeToggle"
+import { WashQueueLogo } from "../ui/WashQueueLogo"
 
 export default function Header({ role }: { role?: string }) {
   const location = useLocation()
   const pathname = location.pathname
   const navigate = useNavigate()
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+  const openAccentModal = useAccentThemeStore((s) => s.openModal)
 
   const currentRole =
     (role?.toLowerCase() as "admin" | "manager" | "owner" | "customer") || "customer"
@@ -36,11 +39,11 @@ export default function Header({ role }: { role?: string }) {
     },
     manager: {
       label: "Manager",
-      className: "bg-indigo-500/10 text-indigo-400 border border-indigo-500/20",
+      className: "bg-info/10 text-info border border-info/20",
     },
     owner: {
       label: "Owner",
-      className: "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20",
+      className: "bg-success/10 text-success border border-success/20",
     },
     customer: null,
   }
@@ -52,6 +55,7 @@ export default function Header({ role }: { role?: string }) {
       <div className="mx-auto w-full px-3 sm:px-5 py-2 sm:py-2.5 flex items-center justify-between">
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <Link to="/" className="flex items-center gap-1.5 sm:gap-2 group">
+            <WashQueueLogo className="h-7 w-7 sm:h-8 sm:w-8 group-hover:scale-105" />
             <span className="text-lg sm:text-xl font-bold italic tracking-tight text-primary">
               WashQueue
             </span>
@@ -89,7 +93,20 @@ export default function Header({ role }: { role?: string }) {
         </div>
 
         <div className="flex justify-end items-center gap-1.5 sm:gap-3 shrink-0">
-          {!isAuthenticated && <ThemeToggle />}
+          {!isAuthenticated && (
+            <>
+              <button
+                type="button"
+                onClick={openAccentModal}
+                className="rounded-full border border-border bg-card p-2 text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors cursor-pointer"
+                aria-label="Choose accent color"
+                title="Accent Color"
+              >
+                <Palette size={18} />
+              </button>
+              <ThemeToggle />
+            </>
+          )}
           {isAuthenticated && isCustomer && (
             <Link
               to={APP_ROUTES.BOOKMARKS}

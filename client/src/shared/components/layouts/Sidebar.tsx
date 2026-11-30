@@ -130,7 +130,7 @@ const Sidebar = ({ items }: Props) => {
                   sm:px-4
                   md:px-3
                   md:group-hover:px-4
-                  md:group-focus:text-black
+                  md:group-focus:text-primary-foreground
                   transition-all
                   duration-200
                   border

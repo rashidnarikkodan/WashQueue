@@ -61,7 +61,7 @@ export default function BookingSpecificationsCard({
             <CreditCard size={16} className="text-primary" />
             <span>{paymentMethodStr}</span>
           </div>
-          <p className="text-xs text-emerald-500 font-medium">✓ {paymentStatusStr}</p>
+          <p className="text-xs text-success font-medium">✓ {paymentStatusStr}</p>
         </div>
 
         <div className="space-y-1">
