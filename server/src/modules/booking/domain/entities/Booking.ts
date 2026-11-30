@@ -338,6 +338,7 @@ export class Booking {
   completePostInspection(inspection: InspectionRecord): void {
     const now = new Date()
     this.props.status = BookingStatus.COMPLETED
+    this.props.serviceStartedAt = this.props.serviceStartedAt ?? this.props.checkedInAt ?? now
     this.props.serviceCompletedAt = this.props.serviceCompletedAt ?? now
     this.props.handoverInitiatedAt = this.props.handoverInitiatedAt ?? now
     this.props.completedAt = now
