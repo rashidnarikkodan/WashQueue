@@ -7,6 +7,7 @@ import { useEffect } from "react"
 import { authApi } from "./shared/apis/auth.api"
 import { TOASTER } from "./shared/constants/toaster.const"
 import { RateExperienceModal } from "./features/review/components/RateExperienceModal"
+import { AccentColorModal } from "./shared/components/modals/AccentColorModal"
 
 function App() {
   useEffect(() => {
@@ -24,6 +25,7 @@ function App() {
     <ThemeProvider>
       <RouterProvider router={router} />
       <RateExperienceModal />
+      <AccentColorModal />
       <Toaster
         className="toaster group"
         position={TOASTER.POSITION}

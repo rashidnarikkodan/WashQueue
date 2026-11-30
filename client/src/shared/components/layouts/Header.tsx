@@ -1,9 +1,10 @@
 import { Link, useLocation, useNavigate } from "react-router-dom"
-import { Heart } from "lucide-react"
+import { Heart, Palette } from "lucide-react"
 import { NotificationDropdown } from "@/features/notification"
 import ProfileDropdown from "../header/ProfileDropdown"
 import { useAuthStore } from "../../../features/auth/store/auth.store"
 import { APP_ROUTES } from "../../constants/appRoutes.const"
+import { useAccentThemeStore } from "../../store/accent-theme.store"
 import ThemeToggle from "../header/ThemeToggle"
 import { WashQueueLogo } from "../ui/WashQueueLogo"
 
@@ -12,6 +13,7 @@ export default function Header({ role }: { role?: string }) {
   const pathname = location.pathname
   const navigate = useNavigate()
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+  const openAccentModal = useAccentThemeStore((s) => s.openModal)
 
   const currentRole =
     (role?.toLowerCase() as "admin" | "manager" | "owner" | "customer") || "customer"
@@ -91,7 +93,20 @@ export default function Header({ role }: { role?: string }) {
         </div>
 
         <div className="flex justify-end items-center gap-1.5 sm:gap-3 shrink-0">
-          {!isAuthenticated && <ThemeToggle />}
+          {!isAuthenticated && (
+            <>
+              <button
+                type="button"
+                onClick={openAccentModal}
+                className="rounded-full border border-border bg-card p-2 text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors cursor-pointer"
+                aria-label="Choose accent color"
+                title="Accent Color"
+              >
+                <Palette size={18} />
+              </button>
+              <ThemeToggle />
+            </>
+          )}
           {isAuthenticated && isCustomer && (
             <Link
               to={APP_ROUTES.BOOKMARKS}
