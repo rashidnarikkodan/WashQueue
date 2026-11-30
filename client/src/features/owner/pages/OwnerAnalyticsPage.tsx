@@ -3,13 +3,13 @@ import {
   TrendingUp,
   Wallet,
   Building2,
-  RefreshCw,
   Download,
   CreditCard,
   ReceiptText,
   BadgeIndianRupee,
   ArrowUpRight,
 } from "lucide-react"
+import RefreshButton from "@/shared/components/ui/RefreshButton"
 import { useNavigate } from "react-router-dom"
 import { useUrlListingParams } from "@/shared/hooks/useUrlListingParams"
 import { toast } from "sonner"
@@ -204,9 +204,6 @@ export default function OwnerAnalyticsPage() {
     return filteredStations.slice(startIdx, startIdx + STATIONS_PAGE_SIZE)
   }, [filteredStations, safeCurrentPage])
 
-  const activeSortLabel =
-    STATION_SORT_OPTIONS.find((opt) => opt.value === sortBy)?.label || "Highest Revenue"
-
   const exportFinancialCSV = async () => {
     setIsRefreshing(true)
     try {
@@ -312,18 +309,12 @@ export default function OwnerAnalyticsPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">
-          <button
-            type="button"
+          <RefreshButton
             onClick={() => fetchAnalyticsData(dateRange, selectedStationId)}
-            disabled={isRefreshing || isLoading}
-            title="Refresh financial ledger"
-            className="px-3.5 py-2.5 rounded-xl border border-border bg-card hover:bg-muted text-foreground font-semibold text-xs transition-all cursor-pointer shrink-0 flex items-center gap-1.5"
-          >
-            <RefreshCw
-              className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin text-primary" : "text-primary"}`}
-            />
-            <span>Refresh</span>
-          </button>
+            isRefreshing={isRefreshing}
+            disabled={isLoading}
+            label="Refresh financial ledger"
+          />
 
           <button
             type="button"
@@ -388,15 +379,6 @@ export default function OwnerAnalyticsPage() {
               Individual station breakdown including gross sales, completed washes, net earnings,
               and bay yields
             </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="px-3 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20">
-              Sorted by: {activeSortLabel}
-            </span>
-            <span className="px-3 py-1 rounded-full text-xs font-semibold bg-muted text-muted-foreground border border-border">
-              {filteredStations.length} Station{filteredStations.length === 1 ? "" : "s"} Monitored
-            </span>
           </div>
         </div>
 
@@ -474,7 +456,7 @@ export default function OwnerAnalyticsPage() {
             },
             {
               id: "gross",
-              header: "Recognized Revenue (₹)",
+              header: "Revenue (₹)",
               cell: (st: OwnerStationSummary) => (
                 <span className="font-bold text-foreground">
                   ₹{(st.totalRevenue || 0).toLocaleString()}

@@ -15,8 +15,8 @@ import {
   MessageSquareQuote,
   Loader2,
   ExternalLink,
-  RefreshCw,
 } from "lucide-react"
+import RefreshButton from "@/shared/components/ui/RefreshButton"
 import { toast } from "sonner"
 import Breadcrumbs from "@/shared/components/ui/Breadcrumbs"
 import ConfirmationModal from "@/shared/components/modals/ConfirmationModal"
@@ -500,21 +500,13 @@ export default function AdminReviewModerationPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">
-          <button
-            type="button"
+          <RefreshButton
             onClick={() => {
               void fetchReviews()
             }}
-            disabled={isLoading}
-            className="px-4 py-2.5 rounded-xl border border-border bg-card text-foreground hover:bg-muted font-bold text-xs sm:text-sm flex items-center gap-2 transition-all shadow-xs cursor-pointer"
-            title="Refresh reviews"
-          >
-            <RefreshCw
-              size={15}
-              className={isLoading ? "animate-spin text-primary" : "text-primary"}
-            />
-            <span>Refresh</span>
-          </button>
+            isRefreshing={isLoading}
+            label="Refresh reviews"
+          />
         </div>
       </div>
 

@@ -13,6 +13,7 @@ import {
 } from "lucide-react"
 import { toast } from "sonner"
 import Breadcrumbs from "@/shared/components/ui/Breadcrumbs"
+import RefreshButton from "@/shared/components/ui/RefreshButton"
 import {
   DataTable,
   DataTableToolbar,
@@ -576,19 +577,11 @@ export default function IssueManagementPage({ role: explicitRole }: IssueManagem
             </button>
           )}
 
-          <button
-            type="button"
+          <RefreshButton
             onClick={() => fetchIssues()}
-            disabled={isLoading}
-            className="px-4 py-2.5 rounded-xl border border-border bg-card text-foreground hover:bg-muted font-bold text-xs sm:text-sm flex items-center gap-2 transition-all shadow-xs cursor-pointer disabled:opacity-50"
-            title="Refresh Data"
-          >
-            <RefreshCw
-              size={15}
-              className={isLoading ? "animate-spin text-primary" : "text-primary"}
-            />
-            <span>Refresh</span>
-          </button>
+            isRefreshing={isLoading}
+            label="Refresh Data"
+          />
 
           {!isCustomer && (
             <button

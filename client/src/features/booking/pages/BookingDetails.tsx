@@ -134,7 +134,7 @@ export default function BookingDetails({ role }: BookingDetailsProps = {}) {
       targetStatus === "SERVICE_COMPLETED" ||
       (booking.status === "IN_SERVICE" && targetStatus === "COMPLETED")
     ) {
-      navigate(`${bookingsListPath}/bookings/${booking.id}/post-inspection`)
+      // navigate(`${bookingsListPath}/bookings/${booking.id}/post-inspection`)
       return
     }
 
@@ -270,19 +270,6 @@ export default function BookingDetails({ role }: BookingDetailsProps = {}) {
             { label: `#${booking.bookingNumber}` },
           ]}
         />
-
-        <button
-          type="button"
-          onClick={() => fetchBookingDetails()}
-          className="px-4 py-2 rounded-xl border border-border bg-card text-foreground hover:bg-muted font-bold text-xs sm:text-sm flex items-center gap-2 transition-all shadow-xs cursor-pointer shrink-0"
-          title="Refresh booking details"
-        >
-          <RefreshCw
-            size={14}
-            className={isLoading ? "animate-spin text-primary" : "text-primary"}
-          />
-          <span>Refresh</span>
-        </button>
       </div>
 
       <UnifiedBookingDetailsView

@@ -1,6 +1,6 @@
 import { useMemo } from "react"
 import { useNavigate } from "react-router-dom"
-import { RefreshCw } from "lucide-react"
+import RefreshButton from "@/shared/components/ui/RefreshButton"
 import Breadcrumbs from "@/shared/components/ui/Breadcrumbs"
 import { DataTable, DataTableToolbar } from "@/shared/components/data-table"
 import { StatsHUD, type StatItem } from "@/shared/components/stats"
@@ -271,18 +271,7 @@ export default function BookingManagementPage({ role = ROLE.MANAGER }: BookingMa
         </div>
 
         <div className="flex flex-wrap items-center gap-2 sm:gap-3 shrink-0">
-          <button
-            type="button"
-            onClick={handleRefresh}
-            className="px-3 py-2 sm:px-4 sm:py-2.5 rounded-lg sm:rounded-xl border border-border bg-card text-foreground hover:bg-muted font-bold text-xs sm:text-sm flex items-center gap-1.5 sm:gap-2 transition-all shadow-xs cursor-pointer"
-            title="Refresh list"
-          >
-            <RefreshCw
-              size={14}
-              className={isLoading ? "animate-spin text-primary" : "text-primary"}
-            />
-            <span>Refresh</span>
-          </button>
+          <RefreshButton onClick={handleRefresh} isRefreshing={isLoading} label="Refresh list" />
         </div>
       </div>
 

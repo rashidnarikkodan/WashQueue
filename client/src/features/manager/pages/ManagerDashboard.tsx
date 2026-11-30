@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback } from "react"
 import {
   Clock,
   TrendingUp,
-  RefreshCw,
   QrCode,
   UserPlus,
   ChevronRight,
@@ -11,6 +10,7 @@ import {
   Star,
   Power,
 } from "lucide-react"
+import RefreshButton from "@/shared/components/ui/RefreshButton"
 import { useNavigate } from "react-router-dom"
 import { toast } from "sonner"
 import { analyticsApi, type ManagerDashboardData } from "@/shared/apis/analytics.api"
@@ -184,15 +184,11 @@ export default function ManagerDashboard() {
             </button>
           )}
 
-          <button
+          <RefreshButton
             onClick={() => fetchDashboardData(dateRange, selectedYear, selectedMonth)}
-            disabled={isLoading}
-
-            title="Refresh live status"
-            className="p-2.5 rounded-xl border border-border bg-card hover:bg-muted text-muted-foreground hover:text-foreground transition-all cursor-pointer"
-          >
-            <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`} />
-          </button>
+            isRefreshing={isLoading}
+            label="Refresh live status"
+          />
 
           <button
             onClick={() => navigate(APP_ROUTES.MANAGER.CHECK_IN)}

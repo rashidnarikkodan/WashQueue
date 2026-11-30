@@ -4,7 +4,6 @@ import {
   Wallet,
   Building2,
   ShieldCheck,
-  RefreshCw,
   Download,
   ExternalLink,
   ReceiptText,
@@ -12,6 +11,7 @@ import {
   Percent,
   ArrowUpRight,
 } from "lucide-react"
+import RefreshButton from "@/shared/components/ui/RefreshButton"
 import { useNavigate } from "react-router-dom"
 import { useUrlListingParams } from "@/shared/hooks/useUrlListingParams"
 import { toast } from "sonner"
@@ -260,19 +260,12 @@ export default function AdminAnalyticsPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">
-          <button
-            type="button"
+          <RefreshButton
             onClick={() => fetchAdminAnalytics(dateRange)}
-            disabled={isRefreshing || isLoading}
-            title="Refresh financial data"
-            className="px-4 py-2.5 rounded-xl border border-border bg-card text-foreground hover:bg-muted font-bold text-xs sm:text-sm flex items-center gap-2 transition-all shadow-xs cursor-pointer"
-          >
-            <RefreshCw
-              size={15}
-              className={isRefreshing ? "animate-spin text-primary" : "text-primary"}
-            />
-            <span>Refresh</span>
-          </button>
+            isRefreshing={isRefreshing}
+            disabled={isLoading}
+            label="Refresh financial data"
+          />
 
           <button
             type="button"

@@ -9,8 +9,8 @@ import {
   MessageCircle,
   Flag,
   AlertTriangle,
-  RefreshCw,
 } from "lucide-react"
+import RefreshButton from "@/shared/components/ui/RefreshButton"
 import { toast } from "sonner"
 import { reviewApi } from "@/shared/apis/review.api"
 import { APP_ROUTES } from "@/shared/constants/appRoutes.const"
@@ -222,8 +222,7 @@ export default function CustomerFeedbackPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">
-          <button
-            type="button"
+          <RefreshButton
             onClick={() => {
               if (page !== 1) {
                 updateParams({ page: 1 }, { resetPage: false })
@@ -231,15 +230,9 @@ export default function CustomerFeedbackPage() {
                 void fetchReviews()
               }
             }}
-            disabled={isLoading}
-            className="px-4 py-2.5 rounded-xl border border-border bg-card text-foreground hover:bg-muted font-bold text-xs sm:text-sm flex items-center gap-2 transition-all shadow-xs cursor-pointer"
-            title="Refresh reviews"
-          >
-            <RefreshCw
-              className={`w-3.5 h-3.5 ${isLoading ? "animate-spin text-primary" : "text-primary"}`}
-            />
-            <span>Refresh</span>
-          </button>
+            isRefreshing={isLoading}
+            label="Refresh reviews"
+          />
         </div>
       </div>
 

@@ -5,12 +5,12 @@ import {
   Building2,
   CalendarCheck,
   Star,
-  RefreshCw,
   Plus,
   ChevronRight,
   ExternalLink,
   Sparkles,
 } from "lucide-react"
+import RefreshButton from "@/shared/components/ui/RefreshButton"
 import { useNavigate } from "react-router-dom"
 import { toast } from "sonner"
 import {
@@ -163,9 +163,6 @@ export default function OwnerDashboard() {
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
               Station Owner Dashboard
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-primary/10 text-primary border border-primary/20">
-              Provider Hub
-            </span>
           </div>
           <p className="text-xs sm:text-sm text-muted-foreground mt-1 font-medium">
             Aggregated revenue analytics, station utilization, staff coordination, and booking flow
@@ -183,18 +180,12 @@ export default function OwnerDashboard() {
             allowCustom={false}
           />
 
-          <button
-            type="button"
+          <RefreshButton
             onClick={() => fetchDashboardData(dateRange)}
-            disabled={isRefreshing || isLoading}
-            title="Refresh analytics data"
-            className="px-3.5 py-2.5 rounded-xl border border-border bg-card hover:bg-muted text-foreground font-semibold text-xs transition-all cursor-pointer shrink-0 flex items-center gap-1.5"
-          >
-            <RefreshCw
-              className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin text-primary" : "text-primary"}`}
-            />
-            <span>Refresh</span>
-          </button>
+            isRefreshing={isRefreshing}
+            disabled={isLoading}
+            label="Refresh analytics data"
+          />
 
           <button
             type="button"

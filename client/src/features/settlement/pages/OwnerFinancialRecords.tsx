@@ -1,6 +1,7 @@
 import { useEffect, useState, useMemo, useCallback, useRef } from "react"
 import { useUrlListingParams } from "@/shared/hooks/useUrlListingParams"
-import { CheckCircle, Clock, AlertCircle, RefreshCw, Eye, TrendingUp, Receipt } from "lucide-react"
+import { CheckCircle, Clock, AlertCircle, Eye, TrendingUp, Receipt } from "lucide-react"
+import RefreshButton from "@/shared/components/ui/RefreshButton"
 import { toast } from "sonner"
 import Breadcrumbs from "@/shared/components/ui/Breadcrumbs"
 import { SettlementStatusBadge } from "@/shared/components/badges"
@@ -357,17 +358,7 @@ export default function OwnerFinancialRecords() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">
-          <button
-            type="button"
-            onClick={handleRefresh}
-            className="px-4 py-2.5 rounded-xl border border-border bg-card text-foreground hover:bg-muted font-bold text-xs sm:text-sm flex items-center gap-2 transition-all shadow-xs cursor-pointer"
-            title="Refresh Data"
-          >
-            <RefreshCw
-              className={`w-3.5 h-3.5 ${isLoading ? "animate-spin text-primary" : "text-primary"}`}
-            />
-            <span>Refresh</span>
-          </button>
+          <RefreshButton onClick={handleRefresh} isRefreshing={isLoading} label="Refresh Data" />
         </div>
       </div>
 

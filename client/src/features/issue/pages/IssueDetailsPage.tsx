@@ -48,8 +48,6 @@ export default function IssueDetailsPage({ role: explicitRole }: IssueDetailsPag
   const [issue, setIssue] = useState<IssueDto | null>(null)
   const [managerNotesDraft, setManagerNotesDraft] = useState<string>("")
   const [isLoading, setIsLoading] = useState(true)
-  const [isRefreshing, setIsRefreshing] = useState(false)
-  const [lastRefreshedAt, setLastRefreshedAt] = useState<Date>(new Date())
   const [error, setError] = useState<string | null>(null)
   const [isActionSubmitting, setIsActionSubmitting] = useState(false)
   const [isCopied, setIsCopied] = useState(false)
@@ -83,15 +81,12 @@ export default function IssueDetailsPage({ role: explicitRole }: IssueDetailsPag
       if (!id) return
       if (!isBackground) {
         setIsLoading(true)
-      } else {
-        setIsRefreshing(true)
       }
       setError(null)
       try {
         const data = await issueApi.getById(id)
         setIssue(data)
         setManagerNotesDraft(data.managerNotes || "")
-        setLastRefreshedAt(new Date())
 
         // Use populated inspections if already present on issue
         if (data.bookingDetails?.preServiceInspection) {
@@ -124,7 +119,6 @@ export default function IssueDetailsPage({ role: explicitRole }: IssueDetailsPag
         }
       } finally {
         setIsLoading(false)
-        setIsRefreshing(false)
       }
     },
     [id]
@@ -365,21 +359,6 @@ export default function IssueDetailsPage({ role: explicitRole }: IssueDetailsPag
               { label: `#${issue.id}` },
             ]}
           />
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => fetchIssue(true)}
-              disabled={isRefreshing}
-              className="px-3 py-1.5 rounded-xl bg-muted/40 hover:bg-muted text-xs font-semibold text-muted-foreground hover:text-foreground border border-border transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-              title={`Last updated at ${lastRefreshedAt.toLocaleTimeString()}`}
-            >
-              <RefreshCw
-                className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin text-primary" : ""}`}
-              />
-              <span className="hidden sm:inline">{isRefreshing ? "Syncing..." : "Live Sync"}</span>
-            </button>
-          </div>
         </div>
 
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">

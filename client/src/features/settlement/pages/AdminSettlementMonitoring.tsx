@@ -4,7 +4,6 @@ import {
   CheckCircle,
   Clock,
   AlertTriangle,
-  RefreshCw,
   Eye,
   TrendingUp,
   RotateCcw,
@@ -12,6 +11,7 @@ import {
   ShieldAlert,
   ShieldCheck,
 } from "lucide-react"
+import RefreshButton from "@/shared/components/ui/RefreshButton"
 import { toast } from "sonner"
 import Breadcrumbs from "@/shared/components/ui/Breadcrumbs"
 import PromptModal from "@/shared/components/ui/PromptModal"
@@ -426,18 +426,11 @@ export default function AdminSettlementMonitoring() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">
-          <button
-            type="button"
+          <RefreshButton
             onClick={handleRefresh}
-            className="px-4 py-2.5 rounded-xl border border-border bg-card text-foreground hover:bg-muted font-bold text-xs sm:text-sm flex items-center gap-2 transition-all shadow-xs cursor-pointer"
-            title="Refresh metrics and records"
-          >
-            <RefreshCw
-              size={15}
-              className={isLoading ? "animate-spin text-primary" : "text-primary"}
-            />
-            <span>Refresh</span>
-          </button>
+            isRefreshing={isLoading}
+            label="Refresh metrics and records"
+          />
         </div>
       </div>
 

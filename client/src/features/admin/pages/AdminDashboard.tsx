@@ -5,11 +5,11 @@ import {
   Building2,
   CalendarCheck,
   Users,
-  RefreshCw,
   ChevronRight,
   Sparkles,
   ArrowUpRight,
 } from "lucide-react"
+import RefreshButton from "@/shared/components/ui/RefreshButton"
 import { useNavigate } from "react-router-dom"
 import { toast } from "sonner"
 import {
@@ -174,19 +174,12 @@ export default function AdminDashboard() {
             allowCustom={false}
           />
 
-          <button
-            type="button"
+          <RefreshButton
             onClick={() => fetchDashboardData(dateRange)}
-            disabled={isRefreshing || isLoading}
-            title="Refresh analytics data"
-            className="px-4 py-2.5 rounded-xl border border-border bg-card text-foreground hover:bg-muted font-bold text-xs sm:text-sm flex items-center gap-2 transition-all shadow-xs cursor-pointer"
-          >
-            <RefreshCw
-              size={15}
-              className={isRefreshing ? "animate-spin text-primary" : "text-primary"}
-            />
-            <span>Refresh</span>
-          </button>
+            isRefreshing={isRefreshing}
+            disabled={isLoading}
+            label="Refresh analytics data"
+          />
         </div>
       </div>
 
