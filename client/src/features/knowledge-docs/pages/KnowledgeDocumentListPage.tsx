@@ -27,10 +27,14 @@ const STATUS_TABS: TabConfig[] = [
   {
     id: "PUBLISHED",
     label: "Published (Live)",
-    activeColor: "border-emerald-500 text-emerald-500",
+    activeColor: "border-success text-success",
   },
-  { id: "DRAFT", label: "Drafts", activeColor: "border-amber-500 text-amber-500" },
-  { id: "ARCHIVED", label: "Archived", activeColor: "border-slate-500 text-slate-500" },
+  { id: "DRAFT", label: "Drafts", activeColor: "border-warning text-warning" },
+  {
+    id: "ARCHIVED",
+    label: "Archived",
+    activeColor: "border-muted-foreground text-muted-foreground",
+  },
 ]
 
 export default function KnowledgeDocumentListPage() {
@@ -241,7 +245,7 @@ export default function KnowledgeDocumentListPage() {
             <button
               onClick={() => setDeleteTarget(doc)}
               title="Delete document"
-              className="p-1.5 rounded-lg border border-border bg-card hover:bg-rose-500/10 text-muted-foreground hover:text-rose-500 transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg border border-border bg-card hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>

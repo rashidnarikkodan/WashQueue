@@ -75,8 +75,8 @@ export function SettlementDetailModal({
         <div className="flex-1 min-h-0 p-4 sm:p-6 space-y-4 sm:space-y-5 overflow-y-auto overscroll-contain">
           {/* Diagnostic Banner if HELD or FAILED */}
           {settlement.status === "HELD" && (
-            <div className="p-3.5 sm:p-4 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-600 dark:text-purple-300 flex items-start gap-3">
-              <ShieldAlert className="w-5 h-5 text-purple-500 shrink-0 mt-0.5" />
+            <div className="p-3.5 sm:p-4 rounded-xl bg-info/10 border border-info/20 text-info flex items-start gap-3">
+              <ShieldAlert className="w-5 h-5 text-info shrink-0 mt-0.5" />
               <div className="min-w-0">
                 <h4 className="text-sm font-semibold">Payout Held</h4>
                 <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed break-words">
@@ -111,8 +111,8 @@ export function SettlementDetailModal({
           )}
 
           {settlement.status === "REVERSED" && (
-            <div className="p-3.5 sm:p-4 rounded-xl bg-slate-500/10 border border-slate-500/20 text-slate-600 dark:text-slate-300 flex items-start gap-3">
-              <RotateCcw className="w-5 h-5 text-slate-500 shrink-0 mt-0.5" />
+            <div className="p-3.5 sm:p-4 rounded-xl bg-muted border border-border text-muted-foreground flex items-start gap-3">
+              <RotateCcw className="w-5 h-5 text-muted-foreground shrink-0 mt-0.5" />
               <div className="min-w-0">
                 <h4 className="text-sm font-semibold">Payout Reversed</h4>
                 <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed break-words">
@@ -147,7 +147,7 @@ export function SettlementDetailModal({
                 <span className="font-bold text-sm sm:text-base text-foreground">
                   Net Station Settlement
                 </span>
-                <span className="text-lg sm:text-xl font-extrabold text-emerald-500 tabular-nums shrink-0">
+                <span className="text-lg sm:text-xl font-extrabold text-success tabular-nums shrink-0">
                   ₹{settlement.stationSettlementAmount.toFixed(2)}
                 </span>
               </div>

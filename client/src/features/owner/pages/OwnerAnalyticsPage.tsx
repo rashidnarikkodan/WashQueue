@@ -394,7 +394,7 @@ export default function OwnerAnalyticsPage() {
                   <span
                     className={`inline-flex items-center justify-center w-7 h-7 rounded-lg text-xs font-black ${
                       rank === 1
-                        ? "bg-amber-500/15 text-amber-500 border border-amber-500/30"
+                        ? "bg-warning/15 text-warning border border-warning/30"
                         : "bg-muted text-muted-foreground border border-border"
                     }`}
                   >
@@ -443,9 +443,7 @@ export default function OwnerAnalyticsPage() {
               header: "Completed",
               cell: (st: OwnerStationSummary) => (
                 <div className="flex items-center gap-1.5">
-                  <span className="font-semibold text-emerald-500">
-                    {st.completedBookings ?? 0}
-                  </span>
+                  <span className="font-semibold text-success">{st.completedBookings ?? 0}</span>
                   {typeof st.completionRate === "number" && (
                     <span className="text-[10px] text-muted-foreground font-mono">
                       ({st.completionRate}%)
@@ -467,7 +465,7 @@ export default function OwnerAnalyticsPage() {
               id: "net",
               header: "Net Take",
               cell: (st: OwnerStationSummary) => (
-                <span className="font-bold text-emerald-500">
+                <span className="font-bold text-success">
                   ₹{(st.netSettlementAmount ?? 0).toLocaleString()}
                 </span>
               ),
@@ -488,7 +486,7 @@ export default function OwnerAnalyticsPage() {
                 <span
                   className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
                     st.isActive
-                      ? "bg-emerald-500/15 text-emerald-500 border border-emerald-500/30"
+                      ? "bg-success/15 text-success border border-success/30"
                       : "bg-muted text-muted-foreground border border-border"
                   }`}
                 >

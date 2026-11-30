@@ -20,8 +20,8 @@ export default function CustomerResolutionCard({
 
   if (!isResolved && !isClosed) {
     return (
-      <div className="p-6 rounded-3xl bg-blue-500/5 border border-blue-500/20 shadow-xl space-y-3 text-left">
-        <div className="flex items-center gap-2.5 text-blue-400">
+      <div className="p-6 rounded-3xl bg-info/5 border border-info/20 shadow-xl space-y-3 text-left">
+        <div className="flex items-center gap-2.5 text-info">
           <Sparkles className="w-5 h-5 shrink-0" />
           <h3 className="text-base font-bold text-foreground">
             Under Review by Station Management
@@ -45,20 +45,20 @@ export default function CustomerResolutionCard({
   }
 
   return (
-    <div className="p-6 sm:p-7 rounded-3xl bg-card border border-emerald-500/30 shadow-xl space-y-5 text-left relative overflow-hidden">
+    <div className="p-6 sm:p-7 rounded-3xl bg-card border border-success/30 shadow-xl space-y-5 text-left relative overflow-hidden">
       {/* Background subtle glow */}
-      <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-0 right-0 w-64 h-64 bg-success/5 rounded-full blur-3xl pointer-events-none" />
 
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/60 pb-4">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-2xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0">
+          <div className="p-2.5 rounded-2xl bg-success/10 text-success border border-success/20 shrink-0">
             <CheckCircle2 className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center gap-2">
               <h3 className="text-base font-bold text-foreground">Official Resolution Summary</h3>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-success/10 text-success border border-success/20">
                 {isClosed ? "CASE CLOSED" : "OFFICIAL RESOLUTION OFFERED"}
               </span>
             </div>
@@ -86,10 +86,10 @@ export default function CustomerResolutionCard({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="p-4 rounded-2xl bg-muted/40 border border-border space-y-1">
           <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground flex items-center gap-1">
-            <DollarSign className="w-3.5 h-3.5 text-emerald-400" />
+            <DollarSign className="w-3.5 h-3.5 text-success" />
             COMPENSATION / REFUND AMOUNT
           </span>
-          <span className="text-xl font-black text-emerald-400">
+          <span className="text-xl font-black text-success">
             {issue.compensationAmount && issue.compensationAmount > 0
               ? `₹${issue.compensationAmount.toLocaleString()}`
               : "No Direct Surcharge"}
@@ -133,7 +133,7 @@ export default function CustomerResolutionCard({
                 type="button"
                 onClick={onEscalateTicket}
                 disabled={isSubmitting}
-                className="px-4 py-2 rounded-xl border border-red-500/30 bg-red-500/5 hover:bg-red-500/10 text-red-400 text-xs font-bold transition-all cursor-pointer disabled:opacity-50"
+                className="px-4 py-2 rounded-xl border border-destructive/30 bg-destructive/5 hover:bg-destructive/10 text-destructive text-xs font-bold transition-all cursor-pointer disabled:opacity-50"
               >
                 Escalate to Admin
               </button>
@@ -144,7 +144,7 @@ export default function CustomerResolutionCard({
                 type="button"
                 onClick={onCloseTicket}
                 disabled={isSubmitting}
-                className="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-black uppercase tracking-wider transition-all shadow-md cursor-pointer disabled:opacity-50"
+                className="px-5 py-2 rounded-xl bg-success hover:bg-success/90 text-success-foreground text-xs font-black uppercase tracking-wider transition-all shadow-md cursor-pointer disabled:opacity-50"
               >
                 Accept & Close Ticket
               </button>

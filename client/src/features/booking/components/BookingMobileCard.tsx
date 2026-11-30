@@ -16,15 +16,15 @@ const BookingMobileCardBase: React.FC<BookingMobileCardProps> = ({
 }) => {
   let badgeStyle = "bg-muted text-muted-foreground border-border"
   if (booking.status === BOOKING_STATUS.COMPLETED)
-    badgeStyle = "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+    badgeStyle = "bg-success/10 text-success border-success/20"
   if (booking.status === BOOKING_STATUS.IN_SERVICE)
-    badgeStyle = "bg-blue-500/10 text-blue-400 border-blue-500/20"
+    badgeStyle = "bg-info/10 text-info border-info/20"
   if (booking.status === BOOKING_STATUS.CONFIRMED)
-    badgeStyle = "bg-amber-500/10 text-amber-400 border-amber-500/20"
+    badgeStyle = "bg-warning/10 text-warning border-warning/20"
   if (booking.status === BOOKING_STATUS.CANCELLED)
-    badgeStyle = "bg-red-500/10 text-red-400 border-red-500/20"
+    badgeStyle = "bg-destructive/10 text-destructive border-destructive/20"
   if (booking.status === BOOKING_STATUS.NO_SHOW)
-    badgeStyle = "bg-rose-500/10 text-rose-400 border-rose-500/20"
+    badgeStyle = "bg-destructive/10 text-destructive border-destructive/20"
 
   return (
     <div
@@ -37,7 +37,7 @@ const BookingMobileCardBase: React.FC<BookingMobileCardProps> = ({
             {booking.bookingNumber}
           </span>
           {booking.isWalkIn && (
-            <span className="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase tracking-wider border bg-info/10 text-amber-500 border-amber-500/25">
+            <span className="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase tracking-wider border bg-warning/10 text-warning border-warning/25">
               Walk-in
             </span>
           )}
@@ -93,10 +93,10 @@ const BookingMobileCardBase: React.FC<BookingMobileCardProps> = ({
           <span
             className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${
               booking.paymentStatus === "PAID"
-                ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+                ? "bg-success/10 text-success border border-success/20"
                 : booking.paymentStatus === "FAILED"
-                  ? "bg-red-500/10 text-red-400 border border-red-500/20"
-                  : "bg-amber-500/10 text-amber-400 border border-amber-500/20"
+                  ? "bg-destructive/10 text-destructive border border-destructive/20"
+                  : "bg-warning/10 text-warning border border-warning/20"
             }`}
           >
             {booking.paymentStatus}

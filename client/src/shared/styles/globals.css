@@ -69,6 +69,9 @@
 
   --success: 22 145 100;
   --success-foreground: 255 255 255;
+
+  --info: 37 99 235;
+  --info-foreground: 255 255 255;
 }
 
 .dark {
@@ -94,6 +97,9 @@
 
   --success: 74 190 130;
   --success-foreground: 25 20 30;
+
+  --info: 96 165 250;
+  --info-foreground: 15 23 42;
 }
 
 @theme {
@@ -119,6 +125,9 @@
 
   --color-success: rgb(var(--success));
   --color-success-foreground: rgb(var(--success-foreground));
+
+  --color-info: rgb(var(--info));
+  --color-info-foreground: rgb(var(--info-foreground));
 }
 
 body {

@@ -301,7 +301,7 @@ export default function KnowledgeDocumentDetailsPage() {
               >
                 {isCopied ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-emerald-500" /> Copied
+                    <Check className="w-3.5 h-3.5 text-success" /> Copied
                   </>
                 ) : (
                   <>
@@ -312,7 +312,7 @@ export default function KnowledgeDocumentDetailsPage() {
 
               <button
                 onClick={() => setIsDeleteModalOpen(true)}
-                className="p-2 rounded-xl border border-border bg-card hover:bg-rose-500/10 text-muted-foreground hover:text-rose-500 transition-colors cursor-pointer"
+                className="p-2 rounded-xl border border-border bg-card hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors cursor-pointer"
               >
                 <Trash2 className="w-4 h-4" />
               </button>
@@ -338,7 +338,7 @@ export default function KnowledgeDocumentDetailsPage() {
 
         <div className="p-4 rounded-2xl border border-border/80 bg-card/65 backdrop-blur-sm space-y-1">
           <p className="text-[11px] text-muted-foreground font-semibold flex items-center gap-1.5">
-            <Globe className="w-3.5 h-3.5 text-blue-500" /> Published At
+            <Globe className="w-3.5 h-3.5 text-info" /> Published At
           </p>
           <p className="text-xs font-bold text-foreground">
             {document.publishedAt ? (
@@ -350,9 +350,7 @@ export default function KnowledgeDocumentDetailsPage() {
                 })}
               </>
             ) : isEditing && editStatus === "PUBLISHED" ? (
-              <span className="text-emerald-500 font-semibold text-[11px]">
-                Will publish on save
-              </span>
+              <span className="text-success font-semibold text-[11px]">Will publish on save</span>
             ) : (
               <span className="text-muted-foreground font-medium italic">Not published</span>
             )}
@@ -361,7 +359,7 @@ export default function KnowledgeDocumentDetailsPage() {
 
         <div className="p-4 rounded-2xl border border-border/80 bg-card/65 backdrop-blur-sm space-y-1">
           <p className="text-[11px] text-muted-foreground font-semibold flex items-center gap-1.5">
-            <Clock className="w-3.5 h-3.5 text-amber-500" /> Last Updated
+            <Clock className="w-3.5 h-3.5 text-warning" /> Last Updated
           </p>
           <p className="text-xs font-bold text-foreground">
             {new Date(document.updatedAt).toLocaleDateString()}{" "}
@@ -374,7 +372,7 @@ export default function KnowledgeDocumentDetailsPage() {
 
         <div className="p-4 rounded-2xl border border-border/80 bg-card/65 backdrop-blur-sm space-y-1">
           <p className="text-[11px] text-muted-foreground font-semibold flex items-center gap-1.5">
-            <Layers className="w-3.5 h-3.5 text-indigo-500" /> Domain Category
+            <Layers className="w-3.5 h-3.5 text-primary" /> Domain Category
           </p>
           {isEditing ? (
             <SelectInput
@@ -390,7 +388,7 @@ export default function KnowledgeDocumentDetailsPage() {
 
         <div className="p-4 rounded-2xl border border-border/80 bg-card/65 backdrop-blur-sm space-y-1">
           <p className="text-[11px] text-muted-foreground font-semibold flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-emerald-500" /> Vector State
+            <Sparkles className="w-3.5 h-3.5 text-success" /> Vector State
           </p>
           {isEditing ? (
             <SelectInput
@@ -407,19 +405,19 @@ export default function KnowledgeDocumentDetailsPage() {
             <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
               {document.status === "PUBLISHED" && (
                 <>
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block animate-pulse" />
+                  <span className="w-2 h-2 rounded-full bg-success inline-block animate-pulse" />
                   <span>Indexed in Qdrant</span>
                 </>
               )}
               {document.status === "DRAFT" && (
                 <>
-                  <span className="w-2 h-2 rounded-full bg-amber-500 inline-block" />
+                  <span className="w-2 h-2 rounded-full bg-warning inline-block" />
                   <span>Draft (Excluded)</span>
                 </>
               )}
               {document.status === "ARCHIVED" && (
                 <>
-                  <span className="w-2 h-2 rounded-full bg-slate-400 inline-block" />
+                  <span className="w-2 h-2 rounded-full bg-muted-foreground inline-block" />
                   <span>Archived (Excluded)</span>
                 </>
               )}

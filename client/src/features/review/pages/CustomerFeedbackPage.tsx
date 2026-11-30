@@ -326,7 +326,7 @@ export default function CustomerFeedbackPage() {
                               key={star}
                               className={`w-3.5 h-3.5 ${
                                 star <= review.rating
-                                  ? "fill-amber-400 text-amber-400"
+                                  ? "fill-warning text-warning"
                                   : "text-muted-foreground/30"
                               }`}
                             />
@@ -374,8 +374,8 @@ export default function CustomerFeedbackPage() {
                       title={isReported ? "Already reported" : "Report review to admin"}
                       className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border text-xs font-medium transition-colors ${
                         isReported
-                          ? "text-rose-500 bg-rose-500/10 opacity-60 cursor-not-allowed"
-                          : "text-muted-foreground hover:text-rose-500 hover:bg-rose-500/10 cursor-pointer"
+                          ? "text-destructive bg-destructive/10 opacity-60 cursor-not-allowed"
+                          : "text-muted-foreground hover:text-destructive hover:bg-destructive/10 cursor-pointer"
                       }`}
                     >
                       <Flag className="w-3.5 h-3.5" />

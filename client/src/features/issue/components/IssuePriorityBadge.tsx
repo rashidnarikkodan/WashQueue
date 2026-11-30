@@ -9,20 +9,19 @@ interface IssuePriorityBadgeProps {
 const PRIORITY_CONFIG: Record<string, { label: string; className: string }> = {
   [IssuePriority.CRITICAL]: {
     label: "CRITICAL",
-    className:
-      "bg-red-500/20 text-red-400 border-red-500/30 shadow-[0_0_12px_rgba(239,68,68,0.2)] font-black",
+    className: "bg-destructive/20 text-destructive border-destructive/30 shadow-xs font-black",
   },
   [IssuePriority.HIGH]: {
     label: "HIGH",
-    className: "bg-orange-500/20 text-orange-400 border-orange-500/30 font-bold",
+    className: "bg-warning/20 text-warning border-warning/30 font-bold",
   },
   [IssuePriority.MEDIUM]: {
     label: "MEDIUM",
-    className: "bg-amber-500/15 text-amber-400 border-amber-500/25 font-bold",
+    className: "bg-info/15 text-info border-info/25 font-bold",
   },
   [IssuePriority.LOW]: {
     label: "LOW",
-    className: "bg-emerald-500/15 text-emerald-400 border-emerald-500/25 font-bold",
+    className: "bg-success/15 text-success border-success/25 font-bold",
   },
 }
 

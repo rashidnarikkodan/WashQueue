@@ -39,11 +39,11 @@ export default function Header({ role }: { role?: string }) {
     },
     manager: {
       label: "Manager",
-      className: "bg-indigo-500/10 text-indigo-400 border border-indigo-500/20",
+      className: "bg-info/10 text-info border border-info/20",
     },
     owner: {
       label: "Owner",
-      className: "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20",
+      className: "bg-success/10 text-success border border-success/20",
     },
     customer: null,
   }

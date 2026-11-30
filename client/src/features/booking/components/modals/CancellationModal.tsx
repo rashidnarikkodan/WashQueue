@@ -255,9 +255,9 @@ export default function CancellationModal({
                 <span
                   className={`rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold uppercase ${
                     policyTier === "FULL_REFUND"
-                      ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-500"
+                      ? "border-success/20 bg-success/10 text-success"
                       : policyTier === "PARTIAL_REFUND"
-                        ? "border-amber-500/20 bg-amber-500/10 text-amber-500"
+                        ? "border-warning/20 bg-warning/10 text-warning"
                         : "border-destructive/20 bg-destructive/10 text-destructive"
                   }`}
                 >
@@ -277,7 +277,7 @@ export default function CancellationModal({
                   <span className="text-muted-foreground">{deductionLabel}</span>
                   <span
                     className={`shrink-0 font-medium tabular-nums ${
-                      nonRefundableAmount > 0 ? "text-destructive" : "text-emerald-500"
+                      nonRefundableAmount > 0 ? "text-destructive" : "text-success"
                     }`}
                   >
                     {nonRefundableAmount > 0 ? `- ₹${nonRefundableAmount}` : "₹0 (Free)"}
@@ -373,13 +373,13 @@ export default function CancellationModal({
         </div>
       ) : (
         <div className="w-full max-w-xl max-h-[92dvh] sm:max-h-[88dvh] overflow-y-auto overscroll-contain bg-card text-card-foreground border border-border rounded-2xl sm:rounded-3xl shadow-2xl animate-in zoom-in-95 relative p-6 sm:p-10 flex flex-col items-center text-center space-y-6">
-          <div className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-emerald-500/5 blur-3xl pointer-events-none" />
+          <div className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-success/5 blur-3xl pointer-events-none" />
           <div className="absolute -bottom-24 -left-24 w-64 h-64 rounded-full bg-primary/5 blur-3xl pointer-events-none" />
 
           <div className="flex flex-col items-center gap-4">
-            <div className="w-24 h-24 rounded-full bg-emerald-500/20 flex items-center justify-center p-2">
-              <div className="w-full h-full rounded-full bg-emerald-500/10 flex items-center justify-center">
-                <CheckCircle2 className="h-12 w-12 text-emerald-500" />
+            <div className="w-24 h-24 rounded-full bg-success/20 flex items-center justify-center p-2">
+              <div className="w-full h-full rounded-full bg-success/10 flex items-center justify-center">
+                <CheckCircle2 className="h-12 w-12 text-success" />
               </div>
             </div>
 
@@ -400,8 +400,8 @@ export default function CancellationModal({
           </div>
 
           <div className="w-full max-w-[544px] p-6 sm:p-8 rounded-2xl bg-muted/40 border border-border flex items-center gap-5 text-left">
-            <div className="w-12 h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center shrink-0">
-              <DollarSign className="h-6 w-6 text-emerald-500" />
+            <div className="w-12 h-12 rounded-xl bg-success/10 flex items-center justify-center shrink-0">
+              <DollarSign className="h-6 w-6 text-success" />
             </div>
 
             <div className="space-y-1 flex-1">
@@ -413,14 +413,14 @@ export default function CancellationModal({
                   <>
                     {refundPercentage === 100 ? (
                       <>
-                        Full refund of <strong className="text-emerald-500">₹{refundAmount}</strong>{" "}
+                        Full refund of <strong className="text-success">₹{refundAmount}</strong>{" "}
                         (100% refund for cancelling &gt;24h in advance) is credited back to your
                         wallet instantly.
                       </>
                     ) : (
                       <>
                         50% partial refund of{" "}
-                        <strong className="text-emerald-500">₹{refundAmount}</strong> (₹
+                        <strong className="text-success">₹{refundAmount}</strong> (₹
                         {nonRefundableAmount} fee retained for cancelling 2–24h prior) is credited
                         back to your wallet instantly.
                       </>

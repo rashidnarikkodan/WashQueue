@@ -26,10 +26,10 @@ import {
 
 const SETTLEMENT_TABS: TabConfig[] = [
   { id: "ALL", label: "All Settlements" },
-  { id: "PENDING", label: "Pending", activeColor: "border-amber-500 text-amber-500" },
-  { id: "HELD", label: "Held", activeColor: "border-purple-500 text-purple-500" },
-  { id: "PROCESSED", label: "Processed", activeColor: "border-emerald-500 text-emerald-500" },
-  { id: "FAILED", label: "Failed", activeColor: "border-rose-500 text-rose-500" },
+  { id: "PENDING", label: "Pending", activeColor: "border-warning text-warning" },
+  { id: "HELD", label: "Held", activeColor: "border-info text-info" },
+  { id: "PROCESSED", label: "Processed", activeColor: "border-success text-success" },
+  { id: "FAILED", label: "Failed", activeColor: "border-destructive text-destructive" },
 ]
 
 export default function OwnerFinancialRecords() {
@@ -300,7 +300,7 @@ export default function OwnerFinancialRecords() {
       id: "stationSettlementAmount",
       header: "Net Settlement",
       cell: (s) => (
-        <span className="font-bold text-emerald-500 whitespace-nowrap">
+        <span className="font-bold text-success whitespace-nowrap">
           ₹{s.stationSettlementAmount.toFixed(2)}
         </span>
       ),

@@ -89,9 +89,9 @@ export default function BookingResultModal({
       <div
         className={`absolute w-96 h-96 rounded-full blur-3xl opacity-20 pointer-events-none -z-10 ${
           isSuccess
-            ? "bg-emerald-500"
+            ? "bg-success"
             : isSlotUnavailable
-              ? "bg-amber-500"
+              ? "bg-warning"
               : isRefundInitiated
                 ? "bg-primary"
                 : "bg-destructive"
@@ -101,9 +101,9 @@ export default function BookingResultModal({
       <div
         className={`w-full max-w-lg rounded-[32px] p-6 sm:p-10 border shadow-2xl text-center space-y-6 relative overflow-hidden bg-card text-card-foreground animate-in zoom-in-95 duration-200 ${
           isSuccess
-            ? "border-emerald-500/30 shadow-emerald-950/20"
+            ? "border-success/30 shadow-success/15"
             : isSlotUnavailable
-              ? "border-amber-500/30 shadow-amber-950/20"
+              ? "border-warning/30 shadow-warning/15"
               : isRefundInitiated
                 ? "border-primary/30 shadow-primary/20"
                 : "border-destructive/30 shadow-destructive/20"
@@ -113,18 +113,18 @@ export default function BookingResultModal({
           <div
             className={`w-20 h-20 rounded-full flex items-center justify-center transition-all animate-pulse shadow-lg ${
               isSuccess
-                ? "bg-emerald-500/15 border-2 border-emerald-500/40 text-emerald-500 ring-8 ring-emerald-500/10 shadow-emerald-500/20"
+                ? "bg-success/15 border-2 border-success/40 text-success ring-8 ring-success/10 shadow-success/20"
                 : isSlotUnavailable
-                  ? "bg-amber-500/15 border-2 border-amber-500/40 text-amber-500 ring-8 ring-amber-500/10 shadow-amber-500/20"
+                  ? "bg-warning/15 border-2 border-warning/40 text-warning ring-8 ring-warning/10 shadow-warning/20"
                   : isRefundInitiated
                     ? "bg-primary/15 border-2 border-primary/40 text-primary ring-8 ring-primary/10 shadow-primary/20"
                     : "bg-destructive/15 border-2 border-destructive/40 text-destructive ring-8 ring-destructive/10 shadow-destructive/20"
             }`}
           >
             {isSuccess ? (
-              <CheckCircle2 size={44} className="text-emerald-500 stroke-[2.5]" />
+              <CheckCircle2 size={44} className="text-success stroke-[2.5]" />
             ) : isSlotUnavailable ? (
-              <Clock size={44} className="text-amber-500 stroke-[2.5]" />
+              <Clock size={44} className="text-warning stroke-[2.5]" />
             ) : isRefundInitiated ? (
               <RefreshIcon size={44} className="text-primary stroke-[2.5]" />
             ) : (
@@ -150,7 +150,7 @@ export default function BookingResultModal({
                 isSuccess
                   ? "bg-primary/10 border-primary/20 text-primary"
                   : isSlotUnavailable
-                    ? "bg-amber-500/10 border-amber-500/30 text-amber-500"
+                    ? "bg-warning/10 border-warning/30 text-warning"
                     : isRefundInitiated
                       ? "bg-primary/10 border-primary/30 text-primary"
                       : "bg-destructive/10 border-destructive/30 text-destructive"
@@ -163,7 +163,7 @@ export default function BookingResultModal({
                 </>
               ) : isSlotUnavailable ? (
                 <>
-                  <AlertTriangle size={14} className="text-amber-500" />
+                  <AlertTriangle size={14} className="text-warning" />
                   <span>SLOT NO LONGER AVAILABLE</span>
                 </>
               ) : isRefundInitiated ? (
@@ -230,7 +230,7 @@ export default function BookingResultModal({
                     <span className="text-[10px] font-bold text-muted-foreground uppercase block">
                       Amount Paid
                     </span>
-                    <p className="font-bold text-emerald-500 text-sm mt-0.5 font-sans">
+                    <p className="font-bold text-success text-sm mt-0.5 font-sans">
                       ₹{totalPrice.toLocaleString("en-IN")}
                     </p>
                   </div>
@@ -257,7 +257,7 @@ export default function BookingResultModal({
               <button
                 type="button"
                 onClick={handleViewDetails}
-                className="w-full py-3.5 px-6 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-primary-foreground font-black text-sm flex items-center justify-center gap-2 transition-all cursor-pointer shadow-lg shadow-emerald-500/20"
+                className="w-full py-3.5 px-6 rounded-2xl bg-success hover:bg-success/90 text-success-foreground font-black text-sm flex items-center justify-center gap-2 transition-all cursor-pointer shadow-lg shadow-success/20"
               >
                 <span>View Booking Details &amp; QR Pass</span>
                 <ArrowRight size={16} />

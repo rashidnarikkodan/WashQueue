@@ -117,7 +117,7 @@ export default function BookingStatusTracker({
         <span>{title}</span>
         <span
           className={`font-semibold ${
-            isCancelled ? "text-destructive" : isStalled ? "text-amber-500" : "text-primary"
+            isCancelled ? "text-destructive" : isStalled ? "text-warning" : "text-primary"
           }`}
         >
           {progressPercentText}
@@ -147,8 +147,8 @@ export default function BookingStatusTracker({
                 className={`absolute inset-0 h-full rounded-full transition-all duration-700 ease-out ${
                   isFilledSeg
                     ? isLeadingSeg
-                      ? "w-full bg-gradient-to-r from-emerald-500 to-primary shadow-[0_0_10px_rgba(16,185,129,0.4)]"
-                      : "w-full bg-emerald-500 shadow-xs shadow-emerald-500/30"
+                      ? "w-full bg-primary shadow-xs shadow-primary/30"
+                      : "w-full bg-success shadow-xs shadow-success/30"
                     : "w-0 bg-transparent"
                 }`}
               >
@@ -179,7 +179,7 @@ export default function BookingStatusTracker({
                     isCurrent
                       ? "bg-primary text-primary-foreground ring-4 ring-primary/30 scale-110"
                       : isPassed
-                        ? "bg-emerald-500 text-white font-black"
+                        ? "bg-success text-success-foreground font-black"
                         : isCancelled
                           ? "bg-background text-muted-foreground/40 border border-border/40"
                           : "bg-background text-muted-foreground border border-border/80"
@@ -191,7 +191,7 @@ export default function BookingStatusTracker({
                   {isCurrent && (
                     <span className="absolute -bottom-0.5 -right-0.5 flex h-3 w-3 items-center justify-center">
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
-                      <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400 border border-white dark:border-slate-900" />
+                      <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-success border border-card" />
                     </span>
                   )}
                 </div>

@@ -102,15 +102,15 @@ export default function SidebarWidgetsSection() {
   }, [])
 
   const renderWeatherIcon = () => {
-    if (!weather) return <Sun className="h-5 w-5 text-amber-400" />
-    if (weather.isRain) return <CloudRain className="h-5 w-5 text-blue-400 stroke-[2.5]" />
+    if (!weather) return <Sun className="h-5 w-5 text-warning" />
+    if (weather.isRain) return <CloudRain className="h-5 w-5 text-info stroke-[2.5]" />
     if ([95, 96, 99].includes(weather.code))
-      return <CloudLightning className="h-5 w-5 text-purple-400 stroke-[2.5]" />
+      return <CloudLightning className="h-5 w-5 text-primary stroke-[2.5]" />
     if ([71, 73, 75, 85, 86].includes(weather.code))
-      return <Snowflake className="h-5 w-5 text-cyan-400 stroke-[2.5]" />
+      return <Snowflake className="h-5 w-5 text-info stroke-[2.5]" />
     if ([1, 2, 3].includes(weather.code))
-      return <CloudSun className="h-5 w-5 text-amber-400 stroke-[2.5]" />
-    return <Sun className="h-5 w-5 text-amber-400 stroke-[2.5]" />
+      return <CloudSun className="h-5 w-5 text-warning stroke-[2.5]" />
+    return <Sun className="h-5 w-5 text-warning stroke-[2.5]" />
   }
 
   return (
@@ -119,7 +119,7 @@ export default function SidebarWidgetsSection() {
       <div className="bg-card border border-border rounded-3xl p-6 shadow-xl space-y-4 relative overflow-hidden">
         <div className="flex justify-between items-start">
           <div className="flex items-center gap-2">
-            <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20">
+            <div className="p-2 rounded-xl bg-warning/10 border border-warning/20">
               {renderWeatherIcon()}
             </div>
             <div>

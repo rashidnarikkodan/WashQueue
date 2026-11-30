@@ -17,7 +17,7 @@ export default function WelcomeSection() {
     <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 animate-in fade-in slide-in-from-top-4 duration-500 text-left">
       <div className="space-y-1.5">
         <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground tracking-wider">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+          <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
           <span>{formattedDate}</span>
         </div>
         <h1 className="text-3xl md:text-4xl font-black text-foreground tracking-tight leading-none">
@@ -25,7 +25,7 @@ export default function WelcomeSection() {
         </h1>
         <p className="text-sm md:text-base text-muted-foreground font-medium flex items-center gap-1.5">
           <span>Ready for a fresh, sparkling wash today?</span>
-          <Sparkles className="h-4 w-4 text-amber-400 inline" />
+          <Sparkles className="h-4 w-4 text-warning inline" />
         </p>
       </div>
     </div>

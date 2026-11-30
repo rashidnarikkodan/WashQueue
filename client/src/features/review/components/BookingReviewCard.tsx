@@ -18,27 +18,27 @@ interface BookingReviewCardProps {
 const RATING_SENTIMENTS: Record<number, { label: string; color: string; desc: string }> = {
   1: {
     label: "Poor",
-    color: "text-rose-600 dark:text-rose-400 bg-rose-500/10 border-rose-500/20",
+    color: "text-destructive bg-destructive/10 border-destructive/20",
     desc: "Needs improvement",
   },
   2: {
     label: "Fair",
-    color: "text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20",
+    color: "text-warning bg-warning/10 border-warning/20",
     desc: "Satisfactory with caveats",
   },
   3: {
     label: "Good",
-    color: "text-sky-600 dark:text-sky-400 bg-sky-500/10 border-sky-500/20",
+    color: "text-info bg-info/10 border-info/20",
     desc: "Solid wash experience",
   },
   4: {
     label: "Very Good",
-    color: "text-blue-600 dark:text-blue-400 bg-blue-500/10 border-blue-500/20",
+    color: "text-info bg-info/10 border-info/20",
     desc: "Great quality & service",
   },
   5: {
     label: "Excellent",
-    color: "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
+    color: "text-success bg-success/10 border-success/20",
     desc: "Outstanding wash experience!",
   },
 }
@@ -120,7 +120,7 @@ export function BookingReviewCard({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
-              <Sparkles size={16} className="text-amber-400 animate-pulse" />
+              <Sparkles size={16} className="text-warning animate-pulse" />
               <h3 className="text-base font-bold text-foreground">How was your wash experience?</h3>
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed">
@@ -131,9 +131,9 @@ export function BookingReviewCard({
           <button
             type="button"
             onClick={handleOpenModal}
-            className="px-5 py-3 rounded-2xl bg-gradient-to-r from-primary to-primary/90 text-primary-foreground text-xs font-bold shadow-lg shadow-primary/25 hover:shadow-primary/40 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-2 shrink-0"
+            className="px-5 py-3 rounded-2xl bg-primary text-primary-foreground text-xs font-bold shadow-lg shadow-primary/25 hover:bg-primary/90 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-2 shrink-0"
           >
-            <Star size={15} className="fill-amber-300 text-amber-300" />
+            <Star size={15} className="fill-warning text-warning" />
             <span>Rate Experience</span>
           </button>
         </div>
@@ -151,7 +151,7 @@ export function BookingReviewCard({
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/80 pb-4">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20">
+          <div className="p-2 rounded-xl bg-warning/10 text-warning border border-warning/20">
             <MessageSquareQuote size={18} />
           </div>
           <div>
@@ -178,7 +178,7 @@ export function BookingReviewCard({
             <span
               className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold ${
                 remainingEdits === 1
-                  ? "bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30"
+                  ? "bg-warning/15 text-warning border border-warning/30"
                   : "bg-primary/10 text-primary border border-primary/20"
               }`}
             >
@@ -205,7 +205,7 @@ export function BookingReviewCard({
               size={18}
               className={
                 star <= review.rating
-                  ? "fill-amber-400 text-amber-400 filter drop-shadow-[0_0_6px_rgba(251,191,36,0.35)]"
+                  ? "fill-warning text-warning"
                   : "text-muted-foreground/30 fill-transparent"
               }
             />

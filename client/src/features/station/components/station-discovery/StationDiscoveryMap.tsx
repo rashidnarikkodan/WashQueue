@@ -250,7 +250,7 @@ export default function StationDiscoveryMap({
                     : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 }`}
               >
-                <Globe size={14} className="text-emerald-400" />
+                <Globe size={14} className="text-success" />
                 <span>Satellite Imagery</span>
               </button>
 
@@ -263,7 +263,7 @@ export default function StationDiscoveryMap({
                     : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 }`}
               >
-                <Sun size={14} className="text-amber-400" />
+                <Sun size={14} className="text-warning" />
                 <span>Streets Light</span>
               </button>
             </div>
@@ -302,7 +302,7 @@ export default function StationDiscoveryMap({
                   <h4 className="font-bold text-sm text-foreground truncate">
                     {selectedStation.name}
                   </h4>
-                  <span className="text-xs font-bold text-amber-400 shrink-0 ml-1">
+                  <span className="text-xs font-bold text-warning shrink-0 ml-1">
                     ★ {selectedStation.rating?.toFixed(1) || "0.0"}
                   </span>
                 </div>
@@ -311,7 +311,7 @@ export default function StationDiscoveryMap({
                   {selectedStation.address?.street || ""}, {selectedStation.address?.city || ""}
                 </p>
 
-                <div className="flex items-center gap-3 text-[11px] font-medium text-emerald-400 mt-1">
+                <div className="flex items-center gap-3 text-[11px] font-medium text-success mt-1">
                   <span>{selectedStation.slotConfig?.bays || 4} Bays</span>
                   {selectedStation.distanceKm !== undefined && (
                     <span className="text-muted-foreground">

@@ -67,8 +67,8 @@ export const TransactionHistoryTable: React.FC<TransactionHistoryTableProps> = (
           <div
             className={`h-10 w-10 rounded-full flex items-center justify-center border shrink-0 ${
               isCredit
-                ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-500"
-                : "bg-rose-500/10 border-rose-500/20 text-rose-500"
+                ? "bg-success/10 border-success/20 text-success"
+                : "bg-destructive/10 border-destructive/20 text-destructive"
             }`}
           >
             {isCredit ? (
@@ -94,16 +94,16 @@ export const TransactionHistoryTable: React.FC<TransactionHistoryTableProps> = (
         </div>
 
         <div className="text-right">
-          <p className={`text-sm font-bold ${isCredit ? "text-emerald-500" : "text-rose-500"}`}>
+          <p className={`text-sm font-bold ${isCredit ? "text-success" : "text-destructive"}`}>
             {isCredit ? "+" : "-"}₹{tx.amount.toFixed(2)}
           </p>
           <span
             className={`inline-block text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full ${
               tx.status === "COMPLETED"
-                ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
+                ? "bg-success/10 text-success border border-success/20"
                 : tx.status === "FAILED"
                   ? "bg-destructive/10 text-destructive border border-destructive/20"
-                  : "bg-amber-500/10 text-amber-500 border border-amber-500/20"
+                  : "bg-warning/10 text-warning border border-warning/20"
             }`}
           >
             {tx.status}

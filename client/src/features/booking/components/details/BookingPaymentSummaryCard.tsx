@@ -34,7 +34,7 @@ export default function BookingPaymentSummaryCard({
     if (refundState === "PENDING") {
       return {
         label: "Refund Pending",
-        className: "bg-amber-500/15 text-amber-500 border-amber-500/30",
+        className: "bg-warning/15 text-warning border-warning/30",
       }
     }
     if (paymentStatus === "PENDING" || paymentStatus === "FAILED" || refundAmt <= 0) {
@@ -46,12 +46,12 @@ export default function BookingPaymentSummaryCard({
     if (paymentStatus === "REFUNDED" || (paidBasis > 0 && refundAmt >= paidBasis)) {
       return {
         label: "Refunded",
-        className: "bg-emerald-500/15 text-emerald-500 border-emerald-500/30",
+        className: "bg-success/15 text-success border-success/30",
       }
     }
     return {
       label: "Partial Refund",
-      className: "bg-amber-500/15 text-amber-500 border-amber-500/30",
+      className: "bg-warning/15 text-warning border-warning/30",
     }
   }
 
@@ -62,10 +62,10 @@ export default function BookingPaymentSummaryCard({
           label: paymentStatus,
           className:
             paymentStatus === "PAID"
-              ? "bg-emerald-500/20 text-emerald-500 border-emerald-500/30"
+              ? "bg-success/20 text-success border-success/30"
               : paymentStatus === "FAILED"
                 ? "bg-destructive/10 text-destructive border-destructive/30"
-                : "bg-amber-500/15 text-amber-500 border-amber-500/30",
+                : "bg-warning/15 text-warning border-warning/30",
         }
 
   if (variant === "sidebar") {

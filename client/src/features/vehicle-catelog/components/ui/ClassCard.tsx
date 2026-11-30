@@ -55,8 +55,8 @@ export default function ClassCard({
               <span
                 className={`px-1.5 py-0.5 rounded text-[8px] font-extrabold uppercase tracking-wider border shrink-0 ${
                   cls.isActive
-                    ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
-                    : "bg-red-500/10 text-red-400 border-red-500/20"
+                    ? "bg-success/10 text-success border-success/20"
+                    : "bg-destructive/10 text-destructive border-destructive/20"
                 }`}
               >
                 {cls.isActive ? "Active" : "Inactive"}
@@ -94,7 +94,7 @@ export default function ClassCard({
           <button
             onClick={(e) => onDelete(cls, e)}
             title="Delete Sub-class"
-            className="p-2 rounded-xl border border-red-500/10 bg-red-500/5 text-red-400 hover:text-white hover:bg-red-600 hover:border-red-500/30 transition-all cursor-pointer"
+            className="p-2 rounded-xl border border-destructive/20 bg-destructive/5 text-destructive hover:text-destructive-foreground hover:bg-destructive hover:border-destructive/30 transition-all cursor-pointer"
           >
             <Trash2 size={13} />
           </button>

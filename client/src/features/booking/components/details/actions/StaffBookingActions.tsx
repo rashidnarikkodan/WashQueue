@@ -62,7 +62,7 @@ export function StaffHeaderActions({
           type="button"
           onClick={() => onAdvanceStatus("COMPLETED")}
           disabled={isAdvancingStatus}
-          className="px-5 py-2.5 rounded-full bg-emerald-500 text-primary-foreground font-black text-xs hover:opacity-90 transition-all cursor-pointer flex items-center gap-1.5 shadow-lg shadow-emerald-500/20"
+          className="px-5 py-2.5 rounded-full bg-success text-success-foreground font-black text-xs hover:opacity-90 transition-all cursor-pointer flex items-center gap-1.5 shadow-lg shadow-success/20"
         >
           <CheckCircle2 size={14} />
           <span>Mark Completed</span>
@@ -134,7 +134,7 @@ export function StaffSidebarWorkflowPanel({
           type="button"
           onClick={() => onAdvanceStatus("COMPLETED")}
           disabled={isAdvancingStatus}
-          className="w-full py-4 rounded-2xl bg-emerald-500 text-primary-foreground font-black text-xs uppercase tracking-wider hover:opacity-90 transition-all cursor-pointer shadow-lg shadow-emerald-500/20"
+          className="w-full py-4 rounded-2xl bg-success text-success-foreground font-black text-xs uppercase tracking-wider hover:opacity-90 transition-all cursor-pointer shadow-lg shadow-success/20"
         >
           COMPLETE &amp; HANDOVER
         </button>
@@ -176,7 +176,7 @@ export function StaffSidebarWorkflowPanel({
       )}
 
       {booking.status === "COMPLETED" && (
-        <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-center text-xs font-bold text-emerald-500 flex items-center justify-center gap-2">
+        <div className="p-3.5 rounded-2xl bg-success/10 border border-success/20 text-center text-xs font-bold text-success flex items-center justify-center gap-2">
           <CheckCircle2 size={16} />
           <span>Service Completed &amp; Handed Over</span>
         </div>

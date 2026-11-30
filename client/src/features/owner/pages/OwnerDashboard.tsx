@@ -223,7 +223,7 @@ export default function OwnerDashboard() {
                   onClick={() => setCompMetric("bookings")}
                   className={`px-2.5 py-1 rounded-md font-semibold transition-all cursor-pointer ${
                     compMetric === "bookings"
-                      ? "bg-emerald-500 text-white shadow-xs"
+                      ? "bg-success text-success-foreground shadow-xs"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -269,7 +269,7 @@ export default function OwnerDashboard() {
               onClick={() => setTrendMetric("all")}
               className={`px-2.5 py-1 rounded-md font-semibold transition-all cursor-pointer ${
                 trendMetric === "all"
-                  ? "bg-purple-600 text-white shadow-xs"
+                  ? "bg-primary text-primary-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -289,7 +289,7 @@ export default function OwnerDashboard() {
               onClick={() => setTrendMetric("bookings")}
               className={`px-2.5 py-1 rounded-md font-semibold transition-all cursor-pointer ${
                 trendMetric === "bookings"
-                  ? "bg-violet-500 text-white shadow-xs"
+                  ? "bg-info text-info-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -299,7 +299,7 @@ export default function OwnerDashboard() {
               onClick={() => setTrendMetric("commission")}
               className={`px-2.5 py-1 rounded-md font-semibold transition-all cursor-pointer ${
                 trendMetric === "commission"
-                  ? "bg-amber-500 text-white shadow-xs"
+                  ? "bg-warning text-warning-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -378,7 +378,7 @@ export default function OwnerDashboard() {
               id: "rating",
               header: "Rating",
               cell: (s: OwnerStationSummary) => (
-                <span className="text-amber-500 font-semibold">★ {s.rating.toFixed(1)}</span>
+                <span className="text-warning font-semibold">★ {s.rating.toFixed(1)}</span>
               ),
             },
             {
@@ -387,7 +387,7 @@ export default function OwnerDashboard() {
               cell: (s: OwnerStationSummary) => (
                 <span className="text-muted-foreground">
                   {s.assignedManagerName || (
-                    <span className="text-amber-500/80 italic">Unassigned</span>
+                    <span className="text-warning/80 italic">Unassigned</span>
                   )}
                 </span>
               ),
@@ -398,9 +398,7 @@ export default function OwnerDashboard() {
               cell: (s: OwnerStationSummary) => (
                 <span
                   className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold ${
-                    s.isActive
-                      ? "bg-emerald-500/15 text-emerald-500"
-                      : "bg-muted text-muted-foreground"
+                    s.isActive ? "bg-success/15 text-success" : "bg-muted text-muted-foreground"
                   }`}
                 >
                   {s.isActive ? "Active" : "Paused"}
@@ -490,12 +488,12 @@ export default function OwnerDashboard() {
                 <span
                   className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold ${
                     b.status === "COMPLETED"
-                      ? "bg-emerald-500/15 text-emerald-500"
+                      ? "bg-success/15 text-success"
                       : b.status === "IN_SERVICE"
                         ? "bg-primary/15 text-primary"
                         : b.status === "CANCELLED"
-                          ? "bg-rose-500/15 text-rose-500"
-                          : "bg-amber-500/15 text-amber-500"
+                          ? "bg-destructive/15 text-destructive"
+                          : "bg-warning/15 text-warning"
                   }`}
                 >
                   {b.status}

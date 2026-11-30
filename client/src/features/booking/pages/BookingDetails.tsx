@@ -217,8 +217,8 @@ export default function BookingDetails({ role }: BookingDetailsProps = {}) {
           <span>Back to Bookings</span>
         </button>
 
-        <div className="p-8 rounded-3xl bg-card border border-red-500/20 text-center space-y-4 shadow-xl">
-          <AlertTriangle size={48} className="text-red-400 mx-auto" />
+        <div className="p-8 rounded-3xl bg-card border border-destructive/20 text-center space-y-4 shadow-xl">
+          <AlertTriangle size={48} className="text-destructive mx-auto" />
           <h2 className="text-xl font-bold text-foreground">Unable to Load Booking</h2>
           <p className="text-xs text-muted-foreground">{error || "Booking not found."}</p>
           <button

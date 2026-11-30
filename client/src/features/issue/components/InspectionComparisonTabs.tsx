@@ -171,9 +171,9 @@ export default function InspectionComparisonTabs({
                   >
                     <div className="flex items-center gap-2.5">
                       {item.passed ? (
-                        <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
+                        <CheckCircle className="w-4 h-4 text-success shrink-0" />
                       ) : (
-                        <AlertTriangle className="w-4 h-4 text-red-400 shrink-0" />
+                        <AlertTriangle className="w-4 h-4 text-destructive shrink-0" />
                       )}
                       <span className="text-xs font-semibold text-foreground">{item.label}</span>
                     </div>

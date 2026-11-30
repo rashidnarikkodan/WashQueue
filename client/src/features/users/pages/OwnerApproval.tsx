@@ -232,14 +232,14 @@ const OwnerApproval = () => {
                       setRejectingOwnerId(selectedOwner.id)
                       setRejectionReasonInput("")
                     }}
-                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-red-500/30 hover:border-red-500 bg-red-500/5 hover:bg-red-500/10 text-red-400 hover:text-red-500 font-bold text-xs tracking-wider uppercase transition-all cursor-pointer"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-destructive/30 hover:border-destructive bg-destructive/5 hover:bg-destructive/10 text-destructive font-bold text-xs tracking-wider uppercase transition-all cursor-pointer"
                   >
                     <XCircle size={14} />
                     Reject
                   </button>
                 </>
               ) : (
-                <div className="w-full py-3 border border-emerald-500/20 bg-emerald-500/5 text-emerald-400 rounded-xl text-center text-xs font-black uppercase tracking-wider select-none flex items-center justify-center gap-1.5">
+                <div className="w-full py-3 border border-success/20 bg-success/5 text-success rounded-xl text-center text-xs font-black uppercase tracking-wider select-none flex items-center justify-center gap-1.5">
                   <ShieldCheck size={16} />
                   Verified &amp; Active
                 </div>
@@ -253,7 +253,7 @@ const OwnerApproval = () => {
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
           <div className="w-full max-w-md bg-card border border-border/80 rounded-3xl p-6 shadow-2xl animate-in zoom-in-95 duration-200 text-left">
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-full bg-red-500/10 border border-red-500/20 text-red-400 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-full bg-destructive/10 border border-destructive/20 text-destructive flex items-center justify-center shrink-0">
                 <AlertTriangle size={18} />
               </div>
               <div>

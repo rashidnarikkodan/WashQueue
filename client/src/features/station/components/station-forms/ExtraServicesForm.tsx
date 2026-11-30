@@ -343,7 +343,7 @@ export default function ExtraServicesForm({
       </div>
 
       {formError && (
-        <div className="p-4 rounded-2xl border border-red-500/30 bg-red-500/10 text-red-400 text-sm font-semibold flex items-center gap-2">
+        <div className="p-4 rounded-2xl border border-destructive/30 bg-destructive/10 text-destructive text-sm font-semibold flex items-center gap-2">
           <span>{formError}</span>
         </div>
       )}
@@ -388,7 +388,7 @@ export default function ExtraServicesForm({
                   <button
                     type="button"
                     onClick={() => handleRemoveService(originalIndex)}
-                    className="flex items-center gap-1.5 text-xs font-semibold text-red-500 hover:text-red-600 px-3 py-1.5 rounded-xl hover:bg-red-500/10 border border-transparent hover:border-red-500/20 transition-all cursor-pointer"
+                    className="flex items-center gap-1.5 text-xs font-semibold text-destructive hover:text-destructive/80 px-3 py-1.5 rounded-xl hover:bg-destructive/10 border border-transparent hover:border-destructive/20 transition-all cursor-pointer"
                   >
                     <Trash2 size={15} />
                     <span>Remove</span>
@@ -552,7 +552,7 @@ export default function ExtraServicesForm({
                       e.stopPropagation()
                       setAmenities((prev) => prev.filter((a) => a !== name))
                     }}
-                    className="ml-1 text-muted-foreground hover:text-red-500 transition-colors p-0.5 rounded-md cursor-pointer"
+                    className="ml-1 text-muted-foreground hover:text-destructive transition-colors p-0.5 rounded-md cursor-pointer"
                     title="Remove custom amenity"
                   >
                     <X size={13} />
@@ -601,7 +601,7 @@ export default function ExtraServicesForm({
             <button
               type="button"
               onClick={onCancel}
-              className="px-6 py-2.5 rounded-xl border border-red-500/20 text-red-500 hover:bg-red-500/10 text-sm font-bold transition-all cursor-pointer"
+              className="px-6 py-2.5 rounded-xl border border-destructive/20 text-destructive hover:bg-destructive/10 text-sm font-bold transition-all cursor-pointer"
             >
               Cancel
             </button>

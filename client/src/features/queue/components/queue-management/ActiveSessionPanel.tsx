@@ -156,8 +156,8 @@ export function ActiveSessionPanel({
                       PAYMENT
                     </span>
                     <div className="flex items-center gap-1.5 pt-0.5">
-                      <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                      <span className="text-xs font-bold text-emerald-500">
+                      <span className="h-2 w-2 rounded-full bg-success" />
+                      <span className="text-xs font-bold text-success">
                         {selectedBooking.paymentStatus}
                       </span>
                     </div>
@@ -206,7 +206,7 @@ export function ActiveSessionPanel({
                   type="button"
                   onClick={() => onResolveStalledClick(selectedBooking.id)}
                   disabled={isAdvancing}
-                  className="col-span-2 py-3.5 rounded-xl bg-amber-500 text-black font-extrabold text-xs uppercase tracking-wide hover:bg-amber-400 transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="col-span-2 py-3.5 rounded-xl bg-warning text-warning-foreground font-extrabold text-xs uppercase tracking-wide hover:bg-warning/90 transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   <Clock className="h-4 w-4" /> Resolve Stalled Issue
                 </button>
@@ -217,7 +217,7 @@ export function ActiveSessionPanel({
                   type="button"
                   onClick={() => onAdvanceStatus("COMPLETED")}
                   disabled={isAdvancing}
-                  className="col-span-2 py-3.5 rounded-xl bg-emerald-600 text-white font-extrabold text-xs uppercase tracking-wide hover:bg-emerald-500 transition-all cursor-pointer disabled:opacity-40 flex items-center justify-center gap-2 shadow-md"
+                  className="col-span-2 py-3.5 rounded-xl bg-success text-success-foreground font-extrabold text-xs uppercase tracking-wide hover:bg-success/90 transition-all cursor-pointer disabled:opacity-40 flex items-center justify-center gap-2 shadow-md"
                 >
                   <CheckCircle2 className="h-4 w-4" /> Handover Vehicle &amp; Close Booking
                 </button>
@@ -247,7 +247,7 @@ export function ActiveSessionPanel({
                       selectedBooking.status === "STALLED" ||
                       selectedBooking.status === "CHECKED_IN"
                     }
-                    className="py-3.5 rounded-xl bg-emerald-600 text-white font-extrabold text-xs uppercase tracking-wide hover:bg-emerald-500 transition-all cursor-pointer disabled:opacity-40 flex items-center justify-center gap-2 shadow-md"
+                    className="py-3.5 rounded-xl bg-success text-success-foreground font-extrabold text-xs uppercase tracking-wide hover:bg-success/90 transition-all cursor-pointer disabled:opacity-40 flex items-center justify-center gap-2 shadow-md"
                   >
                     <Check className="h-4 w-4 stroke-[3]" /> Mark Completed
                   </button>

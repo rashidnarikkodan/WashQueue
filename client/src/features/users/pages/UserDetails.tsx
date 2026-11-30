@@ -88,7 +88,7 @@ const UserDetails = () => {
   if (errorMsg || !user) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[40vh] space-y-4 text-center max-w-md mx-auto">
-        <div className="w-14 h-14 rounded-full bg-rose-500/10 flex items-center justify-center text-rose-500 border border-rose-500/20">
+        <div className="w-14 h-14 rounded-full bg-destructive/10 flex items-center justify-center text-destructive border border-destructive/20">
           <AlertTriangle className="w-6 h-6" />
         </div>
         <div className="space-y-2">

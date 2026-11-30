@@ -37,7 +37,7 @@ export function NotificationHeader({
           )}
           <button
             onClick={onClose}
-            className="p-2 text-red-500/80 hover:text-red-500 rounded-lg hover:bg-red-500/10 transition-all cursor-pointer"
+            className="p-2 text-destructive/80 hover:text-destructive rounded-lg hover:bg-destructive/10 transition-all cursor-pointer"
             title="Close panel"
           >
             <X className="h-5 w-5" />

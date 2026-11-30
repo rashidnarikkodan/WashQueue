@@ -41,26 +41,26 @@ import {
 
 const ISSUE_TABS: TabConfig[] = [
   { id: "ALL", label: "All Issues" },
-  { id: IssueStatus.OPEN, label: "Open", activeColor: "border-blue-500 text-blue-500" },
+  { id: IssueStatus.OPEN, label: "Open", activeColor: "border-info text-info" },
   {
     id: IssueStatus.UNDER_REVIEW,
     label: "Under Review",
-    activeColor: "border-amber-500 text-amber-500",
+    activeColor: "border-warning text-warning",
   },
   {
     id: IssueStatus.ESCALATED,
     label: "Escalated",
-    activeColor: "border-purple-500 text-purple-500",
+    activeColor: "border-destructive text-destructive",
   },
   {
     id: IssueStatus.RESOLVED,
     label: "Resolved",
-    activeColor: "border-emerald-500 text-emerald-500",
+    activeColor: "border-success text-success",
   },
   {
     id: IssueStatus.CLOSED,
     label: "Closed",
-    activeColor: "border-slate-400 text-slate-400",
+    activeColor: "border-muted-foreground text-muted-foreground",
   },
 ]
 
@@ -617,8 +617,8 @@ export default function IssueManagementPage({ role: explicitRole }: IssueManagem
 
       {/* Main Content Area */}
       {error ? (
-        <div className="p-8 rounded-2xl bg-red-500/10 border border-red-500/20 text-center space-y-3">
-          <AlertTriangle className="w-8 h-8 text-red-400 mx-auto" />
+        <div className="p-8 rounded-2xl bg-destructive/10 border border-destructive/20 text-center space-y-3">
+          <AlertTriangle className="w-8 h-8 text-destructive mx-auto" />
           <h3 className="text-sm font-bold text-foreground">Error Loading Cases</h3>
           <p className="text-xs text-muted-foreground">{error}</p>
           <button

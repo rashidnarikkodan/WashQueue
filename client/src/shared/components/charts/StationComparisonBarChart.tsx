@@ -38,9 +38,9 @@ const CustomTooltip: React.FC<CustomTooltipProps> = ({ active, payload }) => {
       <div className="bg-card/95 backdrop-blur-md border border-border p-3 rounded-xl shadow-xl text-xs space-y-1 z-50">
         <p className="font-bold text-foreground">{item.name}</p>
         <p className="text-primary font-semibold">Revenue: ₹{rev.toLocaleString()}</p>
-        <p className="text-emerald-500 font-medium">Bookings: {bCount}</p>
+        <p className="text-success font-medium">Bookings: {bCount}</p>
         {item.rating !== undefined && (
-          <p className="text-amber-500 font-medium">Rating: ★ {item.rating.toFixed(1)}</p>
+          <p className="text-warning font-medium">Rating: ★ {item.rating.toFixed(1)}</p>
         )}
       </div>
     )

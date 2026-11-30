@@ -17,13 +17,13 @@ const getInitials = (name: string) => {
 const getRoleBadgeStyle = (role: RoleType) => {
   switch (role) {
     case ROLE.ADMIN:
-      return "bg-blue-500/10 text-blue-500 border-blue-500/20"
+      return "bg-info/10 text-info border-info/20"
     case ROLE.MANAGER:
-      return "bg-purple-500/10 text-purple-500 border-purple-500/20"
+      return "bg-primary/10 text-primary border-primary/20"
     case ROLE.OWNER:
-      return "bg-amber-500/10 text-amber-500 border-amber-500/20"
+      return "bg-warning/10 text-warning border-warning/20"
     default:
-      return "bg-green-500/10 text-green-500 border-green-500/20"
+      return "bg-success/10 text-success border-success/20"
   }
 }
 
@@ -88,13 +88,13 @@ export function getUserColumns(onToggleClick: (user: User) => void): Column<User
         <span
           className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold border ${
             !user.isBlocked
-              ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/20"
-              : "bg-rose-500/10 text-rose-500 border-rose-500/20"
+              ? "bg-success/10 text-success border-success/20"
+              : "bg-destructive/10 text-destructive border-destructive/20"
           }`}
         >
           <span
             className={`w-1.5 h-1.5 rounded-full ${
-              !user.isBlocked ? "bg-emerald-500" : "bg-rose-500"
+              !user.isBlocked ? "bg-success" : "bg-destructive"
             }`}
           />
           {!user.isBlocked ? "ACTIVE" : "BLOCKED"}
@@ -113,8 +113,8 @@ export function getUserColumns(onToggleClick: (user: User) => void): Column<User
               title={!user.isBlocked ? "Block User" : "Activate User"}
               className={`px-2.5 py-1 rounded-lg border transition-all cursor-pointer font-bold ${
                 !user.isBlocked
-                  ? "border-rose-500/20 text-rose-500 bg-rose-500/5 hover:bg-rose-500 hover:text-foreground"
-                  : "border-emerald-500/20 text-emerald-500 bg-emerald-500/5 hover:bg-emerald-500 hover:text-foreground"
+                  ? "border-destructive/20 text-destructive bg-destructive/5 hover:bg-destructive hover:text-destructive-foreground"
+                  : "border-success/20 text-success bg-success/5 hover:bg-success hover:text-success-foreground"
               }`}
             >
               {!user.isBlocked ? <span>Block</span> : <span>Activate</span>}
@@ -171,14 +171,14 @@ export function getOwnerColumns(onViewApplication: (owner: User) => void): Colum
       cell: (user) => {
         if (user.isVerified) {
           return (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border bg-emerald-500/10 text-emerald-500 border-emerald-500/20">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border bg-success/10 text-success border-success/20">
               Verified
             </span>
           )
         }
         if ((user.onboardingStep ?? 1) >= 3) {
           return (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border bg-blue-500/10 text-blue-500 border-blue-500/20">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border bg-info/10 text-info border-info/20">
               In Review
             </span>
           )

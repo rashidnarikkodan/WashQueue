@@ -211,7 +211,7 @@ export default function CreateIssueModal({
     >
       <div className="flex items-center justify-between px-6 py-5 border-b border-border bg-card">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-2xl bg-amber-500/10 text-amber-500 border border-amber-500/20">
+          <div className="p-2.5 rounded-2xl bg-warning/10 text-warning border border-warning/20">
             <LifeBuoy className="w-5 h-5" />
           </div>
           <div>
@@ -249,7 +249,7 @@ export default function CreateIssueModal({
         {!bookingId && (
           <div className="space-y-1.5">
             <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              Booking ID / Number <span className="text-red-400">*</span>
+              Booking ID / Number <span className="text-destructive">*</span>
             </label>
             <input
               type="text"
@@ -286,7 +286,7 @@ export default function CreateIssueModal({
 
         <div className="space-y-1.5">
           <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            Describe what happened <span className="text-red-400">*</span>
+            Describe what happened <span className="text-destructive">*</span>
           </label>
           <textarea
             required
@@ -346,7 +346,7 @@ export default function CreateIssueModal({
                   <button
                     type="button"
                     onClick={() => handleRemoveEvidence(item.public_id)}
-                    className="absolute top-1.5 right-1.5 p-1 rounded-md bg-black/70 text-white hover:bg-red-500 transition-colors cursor-pointer"
+                    className="absolute top-1.5 right-1.5 p-1 rounded-md bg-black/70 text-white hover:bg-destructive transition-colors cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -357,7 +357,7 @@ export default function CreateIssueModal({
         </div>
 
         {error && (
-          <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs flex items-center gap-2">
+          <div className="p-3.5 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{error}</span>
           </div>

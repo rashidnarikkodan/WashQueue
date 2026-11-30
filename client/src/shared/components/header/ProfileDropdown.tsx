@@ -356,7 +356,7 @@ export default function ProfileDropdown({ currentRole }: ProfileDropdownProps) {
                   logout()
                   navigate("/login")
                 }}
-                className="w-full flex items-center justify-center gap-2 p-2 sm:p-2.5 rounded-xl sm:rounded-2xl border border-red-500/30 bg-red-500/5 hover:bg-red-500/10 text-red-500 text-xs font-extrabold transition-all cursor-pointer"
+                className="w-full flex items-center justify-center gap-2 p-2 sm:p-2.5 rounded-xl sm:rounded-2xl border border-destructive/30 bg-destructive/5 hover:bg-destructive/10 text-destructive text-xs font-extrabold transition-all cursor-pointer"
               >
                 <LogOut className="h-4 w-4" />
                 <span>Log Out</span>

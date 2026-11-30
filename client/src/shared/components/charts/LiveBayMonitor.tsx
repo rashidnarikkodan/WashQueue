@@ -41,7 +41,7 @@ export const LiveBayMonitor: React.FC<LiveBayMonitorProps> = ({ bays, onBayActio
                     Washing Now
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-success/15 text-success border border-success/30">
                     <CheckCircle2 className="w-3 h-3" />
                     Available
                   </span>
@@ -49,7 +49,7 @@ export const LiveBayMonitor: React.FC<LiveBayMonitorProps> = ({ bays, onBayActio
               </div>
 
               {isOccupied && bay.timeRemainingMinutes !== undefined && (
-                <div className="flex items-center gap-1 text-xs font-semibold text-amber-500 bg-amber-500/10 px-2 py-0.5 rounded-lg">
+                <div className="flex items-center gap-1 text-xs font-semibold text-warning bg-warning/10 px-2 py-0.5 rounded-lg">
                   <Clock className="w-3 h-3" />
                   <span>~{bay.timeRemainingMinutes}m left</span>
                 </div>
@@ -75,7 +75,7 @@ export const LiveBayMonitor: React.FC<LiveBayMonitorProps> = ({ bays, onBayActio
                 </>
               ) : (
                 <div className="flex flex-col items-center justify-center py-3 text-center text-muted-foreground/60">
-                  <Sparkles className="w-6 h-6 mb-1 text-emerald-500/40" />
+                  <Sparkles className="w-6 h-6 mb-1 text-success/40" />
                   <p className="text-xs font-medium">Ready for next vehicle</p>
                 </div>
               )}

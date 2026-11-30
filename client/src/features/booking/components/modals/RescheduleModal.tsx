@@ -161,7 +161,7 @@ export default function RescheduleModal({
               </div>
             </div>
 
-            <span className="self-start sm:self-auto px-3 py-1 rounded-full text-[10px] font-black uppercase bg-amber-500/15 text-amber-500 border border-amber-500/30">
+            <span className="self-start sm:self-auto px-3 py-1 rounded-full text-[10px] font-black uppercase bg-warning/15 text-warning border border-warning/30">
               {booking.status}
             </span>
           </div>
@@ -242,9 +242,9 @@ export default function RescheduleModal({
 
                   if (isSelected) {
                     cardStyle =
-                      "border-2 border-emerald-500 bg-emerald-500/10 shadow-lg shadow-emerald-500/10 scale-[1.01] cursor-pointer"
-                    timeStyle = "text-emerald-500 font-bold"
-                    subStyle = "text-emerald-500/90 font-medium"
+                      "border-2 border-success bg-success/10 shadow-lg shadow-success/10 scale-[1.01] cursor-pointer"
+                    timeStyle = "text-success font-bold"
+                    subStyle = "text-success/90 font-medium"
                   } else if (isCurrent) {
                     cardStyle =
                       "border-primary/40 bg-primary/10 opacity-70 cursor-not-allowed pointer-events-none"
@@ -262,9 +262,9 @@ export default function RescheduleModal({
                     subStyle = "text-destructive font-bold"
                   } else if (isLimited) {
                     cardStyle =
-                      "border-amber-500/30 bg-amber-500/5 hover:border-amber-500/60 cursor-pointer shadow-xs"
+                      "border-warning/30 bg-warning/5 hover:border-warning/60 cursor-pointer shadow-xs"
                     timeStyle = "text-foreground font-bold"
-                    subStyle = "text-amber-500 font-bold"
+                    subStyle = "text-warning font-bold"
                   }
 
                   return (
@@ -292,7 +292,7 @@ export default function RescheduleModal({
                       </div>
 
                       {isSelected ? (
-                        <div className="w-5 h-5 rounded-full bg-emerald-500 text-primary-foreground flex items-center justify-center shrink-0">
+                        <div className="w-5 h-5 rounded-full bg-success text-success-foreground flex items-center justify-center shrink-0">
                           <Check size={13} className="stroke-[3]" />
                         </div>
                       ) : isPast ? (
@@ -300,7 +300,7 @@ export default function RescheduleModal({
                       ) : isFull ? (
                         <Ban size={15} className="text-destructive shrink-0" />
                       ) : isLimited ? (
-                        <AlertCircle size={15} className="text-amber-500 shrink-0" />
+                        <AlertCircle size={15} className="text-warning shrink-0" />
                       ) : null}
                     </div>
                   )
@@ -310,16 +310,16 @@ export default function RescheduleModal({
           </div>
 
           {selectedSlot && !isSameAsCurrentSlot && (
-            <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-between gap-3">
+            <div className="p-4 rounded-2xl bg-success/10 border border-success/20 flex items-center justify-between gap-3">
               <div className="space-y-0.5">
-                <span className="text-[10px] font-black uppercase text-emerald-500 tracking-widest block">
+                <span className="text-[10px] font-black uppercase text-success tracking-widest block">
                   NEW TIME WINDOW PREVIEW
                 </span>
                 <p className="text-xs font-bold text-foreground">
                   {formattedDate} • {selectedSlot.timeWindow}
                 </p>
               </div>
-              <span className="text-xs font-bold text-emerald-500">Ready to update</span>
+              <span className="text-xs font-bold text-success">Ready to update</span>
             </div>
           )}
         </div>

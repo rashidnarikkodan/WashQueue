@@ -496,15 +496,15 @@ export default function WalkInComponent() {
 
         <div className="lg:col-span-4 space-y-5 sm:space-y-6 min-w-0">
           <div className="rounded-2xl sm:rounded-3xl bg-card border border-border overflow-hidden text-card-foreground shadow-md">
-            <div className="p-3.5 sm:p-4 bg-emerald-500/10 border-b border-emerald-500/20 flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[11px] sm:text-xs font-extrabold uppercase tracking-widest text-emerald-500 flex items-center gap-2">
+            <div className="p-3.5 sm:p-4 bg-success/10 border-b border-success/20 flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[11px] sm:text-xs font-extrabold uppercase tracking-widest text-success flex items-center gap-2">
                 <Clock className="h-4 w-4 shrink-0" /> LIVE QUEUE AVAILABILITY
               </span>
               <span
                 className={`px-2.5 py-0.5 rounded text-[10px] font-black uppercase shrink-0 ${
                   currentSlot?.status === "FULL"
-                    ? "bg-amber-500 text-slate-950"
-                    : "bg-emerald-500 text-slate-950"
+                    ? "bg-warning text-warning-foreground"
+                    : "bg-success text-success-foreground"
                 }`}
               >
                 {currentSlot?.status === "FULL"
@@ -544,9 +544,9 @@ export default function WalkInComponent() {
                     <span
                       className={`px-2.5 py-1 rounded-lg text-[10px] font-extrabold uppercase tracking-wider shrink-0 ${
                         currentSlot.status === "FULL"
-                          ? "bg-amber-500/20 text-amber-500 border border-amber-500/30"
+                          ? "bg-warning/20 text-warning border border-warning/30"
                           : currentSlot.status === "OPEN"
-                            ? "bg-emerald-500/20 text-emerald-500 border border-emerald-500/30"
+                            ? "bg-success/20 text-success border border-success/30"
                             : "bg-muted text-muted-foreground border border-border"
                       }`}
                     >
@@ -574,7 +574,7 @@ export default function WalkInComponent() {
                     <span className="text-[10px] font-bold text-muted-foreground uppercase block truncate">
                       CAPACITY
                     </span>
-                    <p className="text-lg sm:text-xl font-bold text-emerald-500">
+                    <p className="text-lg sm:text-xl font-bold text-success">
                       {slotCapacity} Slots
                     </p>
                   </div>
@@ -645,7 +645,7 @@ export default function WalkInComponent() {
       {createdBooking && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-card text-card-foreground border border-border rounded-2xl sm:rounded-3xl w-full max-w-md p-5 sm:p-6 space-y-5 sm:space-y-6 text-center shadow-2xl animate-in zoom-in-95">
-            <CheckCircle2 className="h-14 w-14 sm:h-16 sm:w-16 text-emerald-500 mx-auto" />
+            <CheckCircle2 className="h-14 w-14 sm:h-16 sm:w-16 text-success mx-auto" />
 
             <div>
               <h3 className="text-xl sm:text-2xl font-bold text-foreground">

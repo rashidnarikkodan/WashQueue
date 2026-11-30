@@ -100,9 +100,9 @@ export default function FeaturesSection() {
                     Available
                   </span>
                 </div>
-                <div className="flex justify-between items-center px-4 py-3 rounded-xl border border-emerald-500/10 bg-background/40">
+                <div className="flex justify-between items-center px-4 py-3 rounded-xl border border-success/10 bg-background/40">
                   <span className="text-xs font-semibold text-foreground">Bay 2</span>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/10 text-emerald-400">
+                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-success/10 text-success">
                     Reserved
                   </span>
                 </div>

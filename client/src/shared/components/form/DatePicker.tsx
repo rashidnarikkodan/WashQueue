@@ -201,7 +201,7 @@ export default function DatePicker({
             disabled ? "opacity-50 cursor-not-allowed" : "hover:border-primary/60"
           } ${
             error
-              ? "border-red-500/80 focus:ring-2 focus:ring-red-500/20"
+              ? "border-destructive/80 focus:ring-2 focus:ring-destructive/20"
               : isOpen
                 ? "border-primary ring-2 ring-primary/20"
                 : "border-border/80"
@@ -217,7 +217,7 @@ export default function DatePicker({
           {value && !disabled && (
             <div
               onClick={handleClear}
-              className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-slate-800 transition-colors"
+              className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
               title="Clear date"
             >
               <X size={14} />
@@ -312,7 +312,7 @@ export default function DatePicker({
       </div>
 
       {error && (
-        <span className="text-[11px] text-red-400 font-medium pl-1 text-left">{error}</span>
+        <span className="text-[11px] text-destructive font-medium pl-1 text-left">{error}</span>
       )}
     </div>
   )

@@ -25,7 +25,7 @@ export const WalletHeroCard: React.FC<WalletHeroCardProps> = ({
             <WalletIcon className="h-4 w-4" />
             AVAILABLE BALANCE
           </span>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 border border-emerald-500/20 text-emerald-500">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-success/10 border border-success/20 text-success">
             <CheckCircle2 className="h-3.5 w-3.5" />
             Active Wallet
           </span>

@@ -16,30 +16,30 @@ function getStatusLogConfig(status?: string) {
     case "COMPLETED":
       return {
         label: "Completed",
-        badge: "bg-emerald-500/10 text-emerald-400 border-emerald-500/25",
-        dot: "bg-emerald-500 text-black shadow-sm",
+        badge: "bg-success/10 text-success border-success/25",
+        dot: "bg-success text-success-foreground shadow-sm",
         icon: CheckCircle2,
       }
     case "AWAITING_HANDOVER":
     case "SERVICE_COMPLETED":
       return {
         label: "Service Completed",
-        badge: "bg-sky-500/10 text-sky-400 border-sky-500/25",
-        dot: "bg-sky-500 text-white shadow-sm",
+        badge: "bg-info/10 text-info border-info/25",
+        dot: "bg-info text-info-foreground shadow-sm",
         icon: ShieldCheck,
       }
     case "IN_SERVICE":
       return {
         label: "In Service",
-        badge: "bg-blue-500/10 text-blue-400 border-blue-500/25",
-        dot: "bg-blue-500 text-white shadow-sm",
+        badge: "bg-info/10 text-info border-info/25",
+        dot: "bg-info text-info-foreground shadow-sm",
         icon: Sparkles,
       }
     case "CHECKED_IN":
       return {
         label: "Checked In",
-        badge: "bg-cyan-500/10 text-cyan-400 border-cyan-500/25",
-        dot: "bg-cyan-500 text-black shadow-sm",
+        badge: "bg-info/10 text-info border-info/25",
+        dot: "bg-info text-info-foreground shadow-sm",
         icon: QrCode,
       }
     case "CONFIRMED":
@@ -53,15 +53,15 @@ function getStatusLogConfig(status?: string) {
       return {
         label: "Cancelled",
         badge: "bg-destructive/10 text-destructive border-destructive/25",
-        dot: "bg-destructive text-white shadow-sm",
+        dot: "bg-destructive text-destructive-foreground shadow-sm",
         icon: XCircle,
       }
     case "NO_SHOW":
     case "STALLED":
       return {
         label: status === "NO_SHOW" ? "No Show" : "Stalled",
-        badge: "bg-amber-500/10 text-amber-400 border-amber-500/25",
-        dot: "bg-amber-500 text-black shadow-sm",
+        badge: "bg-warning/10 text-warning border-warning/25",
+        dot: "bg-warning text-warning-foreground shadow-sm",
         icon: AlertTriangle,
       }
     default:

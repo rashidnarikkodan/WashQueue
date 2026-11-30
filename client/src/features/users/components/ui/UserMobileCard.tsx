@@ -22,13 +22,13 @@ const getInitials = (name: string) => {
 const getRoleBadgeStyle = (role: RoleType) => {
   switch (role) {
     case ROLE.ADMIN:
-      return "bg-blue-500/10 text-blue-500 border-blue-500/20"
+      return "bg-info/10 text-info border-info/20"
     case ROLE.MANAGER:
-      return "bg-purple-500/10 text-purple-500 border-purple-500/20"
+      return "bg-primary/10 text-primary border-primary/20"
     case ROLE.OWNER:
-      return "bg-amber-500/10 text-amber-500 border-amber-500/20"
+      return "bg-warning/10 text-warning border-warning/20"
     default:
-      return "bg-green-500/10 text-green-500 border-green-500/20"
+      return "bg-success/10 text-success border-success/20"
   }
 }
 
@@ -62,13 +62,13 @@ export const UserMobileCard: React.FC<UserMobileCardProps> = ({ user, onToggleCl
         <span
           className={`shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold border ${
             !user.isBlocked
-              ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/20"
-              : "bg-rose-500/10 text-rose-500 border-rose-500/20"
+              ? "bg-success/10 text-success border-success/20"
+              : "bg-destructive/10 text-destructive border-destructive/20"
           }`}
         >
           <span
             className={`w-1.5 h-1.5 rounded-full ${
-              !user.isBlocked ? "bg-emerald-500" : "bg-rose-500"
+              !user.isBlocked ? "bg-success" : "bg-destructive"
             }`}
           />
           {!user.isBlocked ? "ACTIVE" : "BLOCKED"}

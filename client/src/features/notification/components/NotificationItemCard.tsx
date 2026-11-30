@@ -37,9 +37,9 @@ export const NotificationItemCard = React.memo(function NotificationItemCard({
       case "BOOKING":
         return <Droplets className="h-5 w-5 text-primary" />
       case "QUEUE":
-        return <Activity className="h-5 w-5 text-emerald-500" />
+        return <Activity className="h-5 w-5 text-success" />
       case "SYSTEM":
-        return <Shield className="h-5 w-5 text-red-400" />
+        return <Shield className="h-5 w-5 text-destructive" />
       case "PAYMENT":
         return <Sparkles className="h-5 w-5 text-primary" />
       default:
@@ -53,9 +53,9 @@ export const NotificationItemCard = React.memo(function NotificationItemCard({
       case "PAYMENT":
         return "bg-primary/10"
       case "QUEUE":
-        return "bg-emerald-500/10"
+        return "bg-success/10"
       case "SYSTEM":
-        return "bg-red-500/10"
+        return "bg-destructive/10"
       default:
         return "bg-muted"
     }
@@ -100,8 +100,8 @@ export const NotificationItemCard = React.memo(function NotificationItemCard({
               <h3 className="text-xs sm:text-sm font-bold text-foreground truncate">{n.title}</h3>
               {n.type === "QUEUE" && (
                 <span className="relative flex h-2 w-2 shrink-0">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
                 </span>
               )}
             </div>

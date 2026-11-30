@@ -221,8 +221,8 @@ export default function OTPPage() {
         ) : (
           <div className="w-full max-w-md bg-card/60 backdrop-blur-md border border-border/80 rounded-2xl p-8 space-y-6 text-center shadow-2xl animate-in zoom-in duration-300 z-20">
             <div className="flex justify-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold shadow-inner relative">
-                <span className="absolute inset-0 rounded-full bg-emerald-500/10 animate-ping opacity-75"></span>
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-success/10 text-success border border-success/20 font-bold shadow-inner relative">
+                <span className="absolute inset-0 rounded-full bg-success/10 animate-ping opacity-75"></span>
                 <Check className="h-8 w-8 stroke-3 relative z-10" />
               </div>
             </div>
@@ -238,7 +238,7 @@ export default function OTPPage() {
 
             <button
               onClick={() => navigate("/setup-account")}
-              className="w-full bg-linear-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-foreground font-bold py-3 px-6 rounded-xl transition-all duration-200 cursor-pointer text-sm"
+              className="w-full bg-success hover:bg-success/90 text-success-foreground font-bold py-3 px-6 rounded-xl transition-all duration-200 cursor-pointer text-sm"
             >
               Continue to Role Setup
             </button>

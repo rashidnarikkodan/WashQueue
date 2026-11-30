@@ -134,7 +134,7 @@ function DataTable<T>({
             {data.length === 0 ? (
               <div className="py-10 px-2 text-center text-muted-foreground text-xs font-medium">
                 {errorMsg ? (
-                  <span className="text-rose-400 font-semibold">{errorMsg}</span>
+                  <span className="text-destructive font-semibold">{errorMsg}</span>
                 ) : (
                   emptyMessage || "No results found."
                 )}

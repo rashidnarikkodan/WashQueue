@@ -21,13 +21,13 @@ export const KnowledgeDocStatusBadge: React.FC<KnowledgeDocStatusBadgeProps> = (
       case "PUBLISHED":
         return {
           icon: CheckCircle2,
-          colorClass: "bg-emerald-500/10 text-emerald-500 border-emerald-500/20",
+          colorClass: "bg-success/10 text-success border-success/20",
           label: "Published",
         }
       case "DRAFT":
         return {
           icon: Clock,
-          colorClass: "bg-amber-500/10 text-amber-500 border-amber-500/20",
+          colorClass: "bg-warning/10 text-warning border-warning/20",
           label: "Draft",
         }
       case "ARCHIVED":

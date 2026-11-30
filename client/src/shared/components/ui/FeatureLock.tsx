@@ -20,7 +20,7 @@ export default function FeatureLock({
 
       <div className="absolute inset-0 z-10 flex flex-col items-center justify-center p-4 bg-background/45 backdrop-blur-[6px] rounded-3xl border border-transparent">
         <div className="flex flex-col items-center text-center space-y-2.5">
-          <div className="w-11 h-11 rounded-full bg-slate-900 border border-border flex items-center justify-center text-muted-foreground shadow-xl shadow-black/80 scale-100 transition-all duration-300">
+          <div className="w-11 h-11 rounded-full bg-card border border-border flex items-center justify-center text-muted-foreground shadow-lg scale-100 transition-all duration-300">
             <Lock size={15} className="stroke-[2.5] text-[#ADC6FF]" />
           </div>
           <div className="space-y-0.5">

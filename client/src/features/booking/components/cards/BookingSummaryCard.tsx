@@ -69,8 +69,8 @@ export default function BookingSummaryCard({
             </p>
           </div>
           {station.rating > 0 && (
-            <div className="flex items-center gap-1 text-xs font-bold text-amber-500 bg-amber-500/10 px-2 py-1 rounded-lg">
-              <Star size={12} className="fill-amber-500 text-amber-500" />
+            <div className="flex items-center gap-1 text-xs font-bold text-warning bg-warning/10 px-2 py-1 rounded-lg">
+              <Star size={12} className="fill-warning text-warning" />
               <span>{station.rating.toFixed(1)}</span>
             </div>
           )}
@@ -191,8 +191,8 @@ export default function BookingSummaryCard({
         </div>
       </div>
 
-      <div className="flex items-center gap-2.5 p-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 text-xs">
-        <CheckCircle2 size={16} className="shrink-0 text-emerald-400" />
+      <div className="flex items-center gap-2.5 p-3 rounded-xl border border-success/30 bg-success/10 text-success text-xs">
+        <CheckCircle2 size={16} className="shrink-0 text-success" />
         <span className="text-[11px] leading-tight">
           Your slot will be instantly confirmed after successful payment.
         </span>
@@ -204,7 +204,7 @@ export default function BookingSummaryCard({
         onClick={handleMainCTA}
         className={`w-full py-4 rounded-full font-bold text-base flex items-center justify-center gap-2 shadow-xl transition-all cursor-pointer ${
           canSubmit && !isSubmitting
-            ? "bg-primary hover:from-blue-500 text-slate-950 active:scale-98"
+            ? "bg-primary hover:opacity-90 text-primary-foreground active:scale-98"
             : "bg-muted text-muted-foreground border border-border cursor-not-allowed"
         }`}
       >

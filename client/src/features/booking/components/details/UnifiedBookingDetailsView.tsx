@@ -138,19 +138,19 @@ export default function UnifiedBookingDetailsView({
                   <span
                     className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider ${
                       booking.status === "COMPLETED"
-                        ? "bg-emerald-500/15 text-emerald-500 border border-emerald-500/30"
+                        ? "bg-success/15 text-success border border-success/30"
                         : booking.status === "IN_SERVICE" || booking.status === "CHECKED_IN"
-                          ? "bg-blue-500/15 text-blue-500 border border-blue-500/30 animate-pulse"
+                          ? "bg-info/15 text-info border border-info/30 animate-pulse"
                           : booking.status === "CANCELLED" || booking.status === "NO_SHOW"
                             ? "bg-destructive/15 text-destructive border border-destructive/30"
-                            : "bg-amber-500/15 text-amber-500 border border-amber-500/30"
+                            : "bg-warning/15 text-warning border border-warning/30"
                     }`}
                   >
                     <span className="w-2 h-2 rounded-full bg-current" />
                     <span>{bookingStatusStr}</span>
                   </span>
                   {booking.isWalkIn && (
-                    <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider border bg-amber-500/10 text-amber-500 border-amber-500/25">
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider border bg-warning/10 text-warning border-warning/25">
                       Walk-in
                     </span>
                   )}
@@ -176,7 +176,7 @@ export default function UnifiedBookingDetailsView({
                 <span className="text-2xl sm:text-3xl font-black text-foreground font-sans">
                   ₹{totalPrice.toLocaleString("en-IN")}
                 </span>
-                <div className="text-[10px] text-emerald-500 font-bold uppercase tracking-wider">
+                <div className="text-[10px] text-success font-bold uppercase tracking-wider">
                   ✓ {paymentStatusStr} via {paymentMethodStr}
                 </div>
               </div>
@@ -264,8 +264,8 @@ export default function UnifiedBookingDetailsView({
                   : booking.status === "IN_SERVICE" ||
                       booking.status === "SERVICE_COMPLETED" ||
                       booking.status === "COMPLETED"
-                    ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
-                    : "bg-amber-500/10 text-amber-500 border border-amber-500/20"
+                    ? "bg-success/10 text-success border border-success/20"
+                    : "bg-warning/10 text-warning border border-warning/20"
               }
               actionButton={
                 !isCustomer &&
@@ -319,7 +319,7 @@ export default function UnifiedBookingDetailsView({
                 booking.status === "CANCELLED" || booking.status === "NO_SHOW"
                   ? "bg-muted text-muted-foreground border border-border"
                   : booking.status === "COMPLETED" || booking.status === "SERVICE_COMPLETED"
-                    ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
+                    ? "bg-success/10 text-success border border-success/20"
                     : "bg-muted text-muted-foreground border border-border"
               }
               actionButton={

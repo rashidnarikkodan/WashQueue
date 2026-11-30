@@ -19,7 +19,7 @@ export const TOASTER = {
     error:
       "!border-destructive/40 !border-l-4 !border-l-destructive [&_[data-icon]]:!text-destructive [&_[data-title]]:!text-destructive",
     warning:
-      "!border-amber-500/40 !border-l-4 !border-l-amber-500 [&_[data-icon]]:!text-amber-500 [&_[data-title]]:!text-foreground",
+      "!border-warning/40 !border-l-4 !border-l-warning [&_[data-icon]]:!text-warning [&_[data-title]]:!text-foreground",
     info: "!border-primary/35 !border-l-4 !border-l-primary [&_[data-icon]]:!text-primary [&_[data-title]]:!text-foreground",
   },
 } as const

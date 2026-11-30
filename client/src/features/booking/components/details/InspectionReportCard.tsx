@@ -56,8 +56,8 @@ export const InspectionReportCard: React.FC<InspectionReportCardProps> = ({
           <div
             className={`w-10 h-10 rounded-2xl flex items-center justify-center border shrink-0 ${
               isPre
-                ? "bg-blue-500/10 text-blue-400 border-blue-500/20"
-                : "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+                ? "bg-info/10 text-info border-info/20"
+                : "bg-success/10 text-success border-success/20"
             }`}
           >
             <ShieldCheck size={20} />
@@ -139,14 +139,14 @@ export const InspectionReportCard: React.FC<InspectionReportCardProps> = ({
                       key={idx}
                       className={`flex items-start gap-2.5 p-3 rounded-xl border text-xs ${
                         passed
-                          ? "bg-emerald-500/5 border-emerald-500/20 text-foreground"
-                          : "bg-amber-500/5 border-amber-500/20 text-foreground"
+                          ? "bg-success/5 border-success/20 text-foreground"
+                          : "bg-warning/5 border-warning/20 text-foreground"
                       }`}
                     >
                       {passed ? (
-                        <CheckCircle2 size={16} className="text-emerald-500 shrink-0 mt-0.5" />
+                        <CheckCircle2 size={16} className="text-success shrink-0 mt-0.5" />
                       ) : (
-                        <XCircle size={16} className="text-amber-500 shrink-0 mt-0.5" />
+                        <XCircle size={16} className="text-warning shrink-0 mt-0.5" />
                       )}
                       <div className="min-w-0">
                         <p className="font-bold">{label}</p>

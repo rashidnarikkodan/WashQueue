@@ -146,7 +146,7 @@ export default function AcceptInvitationPage() {
   if (isAccepted) {
     return renderLayout(
       <div className="space-y-6 text-center animate-in fade-in slide-in-from-bottom-4 duration-300">
-        <div className="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 flex items-center justify-center mx-auto">
+        <div className="w-16 h-16 rounded-full bg-success/10 border border-success/20 text-success flex items-center justify-center mx-auto">
           <CheckCircle2 className="w-8 h-8" />
         </div>
         <div className="space-y-2">

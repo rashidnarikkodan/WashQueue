@@ -276,7 +276,7 @@ export default function BookingManagementPage({ role = ROLE.MANAGER }: BookingMa
       </div>
 
       {error && (
-        <div className="p-3 sm:p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs sm:text-sm font-semibold flex items-center justify-between">
+        <div className="p-3 sm:p-4 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs sm:text-sm font-semibold flex items-center justify-between">
           <span>{error}</span>
           <button onClick={handleRefresh} className="underline hover:opacity-80 text-xs">
             Retry

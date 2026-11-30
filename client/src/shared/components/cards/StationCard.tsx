@@ -15,7 +15,6 @@ export interface StationCardProps {
   baysCount: number
   operatingHours?: string
   services?: string[]
-  categories?: string[]
   distanceKm?: number
   startingPrice?: number
   halfWashPrice?: number
@@ -35,39 +34,39 @@ const STATUS_CONFIG: Record<
   { bg: string; dot: string; text: string; label: string }
 > = {
   [STATION_STATUS.ACTIVE]: {
-    bg: "bg-emerald-600/50 border-emerald-600/30",
-    dot: "bg-emerald-400",
-    text: "text-emerald-400",
+    bg: "bg-card/85 border-success/30",
+    dot: "bg-success",
+    text: "text-success",
     label: "Active",
   },
   [STATION_STATUS.INACTIVE]: {
-    bg: "bg-muted/80 border-border",
+    bg: "bg-muted/85 border-border",
     dot: "bg-muted-foreground",
     text: "text-muted-foreground",
     label: "Inactive",
   },
   [STATION_STATUS.DRAFT]: {
-    bg: "bg-blue-600/50 border-blue-500/30",
-    dot: "bg-blue-400",
-    text: "text-blue-400",
+    bg: "bg-card/85 border-info/30",
+    dot: "bg-info",
+    text: "text-info",
     label: "Draft",
   },
   [STATION_STATUS.PENDING_REVIEW]: {
-    bg: "bg-amber-500/20 border-amber-500/30",
-    dot: "bg-amber-400",
-    text: "text-amber-300",
+    bg: "bg-card/85 border-warning/30",
+    dot: "bg-warning",
+    text: "text-warning",
     label: "Pending Review",
   },
   [STATION_STATUS.SUSPENDED]: {
-    bg: "bg-orange-500/20 border-orange-500/30",
-    dot: "bg-orange-400",
-    text: "text-orange-300",
+    bg: "bg-card/85 border-warning/30",
+    dot: "bg-warning",
+    text: "text-warning",
     label: "Suspended",
   },
   [STATION_STATUS.REJECTED]: {
-    bg: "bg-red-500/20 border-red-500/30",
-    dot: "bg-red-400",
-    text: "text-red-300",
+    bg: "bg-card/85 border-destructive/30",
+    dot: "bg-destructive",
+    text: "text-destructive",
     label: "Rejected",
   },
 }
@@ -83,7 +82,6 @@ const StationCard: React.FC<StationCardProps> = ({
   queueCount,
   baysCount,
   services = [],
-  categories = ["Car", "Bike", "SUV"],
   distanceKm,
   halfWashPrice,
   fullWashPrice,
@@ -136,17 +134,18 @@ const StationCard: React.FC<StationCardProps> = ({
       case STATION_STATUS.REJECTED:
         return {
           label: "Edit & Retry Application",
-          className: "bg-red-500 hover:bg-red-600 text-white font-semibold shadow-red-500/20",
+          className:
+            "bg-destructive hover:bg-destructive/90 text-destructive-foreground font-semibold shadow-destructive/20",
         }
       case STATION_STATUS.DRAFT:
         return {
           label: "Continue Setup",
-          className: "bg-blue-600 hover:bg-blue-500 text-white font-semibold shadow-blue-500/20",
+          className: "bg-info hover:bg-info/90 text-info-foreground font-semibold shadow-info/20",
         }
       case STATION_STATUS.PENDING_REVIEW:
         return {
           label: "Pending Admin Review",
-          className: "bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold",
+          className: "bg-warning hover:bg-warning/90 text-warning-foreground font-semibold",
         }
       default:
         return {
@@ -159,8 +158,6 @@ const StationCard: React.FC<StationCardProps> = ({
   const actionBtn = getActionButtonConfig()
   const servicesText =
     services.length > 0 ? services.slice(0, 3).join(" • ") : "Exterior • Interior • Polish"
-  const categoriesText =
-    categories.length > 0 ? categories.slice(0, 3).join(" • ") : "Car • Bike • SUV"
 
   return (
     <div
@@ -203,13 +200,13 @@ const StationCard: React.FC<StationCardProps> = ({
             disabled={isTogglingFavorite}
             className={`absolute top-2 sm:top-3.5 right-2 sm:right-3.5 flex items-center justify-center w-7 h-7 sm:w-9 sm:h-9 rounded-full border backdrop-blur-md transition-all duration-200 z-10 disabled:opacity-60 disabled:cursor-not-allowed ${
               favorite
-                ? "bg-rose-500/20 border-rose-500/40 text-rose-500"
-                : "bg-card/70 border-border text-muted-foreground hover:text-foreground hover:bg-card"
+                ? "bg-primary/50 border-primary/40 text-primary"
+                : "bg-card/40 border-border text-muted-foreground hover:text-foreground hover:bg-card"
             }`}
             aria-label="Toggle Favorite"
           >
             <Heart
-              className={`w-3 h-3 sm:w-4 sm:h-4 ${favorite ? "fill-rose-500 text-rose-500" : ""}`}
+              className={`w-3 h-3 sm:w-4 sm:h-4 ${favorite ? "fill-primary text-primary" : ""}`}
             />
           </button>
         )}
@@ -220,8 +217,8 @@ const StationCard: React.FC<StationCardProps> = ({
           <h3 className="text-foreground text-xs sm:text-lg font-bold leading-snug line-clamp-1 group-hover:text-primary transition-colors">
             {name}
           </h3>
-          <div className="flex items-center gap-0.5 sm:gap-1 shrink-0 bg-warning/10 border border-amber-500/20 px-1.5 sm:px-2 py-0.5 rounded-md sm:rounded-lg">
-            <Star className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-amber-500 text-warning" />
+          <div className="flex items-center gap-0.5 sm:gap-1 shrink-0 bg-warning/10 border border-warning/20 px-1.5 sm:px-2 py-0.5 rounded-md sm:rounded-lg">
+            <Star className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-warning text-warning" />
             <span className="text-warning text-[10px] sm:text-xs font-bold">
               {rating.toFixed(1)}
             </span>
@@ -235,7 +232,7 @@ const StationCard: React.FC<StationCardProps> = ({
           <MapPin className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-muted-foreground shrink-0" />
           <span className="line-clamp-1">
             {address}
-            {distanceKm !== undefined ? ` • ${distanceKm.toFixed(1)} km` : ""}
+            {` • ${(distanceKm || 0.0).toFixed(1)} km`}
           </span>
         </div>
 
@@ -245,7 +242,7 @@ const StationCard: React.FC<StationCardProps> = ({
               <span className="text-[9px] sm:text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground">
                 Half
               </span>
-              <span className="text-xs sm:text-lg font-black text-blue-400">
+              <span className="text-xs sm:text-lg font-black text-info">
                 ${halfWashPrice ?? "—"}
               </span>
             </div>
@@ -256,7 +253,7 @@ const StationCard: React.FC<StationCardProps> = ({
               <span className="text-[9px] sm:text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground">
                 Full
               </span>
-              <span className="text-xs sm:text-lg font-black text-emerald-400">
+              <span className="text-xs sm:text-lg font-black text-success">
                 ${fullWashPrice ?? "—"}
               </span>
             </div>
@@ -265,7 +262,7 @@ const StationCard: React.FC<StationCardProps> = ({
 
         <div className="flex items-center justify-between text-[10px] sm:text-xs py-0.5">
           <div className="flex items-center gap-1">
-            <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
+            <div className="w-1.5 h-1.5 rounded-full bg-success shrink-0" />
             <span className="text-foreground font-semibold text-[10px] sm:text-xs truncate">
               {baysCount > 0 ? `${baysCount} Bays` : "Bays N/A"}
             </span>
@@ -279,9 +276,6 @@ const StationCard: React.FC<StationCardProps> = ({
 
         <div className="flex flex-col gap-0.5 text-[10px] sm:text-xs text-muted-foreground">
           <p className="line-clamp-1 font-medium text-muted-foreground/90">{servicesText}</p>
-          <p className="line-clamp-1 text-[9px] sm:text-[11px] text-muted-foreground/75 hidden sm:block">
-            {categoriesText}
-          </p>
         </div>
 
         <div className="flex flex-col gap-1 sm:gap-2 mt-auto pt-1">

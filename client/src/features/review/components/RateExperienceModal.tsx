@@ -12,31 +12,31 @@ const RATING_SENTIMENTS = [
     stars: 1,
     label: "Poor",
     desc: "We're sorry to hear that",
-    color: "text-rose-600 dark:text-rose-400",
+    color: "text-destructive",
   },
   {
     stars: 2,
     label: "Fair",
     desc: "Could have been better",
-    color: "text-amber-600 dark:text-amber-400",
+    color: "text-warning",
   },
   {
     stars: 3,
     label: "Good",
     desc: "Satisfactory service",
-    color: "text-sky-600 dark:text-sky-400",
+    color: "text-info",
   },
   {
     stars: 4,
     label: "Very Good",
     desc: "Great experience!",
-    color: "text-blue-600 dark:text-blue-400",
+    color: "text-info",
   },
   {
     stars: 5,
     label: "Excellent",
     desc: "Outstanding wash & service!",
-    color: "text-emerald-600 dark:text-emerald-400",
+    color: "text-success",
   },
 ]
 
@@ -152,7 +152,7 @@ function RateExperienceForm({
             <h2 className="text-2xl font-black text-foreground tracking-tight">
               {existingReview ? "Update Your Review" : "Rate Your Experience"}
             </h2>
-            <Sparkles size={20} className="text-amber-500 fill-amber-500" />
+            <Sparkles size={20} className="text-warning fill-warning" />
           </div>
           <p className="text-xs sm:text-sm text-muted-foreground">
             {existingReview ? (
@@ -161,9 +161,9 @@ function RateExperienceForm({
                 <span
                   className={
                     remainingEdits === 0
-                      ? "text-rose-600 dark:text-rose-400 font-bold"
+                      ? "text-destructive font-bold"
                       : remainingEdits === 1
-                        ? "text-amber-600 dark:text-amber-400 font-bold"
+                        ? "text-warning font-bold"
                         : "text-primary font-bold"
                   }
                 >
@@ -180,7 +180,7 @@ function RateExperienceForm({
         {existingReview && (
           <div>
             {remainingEdits === 2 && (
-              <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 text-xs">
+              <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-info/10 border border-info/20 text-info text-xs">
                 <Info size={15} className="shrink-0" />
                 <span>
                   Reviews can be edited up to 2 times. You have <strong>2 edits left</strong>.
@@ -188,7 +188,7 @@ function RateExperienceForm({
               </div>
             )}
             {remainingEdits === 1 && (
-              <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-xs">
+              <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-warning/10 border border-warning/20 text-warning text-xs">
                 <AlertCircle size={15} className="shrink-0" />
                 <span>
                   <strong>1 edit left:</strong> Submitting this will be your final edit for this
@@ -197,7 +197,7 @@ function RateExperienceForm({
               </div>
             )}
             {remainingEdits === 0 && (
-              <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs">
+              <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-destructive/10 border border-destructive/20 text-destructive text-xs">
                 <AlertCircle size={15} className="shrink-0" />
                 <span>
                   <strong>Edit limit reached (0 left):</strong> You have reached the maximum of 2
@@ -236,7 +236,7 @@ function RateExperienceForm({
             </div>
           </div>
 
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-success/10 text-success border border-success/20 shrink-0">
             <CheckCircle2 size={11} />
             Completed
           </span>
@@ -263,8 +263,8 @@ function RateExperienceForm({
                     size={36}
                     className={`transition-all duration-200 ${
                       isFilled
-                        ? "fill-amber-400 text-amber-400 drop-shadow-[0_2px_8px_rgba(251,191,36,0.45)]"
-                        : "text-muted-foreground/30 fill-transparent hover:text-amber-400/50"
+                        ? "fill-warning text-warning"
+                        : "text-muted-foreground/30 fill-transparent hover:text-warning/50"
                     }`}
                   />
                 </button>
