@@ -8,6 +8,7 @@ import { useShallow } from "zustand/react/shallow"
 import { useAuthStore } from "../../features/auth/store/auth.store"
 import Loading from "../../shared/components/ui/Loading"
 import Banner from "../../shared/components/ui/Banner"
+import { WashQueueLogo } from "../../shared/components/ui/WashQueueLogo"
 
 const OwnerLayout = () => {
   const { isAuthenticated, user, isLoading, setActiveViewMode } = useAuthStore(
@@ -73,6 +74,7 @@ const OwnerLayout = () => {
             onClick={() => setActiveViewMode(VIEW_MODE.CUSTOMER)}
             className="flex items-center gap-2 group cursor-pointer"
           >
+            <WashQueueLogo className="h-8 w-8 group-hover:scale-105" />
             <span
               className={`text-xl font-bold italic tracking-tight transition-colors duration-300 text-primary`}
             >

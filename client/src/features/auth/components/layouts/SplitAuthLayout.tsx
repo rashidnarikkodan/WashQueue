@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { Droplets } from "lucide-react"
+import { WashQueueLogo } from "@/shared/components/ui/WashQueueLogo"
 
 interface SplitAuthLayoutProps {
   side: "left" | "right"
@@ -39,10 +39,8 @@ export default function SplitAuthLayout({
       <div className="absolute right-[-50px] top-[-50px] h-[300px] w-[300px] rounded-full bg-primary-foreground/10 filter blur-3xl"></div>
 
       {showLogo ? (
-        <div className="flex items-center gap-2 z-10">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary-foreground text-primary font-bold shadow-lg">
-            <Droplets className="h-5 w-5" />
-          </div>
+        <div className="flex items-center gap-2.5 z-10">
+          <WashQueueLogo className="h-9 w-9 text-primary-foreground" />
           <span className="text-2xl font-bold italic tracking-tight">WashQueue</span>
         </div>
       ) : (

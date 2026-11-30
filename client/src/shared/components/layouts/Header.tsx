@@ -5,6 +5,7 @@ import ProfileDropdown from "../header/ProfileDropdown"
 import { useAuthStore } from "../../../features/auth/store/auth.store"
 import { APP_ROUTES } from "../../constants/appRoutes.const"
 import ThemeToggle from "../header/ThemeToggle"
+import { WashQueueLogo } from "../ui/WashQueueLogo"
 
 export default function Header({ role }: { role?: string }) {
   const location = useLocation()
@@ -52,6 +53,7 @@ export default function Header({ role }: { role?: string }) {
       <div className="mx-auto w-full px-3 sm:px-5 py-2 sm:py-2.5 flex items-center justify-between">
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <Link to="/" className="flex items-center gap-1.5 sm:gap-2 group">
+            <WashQueueLogo className="h-7 w-7 sm:h-8 sm:w-8 group-hover:scale-105" />
             <span className="text-lg sm:text-xl font-bold italic tracking-tight text-primary">
               WashQueue
             </span>
