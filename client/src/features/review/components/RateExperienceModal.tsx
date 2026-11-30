@@ -118,8 +118,8 @@ function RateExperienceForm({
       }
 
       onClose()
-    } catch {
-      // Handled by handleApiError
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to submit review")
     } finally {
       setIsSubmitting(false)
     }

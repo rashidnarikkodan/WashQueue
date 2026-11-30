@@ -6,6 +6,7 @@ import { useAuthStore } from "./features/auth/store/auth.store"
 import { useEffect } from "react"
 import { authApi } from "./shared/apis/auth.api"
 import { TOASTER } from "./shared/constants/toaster.const"
+import { RateExperienceModal } from "./features/review/components/RateExperienceModal"
 
 function App() {
   useEffect(() => {
@@ -22,6 +23,7 @@ function App() {
   return (
     <ThemeProvider>
       <RouterProvider router={router} />
+      <RateExperienceModal />
       <Toaster
         position={TOASTER.POSITION}
         theme={TOASTER.THEME}

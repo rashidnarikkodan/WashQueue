@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Link } from "react-router-dom"
 import {
   Star,
@@ -14,6 +14,8 @@ import {
 import { toast } from "sonner"
 import type { BookingResponse } from "@/shared/apis/booking.api"
 import { bookingApi } from "@/shared/apis/booking.api"
+import { reviewApi } from "@/shared/apis/review.api"
+import type { ReviewDto } from "@/shared/types/review.types"
 import { useReviewModalStore } from "@/features/review/store/review-modal.store"
 import CreateIssueModal from "@/features/issue/components/CreateIssueModal"
 import { getServiceDisplayName, getVehicleDisplayName } from "../../../utils/booking-display.utils"
@@ -33,7 +35,29 @@ export function CustomerActionHeaderButtons({
 }: CustomerBookingActionsProps) {
   const [isDownloading, setIsDownloading] = useState(false)
   const [nowMs] = useState(() => Date.now())
+  const [existingReview, setExistingReview] = useState<ReviewDto | null>(null)
+  const [loadedBookingId, setLoadedBookingId] = useState<string | null>(null)
   const openReviewModal = useReviewModalStore((state) => state.openReviewModal)
+  const isLoadingReview = booking.status === "COMPLETED" && loadedBookingId !== booking.id
+
+  useEffect(() => {
+    if (booking.status !== "COMPLETED") return
+    let active = true
+    reviewApi
+      .getByBooking(booking.id)
+      .then((res) => {
+        if (active) setExistingReview(res || null)
+      })
+      .catch(() => {
+        if (active) setExistingReview(null)
+      })
+      .finally(() => {
+        if (active) setLoadedBookingId(booking.id)
+      })
+    return () => {
+      active = false
+    }
+  }, [booking.id, booking.status])
 
   const handleDownloadInvoice = async () => {
     try {
@@ -64,25 +88,38 @@ export function CustomerActionHeaderButtons({
   return (
     <div className="flex flex-wrap items-center justify-between gap-4 pt-6 border-t border-border">
       <div className="flex flex-wrap items-center gap-3">
-        {booking.status === "COMPLETED" && (
+        {booking.status === "COMPLETED" && !isLoadingReview && !existingReview && (
           <button
             type="button"
             onClick={() => {
-              openReviewModal({
-                bookingId: booking.id,
-                stationId: booking.stationId,
-                stationName,
-                stationImage: booking.stationDetails?.images?.[0]?.url,
-                serviceType: serviceName,
-                dateTime: `${formattedDates.dateStr} • ${formattedDates.timeStr}`,
-                bookingNumber: booking.bookingNumber,
-              })
+              openReviewModal(
+                {
+                  bookingId: booking.id,
+                  stationId: booking.stationId,
+                  stationName,
+                  stationImage: booking.stationDetails?.images?.[0]?.url,
+                  serviceType: serviceName,
+                  dateTime: `${formattedDates.dateStr} • ${formattedDates.timeStr}`,
+                  bookingNumber: booking.bookingNumber,
+                },
+                null,
+                (savedReview) => {
+                  setExistingReview(savedReview)
+                }
+              )
             }}
             className="px-5 py-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-500 hover:bg-amber-500/20 text-xs font-bold transition-all cursor-pointer flex items-center gap-2 shadow-xs"
           >
             <Star size={15} className="fill-amber-400 text-amber-400" />
             <span>Rate Experience</span>
           </button>
+        )}
+
+        {booking.status === "COMPLETED" && existingReview && (
+          <span className="px-4 py-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-500 text-xs font-bold flex items-center gap-1.5">
+            <Star size={14} className="fill-emerald-400 text-emerald-400" />
+            <span>Reviewed ({existingReview.rating}/5)</span>
+          </span>
         )}
 
         {(booking.status === "CONFIRMED" || booking.status === "PENDING") && (
