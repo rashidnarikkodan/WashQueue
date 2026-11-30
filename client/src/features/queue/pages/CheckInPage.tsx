@@ -37,12 +37,12 @@ export default function CheckInPage({ defaultTab = "CHECK_IN" }: CheckInPageProp
   ]
 
   return (
-    <div className="min-h-screen bg-background text-foreground p-4 sm:p-6 lg:p-10 space-y-8 max-w-[1600px] mx-auto">
-      <div className="space-y-2 border-b border-border pb-6">
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight">
+    <div className="w-full max-w-[1600px] mx-auto px-1 sm:px-4 md:px-6 pt-2 pb-12 sm:pb-16 space-y-5 sm:space-y-6 min-w-0">
+      <div className="space-y-1.5 sm:space-y-2 border-b border-border pb-4 sm:pb-6">
+        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-foreground tracking-tight">
           Customer Arrival Desk
         </h1>
-        <p className="text-sm sm:text-base text-muted-foreground font-medium">
+        <p className="text-xs sm:text-base text-muted-foreground font-medium">
           Manage customer arrivals, booking check-ins, and walk-in bookings.
         </p>
       </div>

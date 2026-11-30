@@ -197,77 +197,77 @@ export default function ManagerPreInspectionPage() {
       .toUpperCase() || "CU"
 
   return (
-    <div className="min-h-screen bg-background text-foreground p-4 sm:p-6 lg:p-10 space-y-8 max-w-[1600px] mx-auto">
-      <div className="space-y-2 border-b border-border pb-6">
-        <h1 className="text-4xl sm:text-5xl font-extrabold text-foreground tracking-tight">
+    <div className="w-full max-w-[1600px] mx-auto px-1 sm:px-4 md:px-6 pt-2 pb-12 sm:pb-16 space-y-5 sm:space-y-6 min-w-0">
+      <div className="space-y-1.5 sm:space-y-2 border-b border-border pb-4 sm:pb-6">
+        <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-foreground tracking-tight">
           Customer Check-in & Pre-Inspection
         </h1>
-        <p className="text-base text-muted-foreground font-medium max-w-2xl">
+        <p className="text-xs sm:text-base text-muted-foreground font-medium max-w-2xl">
           Capture 4-angle vehicle condition photos on the spot before starting wash service.
         </p>
       </div>
 
-      <div className="space-y-8">
-        <div className="rounded-3xl bg-card border border-border p-6 sm:p-8 space-y-6 text-card-foreground shadow-md">
-          <div className="flex items-center justify-between border-b border-border pb-4">
-            <div className="flex items-center gap-3">
-              <ShieldCheck className="h-6 w-6 text-primary" />
-              <h2 className="text-2xl font-bold text-foreground tracking-tight">
+      <div className="space-y-5 sm:space-y-8">
+        <div className="min-w-0 rounded-2xl sm:rounded-3xl bg-card border border-border p-4 sm:p-6 lg:p-8 space-y-5 sm:space-y-6 text-card-foreground shadow-md">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3.5 sm:pb-4">
+            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+              <ShieldCheck className="h-5 w-5 sm:h-6 sm:w-6 text-primary shrink-0" />
+              <h2 className="text-lg sm:text-2xl font-bold text-foreground tracking-tight truncate">
                 Check-In Verification
               </h2>
             </div>
-            <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-primary/10 text-primary border border-primary/20 uppercase tracking-widest">
+            <span className="px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-extrabold bg-primary/10 text-primary border border-primary/20 uppercase tracking-widest whitespace-nowrap shrink-0">
               PHASE 01
             </span>
           </div>
 
-          <div className="p-5 rounded-2xl border border-emerald-500/20 bg-emerald-500/10 flex items-center gap-4">
-            <div className="h-11 w-11 rounded-full bg-emerald-500/20 text-emerald-500 flex items-center justify-center flex-shrink-0">
-              <CheckCircle2 className="h-6 w-6" />
+          <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-emerald-500/20 bg-emerald-500/10 flex items-start sm:items-center gap-3 sm:gap-4 min-w-0">
+            <div className="h-10 w-10 sm:h-11 sm:w-11 rounded-full bg-emerald-500/20 text-emerald-500 flex items-center justify-center shrink-0">
+              <CheckCircle2 className="h-5 w-5 sm:h-6 sm:w-6" />
             </div>
-            <div>
-              <h3 className="text-base font-bold text-emerald-500">Check-In Active</h3>
-              <p className="text-xs text-emerald-500/80 font-medium">
+            <div className="min-w-0">
+              <h3 className="text-sm sm:text-base font-bold text-emerald-500">Check-In Active</h3>
+              <p className="text-xs text-emerald-500/80 font-medium break-words">
                 Ticket #{booking?.bookingNumber || "WQ-..."} verified for station queue.
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-            <div className="p-6 rounded-2xl border border-border bg-muted/50 flex items-center justify-between gap-4">
-              <div className="flex items-center gap-4">
-                <div className="h-16 w-16 rounded-2xl bg-primary/10 text-primary font-black text-2xl flex items-center justify-center">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 items-start">
+            <div className="min-w-0 p-4 sm:p-6 rounded-xl sm:rounded-2xl border border-border bg-muted/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+              <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                <div className="h-12 w-12 sm:h-16 sm:w-16 shrink-0 rounded-xl sm:rounded-2xl bg-primary/10 text-primary font-black text-lg sm:text-2xl flex items-center justify-center">
                   {initials}
                 </div>
-                <div>
-                  <h3 className="text-xl font-bold text-foreground flex items-center gap-2">
-                    {customerName}
-                    <ShieldCheck className="h-4 w-4 text-primary" />
+                <div className="min-w-0">
+                  <h3 className="text-base sm:text-xl font-bold text-foreground flex items-center gap-1.5 sm:gap-2">
+                    <span className="truncate">{customerName}</span>
+                    <ShieldCheck className="h-4 w-4 text-primary shrink-0" />
                   </h3>
-                  <p className="text-sm text-muted-foreground">{phone}</p>
+                  <p className="text-xs sm:text-sm text-muted-foreground truncate">{phone}</p>
                 </div>
               </div>
 
               <button
                 type="button"
                 onClick={() => toast.info("Viewing customer details")}
-                className="px-4 py-2 rounded-xl bg-muted hover:bg-muted/80 text-foreground font-semibold text-xs transition-colors border border-border cursor-pointer"
+                className="self-start sm:self-auto shrink-0 whitespace-nowrap px-3.5 sm:px-4 py-2 rounded-xl bg-muted hover:bg-muted/80 text-foreground font-semibold text-xs transition-colors border border-border cursor-pointer"
               >
                 Verified Customer
               </button>
             </div>
 
-            <div className="grid grid-cols-3 gap-4 p-5 rounded-2xl bg-muted/40 border border-border text-xs">
-              <div>
+            <div className="min-w-0 grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 p-4 sm:p-5 rounded-xl sm:rounded-2xl bg-muted/40 border border-border text-xs">
+              <div className="col-span-2 sm:col-span-1 min-w-0">
                 <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block">
                   BOOKING ID
                 </span>
-                <span className="font-bold text-foreground text-sm">
+                <span className="font-bold text-foreground text-sm break-all sm:break-normal">
                   {booking?.bookingNumber || "N/A"}
                 </span>
               </div>
 
-              <div>
+              <div className="min-w-0">
                 <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block">
                   SERVICE TYPE
                 </span>
@@ -276,11 +276,11 @@ export default function ManagerPreInspectionPage() {
                 </span>
               </div>
 
-              <div>
+              <div className="min-w-0">
                 <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block">
                   VEHICLE PLATE
                 </span>
-                <span className="font-bold text-primary text-sm font-mono">
+                <span className="font-bold text-primary text-sm font-mono break-all">
                   {registrationNumber}
                 </span>
               </div>
@@ -288,12 +288,12 @@ export default function ManagerPreInspectionPage() {
           </div>
         </div>
 
-        <div className="rounded-3xl bg-card border border-border p-6 sm:p-8 space-y-8 text-card-foreground shadow-md">
-          <div className="flex items-center justify-between border-b border-border pb-4">
-            <div className="flex items-center gap-3">
-              <Camera className="h-6 w-6 text-primary" />
-              <div>
-                <h2 className="text-2xl font-bold text-foreground tracking-tight">
+        <div className="min-w-0 rounded-2xl sm:rounded-3xl bg-card border border-border p-4 sm:p-6 lg:p-8 space-y-5 sm:space-y-8 text-card-foreground shadow-md">
+          <div className="flex flex-wrap items-start sm:items-center justify-between gap-2 border-b border-border pb-3.5 sm:pb-4">
+            <div className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+              <Camera className="h-5 w-5 sm:h-6 sm:w-6 text-primary shrink-0 mt-0.5 sm:mt-0" />
+              <div className="min-w-0">
+                <h2 className="text-lg sm:text-2xl font-bold text-foreground tracking-tight">
                   Spot Photo Capture (4 Angles)
                 </h2>
                 <p className="text-xs text-muted-foreground">
@@ -301,12 +301,12 @@ export default function ManagerPreInspectionPage() {
                 </p>
               </div>
             </div>
-            <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-primary/10 text-primary border border-primary/20 uppercase tracking-widest">
+            <span className="px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-extrabold bg-primary/10 text-primary border border-primary/20 uppercase tracking-widest whitespace-nowrap shrink-0">
               PHASE 02
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
             {PHOTO_SLOTS.map((slot) => {
               const photoUrl = capturedPhotos[slot.key]
               return (
@@ -419,9 +419,9 @@ export default function ManagerPreInspectionPage() {
             />
           </div>
 
-          <div className="pt-2 flex flex-col items-end gap-2">
+          <div className="pt-2 flex flex-col items-stretch sm:items-end gap-2">
             {!allPhotosCaptured && (
-              <p className="text-xs font-semibold text-amber-500">
+              <p className="text-xs font-semibold text-amber-500 text-left sm:text-right">
                 {missingPhotoSlots.length} angle photo{missingPhotoSlots.length > 1 ? "s" : ""}{" "}
                 still needed: {missingPhotoSlots.map((s) => s.title).join(", ")}
               </p>
@@ -429,12 +429,12 @@ export default function ManagerPreInspectionPage() {
             <button
               onClick={handleSaveInspection}
               disabled={isSubmitting || !allPhotosCaptured}
-              className="px-8 py-4 rounded-2xl bg-primary text-primary-foreground font-extrabold text-sm hover:opacity-90 disabled:opacity-50 transition-all shadow-md cursor-pointer flex items-center gap-2"
+              className="w-full sm:w-auto px-6 sm:px-8 py-3.5 sm:py-4 rounded-xl sm:rounded-2xl bg-primary text-primary-foreground font-extrabold text-sm hover:opacity-90 disabled:opacity-50 transition-all shadow-md cursor-pointer flex items-center justify-center gap-2"
             >
               <span>
                 {isSubmitting ? "Saving Inspection..." : "Save Inspection & Check-In Vehicle"}
               </span>
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-4 w-4 shrink-0" />
             </button>
           </div>
         </div>
