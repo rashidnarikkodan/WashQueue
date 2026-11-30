@@ -13,7 +13,7 @@ import {
 import { toast } from "sonner"
 import { bookingApi } from "@/shared/apis/booking.api"
 import type { BookingResponse } from "@/shared/apis/booking.api"
-import { PhotoCaptureCamera } from "@/features/queue/components/ui/PhotoCaptureCamera"
+import { Camera as CameraView } from "@/shared/components/ui/Camera"
 import { useQueueBasePath } from "@/features/queue/hooks/useQueueBasePath"
 import { inspectionImagesUpload } from "@/shared/utils/inspectionImagesUpload"
 
@@ -221,13 +221,13 @@ export default function ManagerPreInspectionPage() {
             </span>
           </div>
 
-          <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-emerald-500/20 bg-emerald-500/10 flex items-start sm:items-center gap-3 sm:gap-4 min-w-0">
-            <div className="h-10 w-10 sm:h-11 sm:w-11 rounded-full bg-emerald-500/20 text-emerald-500 flex items-center justify-center shrink-0">
+          <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-success/20 bg-success/10 flex items-start sm:items-center gap-3 sm:gap-4 min-w-0">
+            <div className="h-10 w-10 sm:h-11 sm:w-11 rounded-full bg-success/20 text-success flex items-center justify-center shrink-0">
               <CheckCircle2 className="h-5 w-5 sm:h-6 sm:w-6" />
             </div>
             <div className="min-w-0">
-              <h3 className="text-sm sm:text-base font-bold text-emerald-500">Check-In Active</h3>
-              <p className="text-xs text-emerald-500/80 font-medium break-words">
+              <h3 className="text-sm sm:text-base font-bold text-success">Check-In Active</h3>
+              <p className="text-xs text-success/80 font-medium break-words">
                 Ticket #{booking?.bookingNumber || "WQ-..."} verified for station queue.
               </p>
             </div>
@@ -314,7 +314,7 @@ export default function ManagerPreInspectionPage() {
                   <div className="flex items-center justify-between text-xs font-bold text-foreground">
                     <span>{slot.title}</span>
                     {photoUrl && (
-                      <span className="text-[10px] text-emerald-500 flex items-center gap-1">
+                      <span className="text-[10px] text-success flex items-center gap-1">
                         <CheckCircle2 className="h-3 w-3" /> CAPTURED
                       </span>
                     )}
@@ -324,7 +324,7 @@ export default function ManagerPreInspectionPage() {
                     onClick={() => !photoUrl && triggerCamera(slot.key)}
                     className={`relative rounded-2xl overflow-hidden border-2 transition-all aspect-[4/3] flex flex-col items-center justify-center p-4 text-center ${
                       photoUrl
-                        ? "border-emerald-500/50 bg-black shadow-md"
+                        ? "border-success/50 bg-black shadow-md"
                         : "border-dashed border-border bg-muted/40 hover:border-primary hover:bg-muted/70 cursor-pointer"
                     }`}
                   >
@@ -367,7 +367,7 @@ export default function ManagerPreInspectionPage() {
                               e.stopPropagation()
                               handleRemovePhoto(slot.key)
                             }}
-                            className="p-2 rounded-xl bg-rose-500/80 hover:bg-rose-600 text-white font-bold text-xs backdrop-blur-md cursor-pointer"
+                            className="p-2 rounded-xl bg-destructive/80 hover:bg-destructive text-destructive-foreground font-bold text-xs backdrop-blur-md cursor-pointer"
                             title="Remove photo"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -421,7 +421,7 @@ export default function ManagerPreInspectionPage() {
 
           <div className="pt-2 flex flex-col items-stretch sm:items-end gap-2">
             {!allPhotosCaptured && (
-              <p className="text-xs font-semibold text-amber-500 text-left sm:text-right">
+              <p className="text-xs font-semibold text-warning text-left sm:text-right">
                 {missingPhotoSlots.length} angle photo{missingPhotoSlots.length > 1 ? "s" : ""}{" "}
                 still needed: {missingPhotoSlots.map((s) => s.title).join(", ")}
               </p>
@@ -441,7 +441,8 @@ export default function ManagerPreInspectionPage() {
       </div>
 
       {activeCameraSlot && (
-        <PhotoCaptureCamera
+        <CameraView
+          variant="modal"
           title={`Capture ${PHOTO_SLOTS.find((s) => s.key === activeCameraSlot)?.title || activeCameraSlot}`}
           subtitle={PHOTO_SLOTS.find((s) => s.key === activeCameraSlot)?.subtitle}
           onCapture={(file) => handlePhotoCaptured(activeCameraSlot as PhotoSlot, file)}

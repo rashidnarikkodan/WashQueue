@@ -3,7 +3,7 @@ import { useState } from "react"
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom"
 import { QrCode, Keyboard, CheckCircle2, HelpCircle, ArrowRight, Sparkles } from "lucide-react"
 import { bookingApi } from "@/shared/apis/booking.api"
-import { QrCameraScanner } from "../ui/QrCameraScanner"
+import { QrScanner } from "@/shared/components/ui/QrScanner"
 import type { BookingResponse } from "@/shared/apis/booking.api"
 import { useQueueBasePath } from "@/features/queue/hooks/useQueueBasePath"
 
@@ -71,16 +71,11 @@ export default function CheckInComponent() {
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3.5 sm:pb-4">
             <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
               <QrCode className="h-5 w-5 sm:h-6 sm:w-6 text-primary shrink-0" />
-              <h2 className="text-lg sm:text-xl font-bold text-foreground truncate">
-                Digital Check-In
-              </h2>
+              <h2 className="text-lg sm:text-xl font-bold text-foreground truncate">QR Check-In</h2>
             </div>
-            <span className="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-primary/10 text-primary border border-primary/20 uppercase tracking-wider whitespace-nowrap shrink-0">
-              LIVE GATE SCANNER
-            </span>
           </div>
 
-          <QrCameraScanner onScanSuccess={handleQrScanSuccess} isProcessing={isSubmitting} />
+          <QrScanner onScanSuccess={handleQrScanSuccess} isProcessing={isSubmitting} />
 
           <div className="text-xs text-muted-foreground flex items-start sm:items-center gap-2 pt-1">
             <Sparkles className="h-4 w-4 text-primary shrink-0 mt-0.5 sm:mt-0" />
@@ -143,7 +138,7 @@ export default function CheckInComponent() {
       {confirmedBooking && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-card text-card-foreground border border-border rounded-2xl sm:rounded-3xl w-full max-w-md p-5 sm:p-6 space-y-5 sm:space-y-6 text-center shadow-2xl animate-in zoom-in-95">
-            <div className="h-16 w-16 rounded-full bg-emerald-500/20 text-emerald-500 flex items-center justify-center mx-auto">
+            <div className="h-16 w-16 rounded-full bg-success/20 text-success flex items-center justify-center mx-auto">
               <CheckCircle2 className="h-10 w-10" />
             </div>
 

@@ -4,7 +4,7 @@ import { CheckCircle2, Camera, Check, Upload } from "lucide-react"
 import { toast } from "sonner"
 import { bookingApi } from "@/shared/apis/booking.api"
 import type { BookingResponse, InspectionChecklistItem } from "@/shared/apis/booking.api"
-import { PhotoCaptureCamera } from "@/features/queue/components/ui/PhotoCaptureCamera"
+import { Camera as CameraView } from "@/shared/components/ui/Camera"
 import PromptModal from "@/shared/components/ui/PromptModal"
 import { useQueueBasePath } from "@/features/queue/hooks/useQueueBasePath"
 import {
@@ -335,8 +335,8 @@ export default function ManagerPostInspectionPage() {
           </p>
         </div>
 
-        <span className="self-start sm:self-auto inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-[10px] sm:text-xs font-black bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 uppercase tracking-widest whitespace-nowrap shrink-0">
-          <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+        <span className="self-start sm:self-auto inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-[10px] sm:text-xs font-black bg-success/10 text-success border border-success/20 uppercase tracking-widest whitespace-nowrap shrink-0">
+          <span className="h-2 w-2 rounded-full bg-success animate-pulse" />
           SERVICE COMPLETED
         </span>
       </div>
@@ -485,7 +485,7 @@ export default function ManagerPostInspectionPage() {
                       onClick={() => !photoUrl && triggerCamera(slot.key)}
                       className={`relative rounded-xl overflow-hidden aspect-video border transition-all flex flex-col items-center justify-center p-2 text-center ${
                         photoUrl
-                          ? "border-emerald-500/40 bg-black"
+                          ? "border-success/40 bg-black"
                           : "border-dashed border-border bg-muted/40 hover:border-primary hover:bg-muted/70 cursor-pointer"
                       }`}
                     >
@@ -524,7 +524,7 @@ export default function ManagerPostInspectionPage() {
                                 e.stopPropagation()
                                 handleRemovePhoto(slot.key)
                               }}
-                              className="p-1 rounded bg-rose-500/80 hover:bg-rose-600 text-white text-[10px] backdrop-blur-md cursor-pointer"
+                              className="p-1 rounded bg-destructive/80 hover:bg-destructive text-destructive-foreground text-[10px] backdrop-blur-md cursor-pointer"
                             >
                               ✕
                             </button>
@@ -643,7 +643,8 @@ export default function ManagerPostInspectionPage() {
       </div>
 
       {activeCameraSlot && (
-        <PhotoCaptureCamera
+        <CameraView
+          variant="modal"
           title={`Capture ${PHOTO_SLOTS.find((s) => s.key === activeCameraSlot)?.title || activeCameraSlot}`}
           subtitle={PHOTO_SLOTS.find((s) => s.key === activeCameraSlot)?.subtitle}
           onCapture={(file) => handlePhotoCaptured(activeCameraSlot as PhotoSlot, file)}
