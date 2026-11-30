@@ -11,6 +11,8 @@ import {
 } from "@/shared/apis/settlement.api"
 import { SettlementDetailModal } from "../../owner/components/SettlementDetailModal"
 import { APP_ROUTES } from "@/shared/constants/appRoutes.const"
+import { getSocketClient } from "@/shared/services/socket.client"
+import { SOCKET_EVENTS } from "@/shared/constants/socket.const"
 import { StatsHUD, type StatItem } from "@/shared/components/stats"
 import {
   DataTable,
@@ -133,6 +135,41 @@ export default function OwnerFinancialRecords() {
       ignore = true
     }
   }, [fetchData])
+
+  useEffect(() => {
+    const socket = getSocketClient()
+    if (!socket) return
+
+    const handleSettlementUpdate = (payload?: {
+      settlementId?: string
+      status?: Settlement["status"]
+      failureReason?: string
+      processedAt?: string | null
+    }) => {
+      if (payload?.settlementId && payload?.status) {
+        setSelectedSettlement((prev) =>
+          prev && prev.id === payload.settlementId
+            ? {
+                ...prev,
+                status: payload.status!,
+                failureReason: payload.failureReason ?? prev.failureReason,
+                processedAt: payload.processedAt ?? prev.processedAt,
+              }
+            : prev
+        )
+      }
+      void fetchSummary()
+      void fetchData()
+    }
+
+    socket.on(SOCKET_EVENTS.SETTLEMENT_UPDATED, handleSettlementUpdate)
+    socket.on("reconnect", handleSettlementUpdate)
+
+    return () => {
+      socket.off(SOCKET_EVENTS.SETTLEMENT_UPDATED, handleSettlementUpdate)
+      socket.off("reconnect", handleSettlementUpdate)
+    }
+  }, [fetchSummary, fetchData])
 
   const handleRefresh = () => {
     fetchSummary()

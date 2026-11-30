@@ -1,6 +1,11 @@
 import { IPayoutRepository } from "../../domain/repositories/payout.repository.interface"
 import { ISettlementRepository } from "../../domain/repositories/settlement.repository.interface"
+import { SettlementStatus } from "../../domain/entities/Settlement"
 import { IPayoutProvider } from "@/shared/application/interfaces/payout-provider.interface"
+import { IOwnerRepository } from "@/modules/owner/domain/repositories/owner.repository"
+import { INotificationDispatcherService } from "@/modules/notification/notification.module"
+import { SocketServerService } from "@/shared/infrastructure/websocket/socket-server.service"
+import { SOCKET_EVENTS } from "@/shared/constants/socket-events.constants"
 import { applyPayoutOutcome } from "../services/apply-payout-outcome"
 import WebhookEventModel from "../../infrastructure/models/webhook-event.model"
 import logger from "@/shared/config/logger.config"
@@ -32,7 +37,9 @@ export class HandlePayoutWebhookUseCase implements IHandlePayoutWebhookUseCase {
     private readonly payoutRepository: IPayoutRepository,
     private readonly settlementRepository: ISettlementRepository,
     private readonly payoutProvider: IPayoutProvider,
-    private readonly verifySignature: (rawBody: string, signature: string) => boolean
+    private readonly verifySignature: (rawBody: string, signature: string) => boolean,
+    private readonly ownerRepository?: IOwnerRepository,
+    private readonly notificationDispatcher?: INotificationDispatcherService
   ) {}
 
   async execute(rawBody: string, signature: string): Promise<PayoutWebhookResult> {
@@ -88,6 +95,9 @@ export class HandlePayoutWebhookUseCase implements IHandlePayoutWebhookUseCase {
       return { success: true, message: "Settlement not found" }
     }
 
+    const previousPayoutStatus = payout.status
+    const previousSettlementStatus = settlement.status
+
     applyPayoutOutcome(payout, settlement, {
       status,
       failureReason: payoutEntity?.failure_reason,
@@ -95,6 +105,71 @@ export class HandlePayoutWebhookUseCase implements IHandlePayoutWebhookUseCase {
 
     await this.payoutRepository.save(payout)
     await this.settlementRepository.save(settlement)
+
+    const statusChanged =
+      previousPayoutStatus !== payout.status || previousSettlementStatus !== settlement.status
+
+    if (statusChanged) {
+      let recipientUserId = settlement.ownerId
+      if (this.ownerRepository) {
+        try {
+          const owner = await this.ownerRepository.findById(settlement.ownerId)
+          if (owner?.userId) {
+            recipientUserId = owner.userId
+          }
+        } catch (err) {
+          logger.warn(
+            { err, ownerId: settlement.ownerId },
+            "Failed to resolve owner userId for settlement webhook broadcast"
+          )
+        }
+      }
+
+      if (recipientUserId) {
+        try {
+          SocketServerService.getInstance().emitToUser(
+            recipientUserId,
+            SOCKET_EVENTS.SETTLEMENT_UPDATED,
+            {
+              settlementId: settlement.id,
+              payoutId: payout.id,
+              bookingId: settlement.bookingId,
+              status: settlement.status,
+              payoutStatus: payout.status,
+              amount: settlement.stationSettlementAmount,
+              failureReason: settlement.failureReason,
+              processedAt: settlement.processedAt ? settlement.processedAt.toISOString() : null,
+            }
+          )
+        } catch (err) {
+          logger.warn(
+            { err, settlementId: settlement.id, recipientUserId },
+            "Failed to emit SETTLEMENT_UPDATED socket event"
+          )
+        }
+
+        if (this.notificationDispatcher && previousSettlementStatus !== settlement.status) {
+          const notificationPayload = this.buildStatusNotification(
+            recipientUserId,
+            settlement.id!,
+            settlement.bookingId,
+            settlement.stationSettlementAmount,
+            settlement.status,
+            settlement.failureReason
+          )
+          if (notificationPayload) {
+            try {
+              await this.notificationDispatcher.dispatch(notificationPayload)
+            } catch (err) {
+              logger.warn(
+                { err, settlementId: settlement.id, recipientUserId },
+                "Failed to dispatch settlement webhook notification"
+              )
+            }
+          }
+        }
+      }
+    }
 
     logger.info(
       {
@@ -107,6 +182,51 @@ export class HandlePayoutWebhookUseCase implements IHandlePayoutWebhookUseCase {
     )
 
     return { success: true }
+  }
+
+  private buildStatusNotification(
+    recipientId: string,
+    settlementId: string,
+    bookingId: string,
+    amount: number,
+    status: SettlementStatus,
+    failureReason?: string
+  ) {
+    if (status === SettlementStatus.PROCESSED) {
+      return {
+        recipientId,
+        type: "PAYMENT" as const,
+        title: `Settlement Payout Processed (₹${amount})`,
+        message: `Payout of ₹${amount} has been credited to your account.`,
+        data: { settlementId, bookingId, amount, url: "/owner/financial-records" },
+        actionType: "NAVIGATE" as const,
+      }
+    }
+    if (status === SettlementStatus.FAILED) {
+      return {
+        recipientId,
+        type: "PAYMENT" as const,
+        title: `Settlement Payout Failed (₹${amount})`,
+        message: failureReason
+          ? `Payout of ₹${amount} failed: ${failureReason}`
+          : `Payout of ₹${amount} failed. Our team will retry automatically.`,
+        data: { settlementId, bookingId, amount, url: "/owner/financial-records" },
+        actionType: "NAVIGATE" as const,
+      }
+    }
+    if (status === SettlementStatus.REVERSED) {
+      return {
+        recipientId,
+        type: "PAYMENT" as const,
+        title: `Settlement Payout Reversed (₹${amount})`,
+        message: failureReason
+          ? `Payout of ₹${amount} was reversed: ${failureReason}`
+          : `Payout of ₹${amount} was reversed by the bank.`,
+        data: { settlementId, bookingId, amount, url: "/owner/financial-records" },
+        actionType: "NAVIGATE" as const,
+      }
+    }
+    return null
   }
 
   private async recordEventOnce(eventId: string, eventType: string): Promise<boolean> {
