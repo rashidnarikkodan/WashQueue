@@ -5,7 +5,7 @@
   height="256"
   role="img"
   aria-label="WashQueue Icon"
-  style="--washqueue-bg: rgb(111, 90, 228);"
+  style="--washqueue-bg: rgb(14, 110, 223);"
 >
   <!-- Rounded Squircle Background -->
   <rect
