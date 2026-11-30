@@ -42,10 +42,15 @@ export const PhotoCaptureCamera: React.FC<PhotoCaptureCameraProps> = ({
   const [isInitializing, setIsInitializing] = useState<boolean>(false)
   const [cameraError, setCameraError] = useState<string | null>(null)
   const [facingMode, setFacingMode] = useState<"environment" | "user">("environment")
+  const [resolvedFacingMode, setResolvedFacingMode] = useState<"environment" | "user">(
+    "environment"
+  )
   const [isTorchSupported, setIsTorchSupported] = useState<boolean>(false)
   const [isTorchOn, setIsTorchOn] = useState<boolean>(false)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [capturedFile, setCapturedFile] = useState<File | null>(null)
+
+  const isFrontCamera = resolvedFacingMode === "user"
 
   const stopAllMediaTracks = useCallback(() => {
     if (mediaStreamRef.current) {
@@ -87,15 +92,35 @@ export const PhotoCaptureCamera: React.FC<PhotoCaptureCameraProps> = ({
     setIsInitializing(true)
     stopAllMediaTracks()
 
-    try {
-      const constraints: MediaStreamConstraints = {
-        video: selectedCameraId
-          ? { deviceId: { exact: selectedCameraId } }
-          : { facingMode, width: { ideal: 1920 }, height: { ideal: 1080 } },
+    const requestStream = async (videoConstraint: MediaTrackConstraints) =>
+      navigator.mediaDevices.getUserMedia({
+        video: videoConstraint,
         audio: false,
-      }
+      })
 
-      const stream = await navigator.mediaDevices.getUserMedia(constraints)
+    try {
+      let stream: MediaStream
+      const baseConstraint: MediaTrackConstraints = selectedCameraId
+        ? { deviceId: { exact: selectedCameraId }, width: { ideal: 1920 }, height: { ideal: 1080 } }
+        : { facingMode, width: { ideal: 1920 }, height: { ideal: 1080 } }
+
+      try {
+        stream = await requestStream(baseConstraint)
+      } catch (constraintErr: unknown) {
+        const errName = (constraintErr as { name?: string })?.name
+        if (
+          selectedCameraId &&
+          (errName === "OverconstrainedError" || errName === "NotFoundError")
+        ) {
+          stream = await requestStream({
+            facingMode,
+            width: { ideal: 1920 },
+            height: { ideal: 1080 },
+          })
+        } else {
+          throw constraintErr
+        }
+      }
 
       if (!isMountedRef.current) {
         stream.getTracks().forEach((track) => {
@@ -115,8 +140,37 @@ export const PhotoCaptureCamera: React.FC<PhotoCaptureCameraProps> = ({
       const track = stream.getVideoTracks()[0]
       if (track) {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const capabilities = track.getCapabilities() as any
+        const capabilities = track.getCapabilities?.() as any
         setIsTorchSupported(Boolean(capabilities?.torch))
+
+        const settings = track.getSettings?.()
+        const trackFacing = settings?.facingMode
+        if (trackFacing === "user" || trackFacing === "environment") {
+          setResolvedFacingMode(trackFacing)
+        } else {
+          const lbl = track.label.toLowerCase()
+          const looksFront =
+            lbl.includes("front") ||
+            lbl.includes("user") ||
+            lbl.includes("selfie") ||
+            lbl.includes("facetime")
+          setResolvedFacingMode(looksFront ? "user" : facingMode)
+        }
+      } else {
+        setResolvedFacingMode(facingMode)
+      }
+
+      if (navigator.mediaDevices?.enumerateDevices) {
+        navigator.mediaDevices
+          .enumerateDevices()
+          .then((devices) => {
+            if (!isMountedRef.current) return
+            const videoDevices = devices
+              .filter((d) => d.kind === "videoinput")
+              .map((d, index) => ({ id: d.deviceId, label: d.label || `Camera ${index + 1}` }))
+            setCameras(videoDevices)
+          })
+          .catch(() => {})
       }
 
       setIsCameraActive(true)
@@ -160,16 +214,6 @@ export const PhotoCaptureCamera: React.FC<PhotoCaptureCameraProps> = ({
             .filter((d) => d.kind === "videoinput")
             .map((d, index) => ({ id: d.deviceId, label: d.label || `Camera ${index + 1}` }))
           setCameras(videoDevices)
-
-          if (videoDevices.length > 0 && !selectedCameraId) {
-            const backCam = videoDevices.find(
-              (c) =>
-                c.label.toLowerCase().includes("back") ||
-                c.label.toLowerCase().includes("environment") ||
-                c.label.toLowerCase().includes("rear")
-            )
-            setSelectedCameraId(backCam ? backCam.id : videoDevices[0].id)
-          }
         })
         .catch((e) => console.warn("enumerateDevices error:", e))
     }
@@ -215,23 +259,30 @@ export const PhotoCaptureCamera: React.FC<PhotoCaptureCameraProps> = ({
   const toggleFacingMode = () => {
     const nextMode = facingMode === "environment" ? "user" : "environment"
     setFacingMode(nextMode)
+
+    const currentDeviceId =
+      mediaStreamRef.current?.getVideoTracks()[0]?.getSettings?.()?.deviceId || selectedCameraId
+
     if (cameras.length > 1) {
       const match = cameras.find((c) => {
         const lbl = c.label.toLowerCase()
         if (nextMode === "environment") {
           return lbl.includes("back") || lbl.includes("environment") || lbl.includes("rear")
-        } else {
-          return (
-            lbl.includes("front") ||
-            lbl.includes("user") ||
-            lbl.includes("selfie") ||
-            lbl.includes("facetime")
-          )
         }
+        return (
+          lbl.includes("front") ||
+          lbl.includes("user") ||
+          lbl.includes("selfie") ||
+          lbl.includes("facetime")
+        )
       })
-      setSelectedCameraId(
-        match ? match.id : cameras.find((c) => c.id !== selectedCameraId)?.id || ""
-      )
+      if (match) {
+        setSelectedCameraId(match.id)
+      } else {
+        // Fallback to another camera only if labels aren't exposed (e.g. desktop multi-webcam)
+        const other = cameras.find((c) => c.id !== currentDeviceId)
+        setSelectedCameraId(other?.id || "")
+      }
     } else {
       setSelectedCameraId("")
     }
@@ -290,12 +341,7 @@ export const PhotoCaptureCamera: React.FC<PhotoCaptureCameraProps> = ({
       return
     }
 
-    ctx.save()
-
-    ctx.scale(-1, 1)
-    ctx.drawImage(video, -width, 0, width, height)
-
-    ctx.restore()
+    ctx.drawImage(video, 0, 0, width, height)
 
     canvas.toBlob(
       (blob) => {
@@ -332,47 +378,40 @@ export const PhotoCaptureCamera: React.FC<PhotoCaptureCameraProps> = ({
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-      <div className="w-full max-w-lg bg-card text-card-foreground border border-border rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-border">
-          <div>
-            <h3 className="text-sm font-extrabold uppercase tracking-widest text-foreground">
+    <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-0 sm:p-4">
+      <div className="w-full h-[100dvh] sm:h-auto sm:max-w-2xl bg-card text-card-foreground border-0 sm:border sm:border-border rounded-none sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95">
+        <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-border shrink-0">
+          <div className="min-w-0">
+            <h3 className="text-sm font-extrabold uppercase tracking-widest text-foreground truncate">
               {title}
             </h3>
-            {subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}
+            {subtitle && <p className="text-xs text-muted-foreground truncate">{subtitle}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-full hover:bg-muted text-muted-foreground transition-colors cursor-pointer"
+            className="p-2 rounded-full hover:bg-muted text-muted-foreground transition-colors cursor-pointer shrink-0"
             title="Close"
           >
-            <X className="h-4 w-4" />
+            <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="p-5">
-          <div className="relative aspect-[4/3] rounded-2xl bg-black overflow-hidden flex flex-col items-center justify-center shadow-lg">
+        <div className="p-3 sm:p-5 flex-1 flex flex-col min-h-0">
+          <div className="relative flex-1 sm:flex-none sm:aspect-[4/3] min-h-0 rounded-2xl bg-black overflow-hidden flex flex-col items-center justify-center shadow-lg">
             {previewUrl ? (
-              <img src={previewUrl} alt="Captured preview" className="w-full h-full object-cover" />
+              <img
+                src={previewUrl}
+                alt="Captured preview"
+                className="w-full h-full object-contain bg-black"
+              />
             ) : (
               <video
                 ref={videoRef}
                 playsInline
                 muted
-                className="w-full h-full object-cover -scale-x-100"
+                className={`w-full h-full object-cover ${isFrontCamera ? "-scale-x-100" : ""}`}
               />
-            )}
-
-            {isCameraActive && !cameraError && !previewUrl && (
-              <div className="absolute inset-0 pointer-events-none flex items-center justify-center z-10 overflow-hidden">
-                <div className="relative w-56 h-56 sm:w-64 sm:h-64 rounded-3xl flex items-center justify-center shadow-[0_0_0_9999px_rgba(0,0,0,0.45)]">
-                  <div className="absolute top-0 left-0 w-8 h-8 border-t-4 border-l-4 border-white rounded-tl-2xl drop-shadow-md" />
-                  <div className="absolute top-0 right-0 w-8 h-8 border-t-4 border-r-4 border-white rounded-tr-2xl drop-shadow-md" />
-                  <div className="absolute bottom-0 left-0 w-8 h-8 border-b-4 border-l-4 border-white rounded-bl-2xl drop-shadow-md" />
-                  <div className="absolute bottom-0 right-0 w-8 h-8 border-b-4 border-r-4 border-white rounded-br-2xl drop-shadow-md" />
-                </div>
-              </div>
             )}
 
             {!previewUrl && (
@@ -381,23 +420,25 @@ export const PhotoCaptureCamera: React.FC<PhotoCaptureCameraProps> = ({
                   <button
                     type="button"
                     onClick={toggleTorch}
-                    className="p-2.5 rounded-full bg-black/40 backdrop-blur-md text-white hover:bg-black/60 transition-all border border-white/10 cursor-pointer"
+                    className="p-3 sm:p-2.5 rounded-full bg-black/50 backdrop-blur-md text-white hover:bg-black/70 transition-all border border-white/15 cursor-pointer"
                     title="Toggle flash"
+                    aria-label="Toggle flash"
                   >
                     {isTorchOn ? (
-                      <Zap className="h-4 w-4 text-amber-300 fill-amber-300" />
+                      <Zap className="h-5 w-5 sm:h-4 sm:w-4 text-amber-300 fill-amber-300" />
                     ) : (
-                      <ZapOff className="h-4 w-4 opacity-60" />
+                      <ZapOff className="h-5 w-5 sm:h-4 sm:w-4 opacity-75" />
                     )}
                   </button>
                 )}
                 <button
                   type="button"
                   onClick={toggleFacingMode}
-                  className="p-2.5 rounded-full bg-black/40 backdrop-blur-md text-white hover:bg-black/60 transition-all border border-white/10 cursor-pointer"
+                  className="p-3 sm:p-2.5 rounded-full bg-black/50 backdrop-blur-md text-white hover:bg-black/70 transition-all border border-white/15 cursor-pointer"
                   title="Switch camera"
+                  aria-label="Switch camera"
                 >
-                  <SwitchCamera className="h-4 w-4" />
+                  <SwitchCamera className="h-5 w-5 sm:h-4 sm:w-4" />
                 </button>
               </div>
             )}
@@ -426,7 +467,7 @@ export const PhotoCaptureCamera: React.FC<PhotoCaptureCameraProps> = ({
             )}
           </div>
 
-          <div className="pt-5 flex items-center justify-center gap-3">
+          <div className="pt-4 sm:pt-5 pb-2 sm:pb-0 flex items-center justify-center gap-3 shrink-0">
             {previewUrl ? (
               <>
                 <button

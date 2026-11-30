@@ -49,10 +49,15 @@ export const QrCameraScanner: React.FC<QrCameraScannerProps> = ({
   const [isInitializing, setIsInitializing] = useState<boolean>(false)
   const [cameraError, setCameraError] = useState<string | null>(null)
   const [facingMode, setFacingMode] = useState<"environment" | "user">("environment")
+  const [resolvedFacingMode, setResolvedFacingMode] = useState<"environment" | "user">(
+    "environment"
+  )
   const [isTorchSupported, setIsTorchSupported] = useState<boolean>(false)
   const [isTorchOn, setIsTorchOn] = useState<boolean>(false)
   const [isAudioEnabled, setIsAudioEnabled] = useState<boolean>(true)
   const [lastScannedResult, setLastScannedResult] = useState<string | null>(null)
+
+  const isFrontCamera = resolvedFacingMode === "user"
 
   const playScanBeep = useCallback(() => {
     if (!isAudioEnabled) return
@@ -303,15 +308,44 @@ export const QrCameraScanner: React.FC<QrCameraScannerProps> = ({
     setIsInitializing(true)
     await stopCamera()
 
-    try {
-      const constraints: MediaStreamConstraints = {
-        video: selectedCameraId
-          ? { deviceId: { exact: selectedCameraId }, width: { ideal: 960 }, height: { ideal: 540 } }
-          : { facingMode: facingMode, width: { ideal: 960 }, height: { ideal: 540 } },
-        audio: false,
-      }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setIsCameraActive(false)
+      setIsInitializing(false)
+      setCameraError(
+        "Camera access is unavailable in this browser or requires a secure HTTPS connection."
+      )
+      return
+    }
 
-      const stream = await navigator.mediaDevices.getUserMedia(constraints)
+    const requestStream = async (videoConstraint: MediaTrackConstraints) =>
+      navigator.mediaDevices.getUserMedia({
+        video: videoConstraint,
+        audio: false,
+      })
+
+    try {
+      let stream: MediaStream
+      const baseConstraint: MediaTrackConstraints = selectedCameraId
+        ? { deviceId: { exact: selectedCameraId }, width: { ideal: 1280 }, height: { ideal: 720 } }
+        : { facingMode, width: { ideal: 1280 }, height: { ideal: 720 } }
+
+      try {
+        stream = await requestStream(baseConstraint)
+      } catch (constraintErr: unknown) {
+        const errName = (constraintErr as { name?: string })?.name
+        if (
+          selectedCameraId &&
+          (errName === "OverconstrainedError" || errName === "NotFoundError")
+        ) {
+          stream = await requestStream({
+            facingMode,
+            width: { ideal: 1280 },
+            height: { ideal: 720 },
+          })
+        } else {
+          throw constraintErr
+        }
+      }
 
       if (!isMountedRef.current) {
         stream.getTracks().forEach((track) => {
@@ -331,11 +365,40 @@ export const QrCameraScanner: React.FC<QrCameraScannerProps> = ({
       const track = stream.getVideoTracks()[0]
       if (track) {
         const capabilities = track.getCapabilities?.() as Record<string, unknown> | undefined
-        if (capabilities && capabilities.torch) {
-          setIsTorchSupported(true)
+        setIsTorchSupported(Boolean(capabilities?.torch))
+
+        const settings = track.getSettings?.()
+        const trackFacing = settings?.facingMode
+        if (trackFacing === "user" || trackFacing === "environment") {
+          setResolvedFacingMode(trackFacing)
         } else {
-          setIsTorchSupported(false)
+          const lbl = track.label.toLowerCase()
+          const looksFront =
+            lbl.includes("front") ||
+            lbl.includes("user") ||
+            lbl.includes("selfie") ||
+            lbl.includes("facetime")
+          setResolvedFacingMode(looksFront ? "user" : facingMode)
         }
+      } else {
+        setIsTorchSupported(false)
+        setResolvedFacingMode(facingMode)
+      }
+
+      if (navigator.mediaDevices?.enumerateDevices) {
+        navigator.mediaDevices
+          .enumerateDevices()
+          .then((devices) => {
+            if (!isMountedRef.current) return
+            const videoDevices = devices
+              .filter((d) => d.kind === "videoinput")
+              .map((d, index) => ({
+                id: d.deviceId,
+                label: d.label || `Camera ${index + 1}`,
+              }))
+            setCameras(videoDevices)
+          })
+          .catch(() => {})
       }
 
       isScanningRef.current = true
@@ -352,10 +415,10 @@ export const QrCameraScanner: React.FC<QrCameraScannerProps> = ({
       const errorObj = err as { name?: string; message?: string }
       if (errorObj?.name === "NotAllowedError" || errorObj?.name === "PermissionDeniedError") {
         setCameraError(
-          "Camera permission denied. Please allow camera access in your browser settings."
+          "Camera permission denied. Please allow camera access in your browser settings or upload a QR image below."
         )
       } else if (errorObj?.name === "NotFoundError" || errorObj?.name === "DevicesNotFoundError") {
-        setCameraError("No camera hardware found on this system.")
+        setCameraError("No camera hardware found on this device. You can still upload a QR image.")
       } else if (errorObj?.name === "NotReadableError" || errorObj?.name === "TrackStartError") {
         setCameraError("Camera is currently in use by another application or tab.")
       } else {
@@ -430,23 +493,29 @@ export const QrCameraScanner: React.FC<QrCameraScannerProps> = ({
   const toggleFacingMode = () => {
     const nextMode = facingMode === "environment" ? "user" : "environment"
     setFacingMode(nextMode)
+
+    const currentDeviceId =
+      mediaStreamRef.current?.getVideoTracks()[0]?.getSettings?.()?.deviceId || selectedCameraId
+
     if (cameras.length > 1) {
       const match = cameras.find((c) => {
         const lbl = c.label.toLowerCase()
         if (nextMode === "environment") {
           return lbl.includes("back") || lbl.includes("environment") || lbl.includes("rear")
-        } else {
-          return (
-            lbl.includes("front") ||
-            lbl.includes("user") ||
-            lbl.includes("selfie") ||
-            lbl.includes("facetime")
-          )
         }
+        return (
+          lbl.includes("front") ||
+          lbl.includes("user") ||
+          lbl.includes("selfie") ||
+          lbl.includes("facetime")
+        )
       })
-      setSelectedCameraId(
-        match ? match.id : cameras.find((c) => c.id !== selectedCameraId)?.id || ""
-      )
+      if (match) {
+        setSelectedCameraId(match.id)
+      } else {
+        const other = cameras.find((c) => c.id !== currentDeviceId)
+        setSelectedCameraId(other?.id || "")
+      }
     } else {
       setSelectedCameraId("")
     }
@@ -531,31 +600,34 @@ export const QrCameraScanner: React.FC<QrCameraScannerProps> = ({
   }
 
   return (
-    <div className="w-full flex flex-col space-y-4">
-      <div className="relative aspect-[4/3] rounded-3xl bg-slate-950 border-2 border-border overflow-hidden flex flex-col items-center justify-center shadow-inner group">
+    <div className="w-full min-w-0 flex flex-col space-y-3.5 sm:space-y-4">
+      <div className="relative min-h-[340px] sm:min-h-[320px] aspect-[3/4] sm:aspect-[4/3] rounded-2xl sm:rounded-3xl bg-slate-950 border-2 border-border overflow-hidden flex flex-col items-center justify-center shadow-inner group">
         <video
           ref={videoRef}
           playsInline
           autoPlay
           muted
-          className="absolute inset-0 w-full h-full object-cover -scale-x-100"
+          className={`absolute inset-0 w-full h-full object-cover ${
+            isFrontCamera ? "-scale-x-100" : ""
+          }`}
         />
 
         {!isCameraEnabled && (
-          <div className="absolute inset-0 bg-slate-950 p-6 flex flex-col items-center justify-center text-center space-y-4 z-20">
-            <div className="h-14 w-14 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center">
+          <div className="absolute inset-0 bg-slate-950 p-5 sm:p-6 flex flex-col items-center justify-center text-center space-y-4 z-20">
+            <div className="h-14 w-14 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
               <CameraOff className="h-6 w-6 text-primary" />
             </div>
-            <div className="space-y-1">
-              <p className="text-sm font-bold text-slate-200">Camera is off</p>
-              <p className="text-xs text-slate-400 max-w-xs">
-                Kept off by default to avoid lag. Start it when you're ready to scan.
+            <div className="space-y-1.5 max-w-xs">
+              <p className="text-sm sm:text-base font-bold text-slate-100">QR Gate Scanner Ready</p>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Start the camera to scan a customer&apos;s QR admit pass, or upload a QR image
+                below.
               </p>
             </div>
             <button
               type="button"
               onClick={toggleCameraEnabled}
-              className="px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition-all flex items-center gap-2 cursor-pointer shadow-md"
+              className="min-h-[44px] px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs sm:text-sm font-bold hover:opacity-90 transition-all flex items-center gap-2 cursor-pointer shadow-md"
             >
               <Camera className="h-4 w-4" />
               Start Camera Scanner
@@ -564,20 +636,58 @@ export const QrCameraScanner: React.FC<QrCameraScannerProps> = ({
         )}
 
         {isCameraEnabled && isCameraActive && !isInitializing && (
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
-            <div className="w-64 h-64 sm:w-72 sm:h-72 border-2 border-primary/60 rounded-3xl relative flex items-center justify-center animate-pulse">
-              <div className="absolute top-0 left-0 w-8 h-8 border-t-4 border-l-4 border-primary rounded-tl-2xl" />
-              <div className="absolute top-0 right-0 w-8 h-8 border-t-4 border-r-4 border-primary rounded-tr-2xl" />
-              <div className="absolute bottom-0 left-0 w-8 h-8 border-b-4 border-l-4 border-primary rounded-bl-2xl" />
-              <div className="absolute bottom-0 right-0 w-8 h-8 border-b-4 border-r-4 border-primary rounded-br-2xl" />
+          <>
+            <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-10 p-4">
+              <div className="w-56 h-56 sm:w-64 sm:h-64 rounded-3xl relative flex items-center justify-center shadow-[0_0_0_9999px_rgba(2,6,23,0.45)]">
+                <div className="absolute top-0 left-0 w-9 h-9 border-t-4 border-l-4 border-primary rounded-tl-2xl drop-shadow-md" />
+                <div className="absolute top-0 right-0 w-9 h-9 border-t-4 border-r-4 border-primary rounded-tr-2xl drop-shadow-md" />
+                <div className="absolute bottom-0 left-0 w-9 h-9 border-b-4 border-l-4 border-primary rounded-bl-2xl drop-shadow-md" />
+                <div className="absolute bottom-0 right-0 w-9 h-9 border-b-4 border-r-4 border-primary rounded-br-2xl drop-shadow-md" />
 
-              <div className="w-full h-0.5 bg-gradient-to-r from-transparent via-primary to-transparent absolute shadow-lg shadow-primary/50 animate-bounce" />
+                <div className="w-[88%] h-0.5 bg-gradient-to-r from-transparent via-primary to-transparent shadow-lg shadow-primary/60 animate-pulse" />
+              </div>
+
+              <div className="mt-5 px-3.5 py-1.5 rounded-full bg-slate-950/75 backdrop-blur-md border border-white/15 text-[11px] sm:text-xs font-medium text-slate-100 text-center max-w-[90%]">
+                Align customer QR pass inside the frame
+              </div>
             </div>
-          </div>
+
+            <div className="absolute top-3 right-3 z-20 flex items-center gap-2">
+              {isTorchSupported && (
+                <button
+                  type="button"
+                  onClick={toggleTorch}
+                  className={`min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full backdrop-blur-md border transition-all cursor-pointer ${
+                    isTorchOn
+                      ? "bg-amber-500/30 text-amber-300 border-amber-400/50"
+                      : "bg-slate-950/60 text-white border-white/15 hover:bg-slate-950/80"
+                  }`}
+                  title={isTorchOn ? "Turn off flashlight" : "Turn on flashlight"}
+                  aria-label={isTorchOn ? "Turn off flashlight" : "Turn on flashlight"}
+                >
+                  {isTorchOn ? (
+                    <Zap className="h-5 w-5 text-amber-300 fill-amber-300" />
+                  ) : (
+                    <ZapOff className="h-5 w-5" />
+                  )}
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={toggleFacingMode}
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full bg-slate-950/60 text-white border border-white/15 hover:bg-slate-950/80 backdrop-blur-md transition-all cursor-pointer"
+                title="Switch front/back camera"
+                aria-label="Switch front/back camera"
+              >
+                <SwitchCamera className="h-5 w-5" />
+              </button>
+            </div>
+          </>
         )}
 
         {isCameraEnabled && isInitializing && (
-          <div className="absolute inset-0 bg-slate-950/90 backdrop-blur-xs flex flex-col items-center justify-center space-y-3 z-20">
+          <div className="absolute inset-0 bg-slate-950/90 backdrop-blur-xs p-4 flex flex-col items-center justify-center space-y-3 z-20 text-center">
             <RefreshCw className="h-8 w-8 text-primary animate-spin" />
             <p className="text-xs font-semibold text-slate-300">
               Initializing High-Speed Camera...
@@ -586,28 +696,42 @@ export const QrCameraScanner: React.FC<QrCameraScannerProps> = ({
         )}
 
         {isCameraEnabled && cameraError && (
-          <div className="absolute inset-0 bg-slate-950/95 p-6 flex flex-col items-center justify-center text-center space-y-3 z-20">
-            <AlertTriangle className="h-10 w-10 text-amber-500" />
-            <p className="text-xs font-medium text-slate-300 max-w-xs">{cameraError}</p>
-            <button
-              type="button"
-              onClick={() => startCamera()}
-              className="px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition-all flex items-center gap-2 cursor-pointer shadow-md"
-            >
-              <RefreshCw className="h-3.5 w-3.5" />
-              Retry Camera Connection
-            </button>
+          <div className="absolute inset-0 bg-slate-950/95 p-5 sm:p-6 flex flex-col items-center justify-center text-center space-y-3.5 z-20">
+            <div className="h-12 w-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0">
+              <AlertTriangle className="h-6 w-6 text-amber-500" />
+            </div>
+            <p className="text-xs sm:text-sm font-medium text-slate-200 max-w-xs leading-relaxed">
+              {cameraError}
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => startCamera()}
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition-all flex items-center gap-2 cursor-pointer shadow-md"
+              >
+                <RefreshCw className="h-3.5 w-3.5" />
+                Retry Camera
+              </button>
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs font-bold transition-all flex items-center gap-2 cursor-pointer"
+              >
+                <Upload className="h-3.5 w-3.5 text-primary" />
+                Upload QR Image
+              </button>
+            </div>
           </div>
         )}
 
         {lastScannedResult && (
-          <div className="absolute top-4 left-4 right-4 z-30 animate-in slide-in-from-top-4 duration-200">
-            <div className="bg-emerald-500 text-slate-950 font-bold px-4 py-2.5 rounded-2xl shadow-xl flex items-center justify-between text-xs">
-              <span className="flex items-center gap-2">
+          <div className="absolute top-3 left-3 right-3 sm:top-4 sm:left-4 sm:right-4 z-30 animate-in slide-in-from-top-4 duration-200">
+            <div className="bg-emerald-500 text-slate-950 font-bold px-3.5 py-2.5 rounded-xl sm:rounded-2xl shadow-xl flex items-center justify-between gap-2 text-xs">
+              <span className="flex items-center gap-2 min-w-0 flex-1">
                 <CheckCircle2 className="h-4 w-4 shrink-0" />
-                Scanned: {lastScannedResult}
+                <span className="truncate">Scanned: {lastScannedResult}</span>
               </span>
-              <Sparkles className="h-4 w-4" />
+              <Sparkles className="h-4 w-4 shrink-0" />
             </div>
           </div>
         )}
@@ -621,11 +745,11 @@ export const QrCameraScanner: React.FC<QrCameraScannerProps> = ({
       </div>
 
       <div className="flex items-center justify-between gap-2 flex-wrap">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <button
             type="button"
             onClick={toggleCameraEnabled}
-            className={`p-2.5 rounded-xl border flex items-center gap-2 text-xs font-semibold cursor-pointer transition-colors ${
+            className={`min-h-[44px] sm:min-h-0 px-3.5 py-2.5 rounded-xl border flex items-center gap-2 text-xs font-semibold cursor-pointer transition-colors ${
               isCameraEnabled
                 ? "bg-destructive/10 hover:bg-destructive/20 text-destructive border-destructive/30"
                 : "bg-primary/10 hover:bg-primary/20 text-primary border-primary/30"
@@ -633,17 +757,16 @@ export const QrCameraScanner: React.FC<QrCameraScannerProps> = ({
             title={isCameraEnabled ? "Turn Off Camera" : "Turn On Camera"}
           >
             {isCameraEnabled ? <CameraOff className="h-4 w-4" /> : <Camera className="h-4 w-4" />}
-            <span className="hidden sm:inline">
-              {isCameraEnabled ? "Stop Camera" : "Start Camera"}
-            </span>
+            <span>{isCameraEnabled ? "Stop Camera" : "Start Camera"}</span>
           </button>
 
           {isCameraEnabled && (
             <button
               type="button"
               onClick={toggleFacingMode}
-              className="p-2.5 rounded-xl bg-muted hover:bg-muted/80 text-foreground border border-border flex items-center gap-2 text-xs font-semibold cursor-pointer transition-colors"
+              className="min-h-[44px] sm:min-h-0 px-3 py-2.5 rounded-xl bg-muted hover:bg-muted/80 text-foreground border border-border flex items-center gap-2 text-xs font-semibold cursor-pointer transition-colors"
               title="Switch Front/Back Camera"
+              aria-label="Switch Front/Back Camera"
             >
               <SwitchCamera className="h-4 w-4 text-primary" />
               <span className="hidden sm:inline">Switch Camera</span>
@@ -654,12 +777,13 @@ export const QrCameraScanner: React.FC<QrCameraScannerProps> = ({
             <button
               type="button"
               onClick={toggleTorch}
-              className={`p-2.5 rounded-xl border flex items-center gap-2 text-xs font-semibold cursor-pointer transition-colors ${
+              className={`min-h-[44px] sm:min-h-0 px-3 py-2.5 rounded-xl border flex items-center gap-2 text-xs font-semibold cursor-pointer transition-colors ${
                 isTorchOn
                   ? "bg-amber-500/20 text-amber-500 border-amber-500/40"
                   : "bg-muted hover:bg-muted/80 text-foreground border-border"
               }`}
               title="Toggle Flashlight"
+              aria-label="Toggle Flashlight"
             >
               {isTorchOn ? (
                 <Zap className="h-4 w-4 text-amber-500 fill-amber-500" />
@@ -673,8 +797,9 @@ export const QrCameraScanner: React.FC<QrCameraScannerProps> = ({
           <button
             type="button"
             onClick={() => setIsAudioEnabled((prev) => !prev)}
-            className="p-2.5 rounded-xl bg-muted hover:bg-muted/80 text-foreground border border-border flex items-center gap-2 text-xs font-semibold cursor-pointer transition-colors"
+            className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 p-2.5 rounded-xl bg-muted hover:bg-muted/80 text-foreground border border-border flex items-center justify-center gap-2 text-xs font-semibold cursor-pointer transition-colors"
             title="Toggle Scan Beep Sound"
+            aria-label="Toggle Scan Beep Sound"
           >
             {isAudioEnabled ? (
               <Volume2 className="h-4 w-4 text-primary" />
@@ -695,7 +820,7 @@ export const QrCameraScanner: React.FC<QrCameraScannerProps> = ({
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="px-3.5 py-2 rounded-xl bg-muted hover:bg-muted/80 text-foreground border border-border flex items-center gap-2 text-xs font-semibold cursor-pointer transition-colors"
+            className="min-h-[44px] sm:min-h-0 px-3.5 py-2.5 rounded-xl bg-muted hover:bg-muted/80 text-foreground border border-border flex items-center gap-2 text-xs font-semibold cursor-pointer transition-colors"
           >
             <Upload className="h-4 w-4 text-primary" />
             <span>Upload Image</span>
