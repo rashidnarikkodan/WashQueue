@@ -3,7 +3,7 @@ import { StationPricing, StationPricingProps } from "../../domain/entities/Stati
 import { ExtraService, ExtraServiceProps } from "../../domain/entities/ExtraService"
 import { StationDetailResponseDto } from "../dtos/get-station.dto"
 
-export interface StationResponseDTO extends StationProps {
+export interface StationDTOExtras {
   distanceKm?: number
   startingPrice?: number
   halfWashPrice?: number
@@ -14,20 +14,10 @@ export interface StationResponseDTO extends StationProps {
   isFavorite?: boolean
 }
 
+export interface StationResponseDTO extends StationProps, StationDTOExtras {}
+
 export class StationDTOMapper {
-  static toDTO(
-    station: Station,
-    extras?: {
-      distanceKm?: number
-      startingPrice?: number
-      halfWashPrice?: number
-      fullWashPrice?: number
-      estimatedWaitMins?: number
-      queueDepth?: number
-      isOpen?: boolean
-      isFavorite?: boolean
-    }
-  ): StationResponseDTO {
+  static toDTO(station: Station, extras?: StationDTOExtras): StationResponseDTO {
     const props = station.getProps()
     const stationExtras = station as unknown as Record<string, unknown>
 
@@ -138,10 +128,23 @@ export class StationDTOMapper {
   static toDetailDTO(
     station: Station,
     pricing: StationPricing[],
-    extraServices: ExtraService[]
+    extraServices: ExtraService[],
+    extras?: StationDTOExtras
   ): StationDetailResponseDto {
+    const activePricing = pricing.map((p) => p.getProps()).filter((p) => p.isActive !== false)
+    const halfs = activePricing.map((p) => p.halfWashPrice).filter((v) => v > 0)
+    const fulls = activePricing.map((p) => p.fullWashPrice).filter((v) => v > 0)
+    const allPrices = [...halfs, ...fulls]
+
+    const builtExtras: StationDTOExtras = {
+      startingPrice: allPrices.length > 0 ? Math.min(...allPrices) : undefined,
+      halfWashPrice: halfs.length > 0 ? Math.min(...halfs) : undefined,
+      fullWashPrice: fulls.length > 0 ? Math.min(...fulls) : undefined,
+      ...extras,
+    }
+
     return {
-      station: StationDTOMapper.toDTO(station),
+      station: StationDTOMapper.toDTO(station, builtExtras),
       pricing: pricing.map((p) => StationDTOMapper.toPricingDTO(p)),
       extraServices: extraServices.map((es) => StationDTOMapper.toExtraServiceDTO(es)),
     }
