@@ -1,5 +1,5 @@
 import React, { useCallback, useRef, useState } from "react"
-import { Camera as CameraIcon, CameraOff, RefreshCw, Upload } from "lucide-react"
+import { Camera as CameraIcon, CameraOff, RefreshCw, Upload, Zap, ZapOff } from "lucide-react"
 import { toast } from "sonner"
 import { Camera, type CameraVideoState } from "@/shared/components/ui/Camera"
 import { decodeQrFromFile, useQrScanner } from "@/shared/hooks/useQrScanner"
@@ -9,6 +9,8 @@ export interface QrScannerProps {
   isProcessing?: boolean
   className?: string
 }
+
+const noop = async () => {}
 
 /**
  * QR code scanner built on top of the reusable `Camera` component and `useQrScanner` hook.
@@ -26,8 +28,10 @@ export const QrScanner: React.FC<QrScannerProps> = ({
     videoElement: null,
     isActive: false,
     isInitializing: false,
-    rotation: 0,
     isFrontCamera: false,
+    isTorchSupported: false,
+    isTorchOn: false,
+    toggleTorch: noop,
   })
 
   const handleVideoStateChange = useCallback((nextState: CameraVideoState) => {
@@ -37,7 +41,6 @@ export const QrScanner: React.FC<QrScannerProps> = ({
   const { triggerDecodedText } = useQrScanner({
     videoElement: videoState.videoElement,
     isActive: isCameraEnabled && videoState.isActive,
-    rotation: videoState.rotation,
     isPaused: isProcessing || isDecodingFile,
     onScanSuccess,
   })
@@ -94,16 +97,13 @@ export const QrScanner: React.FC<QrScannerProps> = ({
           </div>
         }
         overlay={
-          <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-10 p-4">
-            <div className="w-44 h-44 sm:w-64 sm:h-64 rounded-3xl relative flex items-center justify-center shadow-[0_0_0_9999px_rgba(2,6,23,0.45)]">
-              <div className="absolute top-0 left-0 w-8 h-8 sm:w-9 sm:h-9 border-t-4 border-l-4 border-primary rounded-tl-2xl drop-shadow-md" />
-              <div className="absolute top-0 right-0 w-8 h-8 sm:w-9 sm:h-9 border-t-4 border-r-4 border-primary rounded-tr-2xl drop-shadow-md" />
-              <div className="absolute bottom-0 left-0 w-8 h-8 sm:w-9 sm:h-9 border-b-4 border-l-4 border-primary rounded-bl-2xl drop-shadow-md" />
-              <div className="absolute bottom-0 right-0 w-8 h-8 sm:w-9 sm:h-9 border-b-4 border-r-4 border-primary rounded-br-2xl drop-shadow-md" />
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10 p-4">
+            <div className="w-44 h-44 sm:w-56 sm:h-56 rounded-3xl relative flex items-center justify-center shadow-[0_0_0_9999px_rgba(2,6,23,0.45)]">
+              <div className="absolute top-0 left-0 w-7 h-7 sm:w-9 sm:h-9 border-t-4 border-l-4 border-primary rounded-tl-2xl drop-shadow-md" />
+              <div className="absolute top-0 right-0 w-7 h-7 sm:w-9 sm:h-9 border-t-4 border-r-4 border-primary rounded-tr-2xl drop-shadow-md" />
+              <div className="absolute bottom-0 left-0 w-7 h-7 sm:w-9 sm:h-9 border-b-4 border-l-4 border-primary rounded-bl-2xl drop-shadow-md" />
+              <div className="absolute bottom-0 right-0 w-7 h-7 sm:w-9 sm:h-9 border-b-4 border-r-4 border-primary rounded-br-2xl drop-shadow-md" />
               <div className="w-[88%] h-0.5 bg-gradient-to-r from-transparent via-primary to-transparent shadow-lg shadow-primary/60 animate-pulse" />
-            </div>
-            <div className="mt-3 sm:mt-5 px-3.5 py-1.5 rounded-full bg-slate-950/75 backdrop-blur-md border border-white/15 text-[11px] sm:text-xs font-medium text-slate-100 text-center max-w-[90%]">
-              Align customer QR pass inside the frame
             </div>
           </div>
         }
@@ -129,18 +129,45 @@ export const QrScanner: React.FC<QrScannerProps> = ({
       />
 
       <div className="flex items-center justify-between gap-2 flex-wrap">
-        <button
-          type="button"
-          onClick={() => setIsCameraEnabled((prev) => !prev)}
-          className={`min-h-[44px] sm:min-h-0 px-3.5 py-2.5 rounded-xl border flex items-center gap-2 text-xs font-semibold cursor-pointer transition-colors ${
-            isCameraEnabled
-              ? "bg-destructive/10 hover:bg-destructive/20 text-destructive border-destructive/30"
-              : "bg-primary/10 hover:bg-primary/20 text-primary border-primary/30"
-          }`}
-        >
-          {isCameraEnabled ? <CameraOff className="h-4 w-4" /> : <CameraIcon className="h-4 w-4" />}
-          <span>{isCameraEnabled ? "Stop Camera" : "Start Camera"}</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setIsCameraEnabled((prev) => !prev)}
+            className={`min-h-[44px] sm:min-h-0 px-3.5 py-2.5 rounded-xl border flex items-center gap-2 text-xs font-semibold cursor-pointer transition-colors ${
+              isCameraEnabled
+                ? "bg-destructive/10 hover:bg-destructive/20 text-destructive border-destructive/30"
+                : "bg-primary/10 hover:bg-primary/20 text-primary border-primary/30"
+            }`}
+          >
+            {isCameraEnabled ? (
+              <CameraOff className="h-4 w-4" />
+            ) : (
+              <CameraIcon className="h-4 w-4" />
+            )}
+            <span>{isCameraEnabled ? "Stop Camera" : "Start Camera"}</span>
+          </button>
+
+          {isCameraEnabled && videoState.isTorchSupported && (
+            <button
+              type="button"
+              onClick={() => void videoState.toggleTorch()}
+              className={`min-h-[44px] sm:min-h-0 px-3 py-2.5 rounded-xl border flex items-center gap-2 text-xs font-semibold cursor-pointer transition-colors ${
+                videoState.isTorchOn
+                  ? "bg-warning/20 text-warning border-warning/40"
+                  : "bg-muted hover:bg-muted/80 text-foreground border-border"
+              }`}
+              title={videoState.isTorchOn ? "Turn off flash" : "Turn on flash"}
+              aria-label={videoState.isTorchOn ? "Turn off flash" : "Turn on flash"}
+            >
+              {videoState.isTorchOn ? (
+                <Zap className="h-4 w-4 text-warning fill-warning" />
+              ) : (
+                <ZapOff className="h-4 w-4" />
+              )}
+              <span>Flash</span>
+            </button>
+          )}
+        </div>
 
         <input
           type="file"
