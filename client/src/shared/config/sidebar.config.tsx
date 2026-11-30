@@ -7,7 +7,6 @@ import {
   ReceiptText,
   Hourglass,
   MessageSquareMore,
-  ShieldAlert,
   Bell,
   BarChart3,
   Settings,
@@ -70,11 +69,6 @@ export const adminSideBarItems: SidebarItem[] = [
     name: "Settlement Monitoring",
     path: "/admin/settlements",
     icon: CreditCard,
-  },
-  {
-    name: "Fraud Monitoring",
-    path: "/admin/fraud",
-    icon: ShieldAlert,
   },
   {
     name: "Reviews & Ratings",

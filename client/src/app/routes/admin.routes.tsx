@@ -89,10 +89,6 @@ export const adminRoutes = {
       element: <AdminReviewModerationPage />,
     },
     {
-      path: "fraud",
-      element: <>Fraud Monitoring</>,
-    },
-    {
       path: "notifications",
       element: <NotificationCenterPage />,
     },
