@@ -29,7 +29,7 @@ const BookingMobileCardBase: React.FC<BookingMobileCardProps> = ({
   return (
     <div
       onClick={() => onNavigate(booking.id)}
-      className="p-3.5 bg-card/70 border border-border/60 rounded-xl space-y-2.5 active:scale-[0.99] transition-all cursor-pointer text-left shadow-xs"
+      className="space-y-2 active:opacity-80 transition-opacity cursor-pointer text-left"
     >
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-1.5 flex-wrap">
@@ -51,7 +51,7 @@ const BookingMobileCardBase: React.FC<BookingMobileCardProps> = ({
       </div>
 
       {showCustomerInfo && booking.customerName && (
-        <div className="flex items-center justify-between text-xs pt-0.5 border-t border-border/30">
+        <div className="flex items-center justify-between text-xs">
           <div className="flex items-center gap-1.5 font-medium text-foreground">
             <UserIcon size={12} className="text-muted-foreground" />
             <span>{booking.customerName}</span>
@@ -64,7 +64,7 @@ const BookingMobileCardBase: React.FC<BookingMobileCardProps> = ({
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-2 text-xs pt-1 border-t border-border/30">
+      <div className="grid grid-cols-2 gap-2 text-xs">
         <div className="space-y-0.5">
           <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
             <Building2 size={11} className="text-primary shrink-0" />
@@ -85,7 +85,7 @@ const BookingMobileCardBase: React.FC<BookingMobileCardProps> = ({
         </div>
       </div>
 
-      <div className="flex items-center justify-between pt-1.5 border-t border-border/30 text-xs">
+      <div className="flex items-center justify-between pt-0.5 text-xs">
         <div className="flex items-center gap-2">
           <span className="font-bold text-foreground text-sm">
             ₹{booking.amount?.toLocaleString("en-IN")}

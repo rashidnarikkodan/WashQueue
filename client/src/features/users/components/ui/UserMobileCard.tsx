@@ -42,7 +42,7 @@ const formatDate = (dateStr: string) => {
 
 export const UserMobileCard: React.FC<UserMobileCardProps> = ({ user, onToggleClick }) => {
   return (
-    <div className="p-3.5 bg-card/70 border border-border/60 rounded-xl space-y-3 text-left shadow-xs">
+    <div className="space-y-2.5 text-left">
       <div className="flex items-start justify-between gap-2">
         <Link to={`/admin/users/${user.id}`} className="flex items-center gap-2.5 min-w-0">
           <div className="w-9 h-9 rounded-lg bg-primary/10 text-primary font-bold flex items-center justify-center text-xs border border-primary/10 shrink-0">
@@ -75,7 +75,7 @@ export const UserMobileCard: React.FC<UserMobileCardProps> = ({ user, onToggleCl
         </span>
       </div>
 
-      <div className="flex items-center justify-between pt-2 border-t border-border/30 text-xs">
+      <div className="flex items-center justify-between text-xs">
         <div className="flex items-center gap-2">
           <span
             className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold border ${getRoleBadgeStyle(

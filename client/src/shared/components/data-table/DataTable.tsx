@@ -29,11 +29,11 @@ function DefaultMobileCard<T>({
   const otherCols = regularCols.slice(1)
 
   return (
-    <div className="bg-card/90 border border-border/70 rounded-xl p-3.5 space-y-2.5 shadow-2xs hover:border-primary/30 transition-colors">
+    <div className="space-y-2.5 text-left">
       {primaryCol && (
-        <div className="flex items-start justify-between gap-2 pb-2 border-b border-border/40">
+        <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
-            <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block">
+            <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider block">
               {primaryCol.header}
             </span>
             <div className="text-sm font-bold text-foreground mt-0.5 break-words">
@@ -49,16 +49,13 @@ function DefaultMobileCard<T>({
       )}
 
       {otherCols.length > 0 && (
-        <div className="grid grid-cols-2 gap-2 text-xs">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
           {otherCols.map((col) => (
-            <div
-              key={col.id}
-              className="min-w-0 bg-muted/20 p-2 rounded-lg border border-border/30"
-            >
-              <span className="block text-[10px] font-bold text-muted-foreground uppercase tracking-wider truncate mb-0.5">
+            <div key={col.id} className="min-w-0">
+              <span className="block text-[10px] font-semibold text-muted-foreground uppercase tracking-wider truncate">
                 {col.header}
               </span>
-              <div className="text-foreground font-semibold text-xs break-words">
+              <div className="text-foreground font-medium text-xs break-words mt-0.5">
                 {getCellContent(col)}
               </div>
             </div>
@@ -67,9 +64,7 @@ function DefaultMobileCard<T>({
       )}
 
       {!primaryCol && actionCol && (
-        <div className="flex justify-end pt-2 border-t border-border/40">
-          {getCellContent(actionCol)}
-        </div>
+        <div className="flex justify-end pt-1">{getCellContent(actionCol)}</div>
       )}
     </div>
   )
@@ -131,13 +126,13 @@ function DataTable<T>({
           className={`${
             variant === "widget"
               ? "overflow-hidden w-full max-w-full min-w-0"
-              : "border border-border bg-card rounded-xl sm:rounded-2xl shadow-xs sm:shadow-sm overflow-hidden animate-in fade-in slide-from-bottom-2 duration-200 w-full max-w-full min-w-0"
+              : "md:border md:border-border md:bg-card md:rounded-2xl md:shadow-sm overflow-hidden animate-in fade-in slide-from-bottom-2 duration-200 w-full max-w-full min-w-0"
           } ${isLoading ? "opacity-60 pointer-events-none transition-opacity duration-150" : ""}`}
         >
-          {/* Mobile Card List (md:hidden) */}
-          <div className="md:hidden divide-y divide-border/60">
+          {/* Mobile List (md:hidden) */}
+          <div className="md:hidden divide-y divide-border/60 border-y border-border/60">
             {data.length === 0 ? (
-              <div className="py-12 px-4 text-center text-muted-foreground text-xs font-medium">
+              <div className="py-10 px-2 text-center text-muted-foreground text-xs font-medium">
                 {errorMsg ? (
                   <span className="text-rose-400 font-semibold">{errorMsg}</span>
                 ) : (
@@ -146,7 +141,7 @@ function DataTable<T>({
               </div>
             ) : (
               data.map((row, idx) => (
-                <div key={rowKey(row)} className="p-3">
+                <div key={rowKey(row)} className="py-3.5 px-1">
                   {renderMobileCard ? (
                     renderMobileCard(row, idx)
                   ) : (
