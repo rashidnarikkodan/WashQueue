@@ -87,6 +87,7 @@ export interface BookingResponse {
     price: number
   }>
   isWalkIn?: boolean
+  refundAmount?: number
   rescheduleCount?: number
   checkedInAt?: string | null
   serviceStartedAt?: string | null

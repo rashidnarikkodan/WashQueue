@@ -134,7 +134,7 @@ export default function UnifiedBookingDetailsView({
           <div className="p-6 sm:p-8 rounded-3xl border border-border bg-card shadow-xl space-y-8 relative overflow-hidden">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-6">
               <div className="space-y-2">
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                   <span
                     className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider ${
                       booking.status === "COMPLETED"
@@ -149,6 +149,11 @@ export default function UnifiedBookingDetailsView({
                     <span className="w-2 h-2 rounded-full bg-current" />
                     <span>{bookingStatusStr}</span>
                   </span>
+                  {booking.isWalkIn && (
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider border bg-amber-500/10 text-amber-500 border-amber-500/25">
+                      Walk-in
+                    </span>
+                  )}
                   <span className="text-xs text-muted-foreground font-mono">
                     {formattedDates.dateStr}
                   </span>
@@ -236,18 +241,17 @@ export default function UnifiedBookingDetailsView({
                     : "bg-amber-500/10 text-amber-500 border border-amber-500/20"
               }
               actionButton={
-                !isCustomer && booking.status !== "CANCELLED" && booking.status !== "NO_SHOW" ? (
+                !isCustomer &&
+                !booking.preServiceInspection &&
+                booking.status !== "CANCELLED" &&
+                booking.status !== "NO_SHOW" ? (
                   <button
                     type="button"
                     onClick={() => navigate(`${navBasePath}/${booking.id}/pre-inspection`)}
                     className="px-3 py-1.5 rounded-xl bg-card border border-border text-foreground hover:bg-muted text-xs font-bold transition-all cursor-pointer shrink-0 flex items-center gap-1.5"
                   >
                     <FileText size={14} />
-                    <span>
-                      {booking.preServiceInspection
-                        ? "View / Edit Inspection"
-                        : "Log Pre-Inspection"}
-                    </span>
+                    <span>Log Pre-Inspection</span>
                   </button>
                 ) : undefined
               }
@@ -293,8 +297,9 @@ export default function UnifiedBookingDetailsView({
               }
               actionButton={
                 !isCustomer &&
+                !booking.postServiceInspection &&
                 (booking.status === "SERVICE_COMPLETED" ||
-                  booking.status === "COMPLETED" ||
+                  booking.status === "AWAITING_HANDOVER" ||
                   booking.status === "IN_SERVICE") ? (
                   <button
                     type="button"
@@ -302,11 +307,7 @@ export default function UnifiedBookingDetailsView({
                     className="px-3 py-1.5 rounded-xl bg-card border border-border text-foreground text-xs font-bold hover:bg-muted cursor-pointer shrink-0 flex items-center gap-1.5"
                   >
                     <FileText size={14} />
-                    <span>
-                      {booking.postServiceInspection
-                        ? "View Post-Inspection"
-                        : "Log Post-Inspection"}
-                    </span>
+                    <span>Log Post-Inspection</span>
                   </button>
                 ) : undefined
               }

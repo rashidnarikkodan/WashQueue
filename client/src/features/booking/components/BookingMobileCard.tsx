@@ -31,11 +31,16 @@ const BookingMobileCardBase: React.FC<BookingMobileCardProps> = ({
       onClick={() => onNavigate(booking.id)}
       className="p-3.5 bg-card/70 border border-border/60 rounded-xl space-y-2.5 active:scale-[0.99] transition-all cursor-pointer text-left shadow-xs"
     >
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <div className="flex items-center gap-1.5 flex-wrap">
           <span className="font-mono font-bold text-foreground text-xs">
             {booking.bookingNumber}
           </span>
+          {booking.isWalkIn && (
+            <span className="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase tracking-wider border bg-info/10 text-amber-500 border-amber-500/25">
+              Walk-in
+            </span>
+          )}
           <span className="text-[11px] text-muted-foreground">• {booking.slotDate}</span>
         </div>
         <span

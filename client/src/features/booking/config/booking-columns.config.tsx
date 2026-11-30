@@ -14,14 +14,16 @@ export function getCustomerColumns({ onNavigate }: CustomerColumnHandlers): Colu
       header: "Booking ID",
       accessor: "bookingNumber",
       cell: (b) => (
-        <div
-          onClick={() => onNavigate(b.id)}
-          className="space-y-0.5 text-left cursor-pointer group"
-        >
-          <span className="font-mono font-bold text-foreground text-xs group-hover:text-primary transition-colors flex items-center gap-1">
-            <span>{b.bookingNumber}</span>
-            <Eye size={12} className="opacity-0 group-hover:opacity-100 transition-opacity" />
-          </span>
+        <div onClick={() => onNavigate(b.id)} className="space-y-1 text-left cursor-pointer group">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span className="font-mono font-bold text-foreground text-xs group-hover:text-primary transition-colors flex items-center gap-1">
+              <span>{b.bookingNumber}</span>
+              <Eye size={12} className="opacity-0 group-hover:opacity-100 transition-opacity" />
+            </span>
+            <span className="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase tracking-wider border bg-info/10 text-amber-500 border-amber-500/25">
+              Walk-in
+            </span>
+          </div>
           <div className="text-[10px] text-muted-foreground">{b.slotDate}</div>
         </div>
       ),
@@ -135,14 +137,22 @@ export function getManagementColumns({
       header: "Booking ID",
       accessor: "bookingNumber",
       cell: (b) => (
-        <div
-          onClick={() => onNavigate(b.id)}
-          className="space-y-0.5 text-left cursor-pointer group"
-        >
-          <span className="font-mono font-bold text-foreground text-xs group-hover:text-primary transition-colors flex items-center gap-1">
-            <span>{b.bookingNumber}</span>
-            <Eye size={12} className="opacity-0 group-hover:opacity-100 transition-opacity" />
-          </span>
+        <div onClick={() => onNavigate(b.id)} className="space-y-1 text-left cursor-pointer group">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span className="font-mono font-bold text-foreground text-xs group-hover:text-primary transition-colors flex items-center gap-1">
+              <span>{b.bookingNumber}</span>
+              <Eye size={12} className="opacity-0 group-hover:opacity-100 transition-opacity" />
+            </span>
+            <span
+              className={`px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase tracking-wider border ${
+                b.isWalkIn
+                  ? "bg-amber-500/10 text-amber-500 border-amber-500/25"
+                  : "bg-sky-500/10 text-sky-500 border-sky-500/25"
+              }`}
+            >
+              {b.isWalkIn ? "Walk-in" : "Online"}
+            </span>
+          </div>
           <div className="text-[10px] text-muted-foreground">{b.slotDate}</div>
         </div>
       ),

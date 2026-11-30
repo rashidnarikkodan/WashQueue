@@ -54,6 +54,9 @@ export function useBookingList({
   const activeTab = (searchParams.get("tab") as BookingStatus) ?? "ALL"
   const selectedStationId = searchParams.get("stationId") ?? "ALL"
   const dateFilter = searchParams.get("dateFilter") ?? "ALL"
+  const rawBookingType = searchParams.get("bookingType")?.toUpperCase()
+  const bookingType: "ALL" | "WALK_IN" | "ONLINE" =
+    rawBookingType === "WALK_IN" || rawBookingType === "ONLINE" ? rawBookingType : "ALL"
   const rawPage = Number(searchParams.get("page") ?? "1")
   const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1
   const rawLimit = Number(searchParams.get("limit") ?? LIMIT)
@@ -183,6 +186,7 @@ export function useBookingList({
       mine,
       startDate,
       endDate,
+      bookingType,
     })
   }, [
     loadBookings,
@@ -196,6 +200,7 @@ export function useBookingList({
     mine,
     startDate,
     endDate,
+    bookingType,
     refetch,
   ])
 
@@ -244,6 +249,7 @@ export function useBookingList({
         mine,
         startDate,
         endDate,
+        bookingType,
       })
     }
   }
@@ -257,6 +263,7 @@ export function useBookingList({
     activeTab,
     selectedStationId,
     dateFilter,
+    bookingType,
     ownerStations,
     page,
 

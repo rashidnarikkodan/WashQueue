@@ -59,6 +59,7 @@ export const getBookingListQuerySchema = z.object({
   startDate: z.string().optional(),
   endDate: z.string().optional(),
   mine: z.coerce.boolean().optional().default(false),
+  bookingType: z.enum(["ALL", "WALK_IN", "ONLINE"]).optional(),
 })
 
 export const bookingIdParamSchema = z.object({

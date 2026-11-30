@@ -58,6 +58,10 @@ export class BookingMongoRepository implements IBookingRepository {
       query.ownerId = new Types.ObjectId(filter.ownerId)
     }
 
+    if (typeof filter.isWalkIn === "boolean") {
+      query.isWalkIn = filter.isWalkIn ? true : { $ne: true }
+    }
+
     if (filter.status) {
       if (Array.isArray(filter.status)) {
         query.status = { $in: filter.status }
