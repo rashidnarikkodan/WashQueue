@@ -25,9 +25,12 @@ function App() {
       <RouterProvider router={router} />
       <RateExperienceModal />
       <Toaster
+        className="toaster group"
         position={TOASTER.POSITION}
         theme={TOASTER.THEME}
         duration={TOASTER.DURATION}
+        gap={10}
+        visibleToasts={4}
         closeButton
         toastOptions={{
           classNames: TOASTER.CLASS_NAMES,
