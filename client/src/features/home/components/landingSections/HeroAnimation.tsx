@@ -750,14 +750,25 @@ function DashboardCard() {
 
 export default function HeroAnimated() {
   const uid = useId().replace(/:/g, "")
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== "undefined" ? window.matchMedia("(min-width: 768px)").matches : false
+  )
 
-  // Pointer parallax (window-level so it works while hovering the hero copy)
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)")
+    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches)
+    mq.addEventListener("change", onChange)
+    return () => mq.removeEventListener("change", onChange)
+  }, [])
+
+  // Pointer parallax (desktop fine-pointer only)
   const rawX = useMotionValue(0)
   const rawY = useMotionValue(0)
   const mx = useSpring(rawX, { stiffness: 60, damping: 20 })
   const my = useSpring(rawY, { stiffness: 60, damping: 20 })
 
   useEffect(() => {
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return
     const onMove = (e: PointerEvent) => {
       rawX.set((e.clientX / window.innerWidth - 0.5) * 2)
       rawY.set((e.clientY / window.innerHeight - 0.5) * 2)
@@ -769,12 +780,8 @@ export default function HeroAnimated() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative mx-auto aspect-[1.2/1] w-full max-w-[720px]" aria-hidden="true">
-        {/* Ambient glow */}
-        <motion.div
-          className="absolute inset-[8%] rounded-full bg-primary/15 blur-[90px]"
-          animate={{ opacity: [0.6, 1, 0.6], scale: [1, 1.06, 1] }}
-          transition={{ duration: 6, ease: "easeInOut", ...REPEAT }}
-        />
+        {/* Static ambient glow (avoids per-frame 90px blur compositing) */}
+        <div className="absolute inset-[8%] rounded-full bg-primary/15 blur-3xl pointer-events-none" />
 
         {/* Scene */}
         <Layer depth={10} mx={mx} my={my} bob={0} className="inset-x-[4%] inset-y-[2%]">
@@ -783,40 +790,30 @@ export default function HeroAnimated() {
           </div>
         </Layer>
 
-        {/* Cards (hidden on small screens) */}
-        <Layer depth={26} mx={mx} my={my} bob={8} className="left-0 top-[6%] hidden md:block">
-          <StationCard />
-        </Layer>
-        <Layer
-          depth={32}
-          mx={mx}
-          my={my}
-          bob={10}
-          delay={1}
-          className="right-0 top-[12%] hidden md:block"
-        >
-          <BookingCard />
-        </Layer>
-        <Layer
-          depth={22}
-          mx={mx}
-          my={my}
-          bob={9}
-          delay={2}
-          className="bottom-[4%] left-[2%] hidden md:block"
-        >
-          <QueueCard />
-        </Layer>
-        <Layer
-          depth={28}
-          mx={mx}
-          my={my}
-          bob={7}
-          delay={0.5}
-          className="bottom-[8%] right-[2%] hidden md:block"
-        >
-          <DashboardCard />
-        </Layer>
+        {/* Cards (mounted only on md+ viewports) */}
+        {isDesktop && (
+          <>
+            <Layer depth={26} mx={mx} my={my} bob={8} className="left-0 top-[6%]">
+              <StationCard />
+            </Layer>
+            <Layer depth={32} mx={mx} my={my} bob={10} delay={1} className="right-0 top-[12%]">
+              <BookingCard />
+            </Layer>
+            <Layer depth={22} mx={mx} my={my} bob={9} delay={2} className="bottom-[4%] left-[2%]">
+              <QueueCard />
+            </Layer>
+            <Layer
+              depth={28}
+              mx={mx}
+              my={my}
+              bob={7}
+              delay={0.5}
+              className="bottom-[8%] right-[2%]"
+            >
+              <DashboardCard />
+            </Layer>
+          </>
+        )}
       </div>
     </MotionConfig>
   )

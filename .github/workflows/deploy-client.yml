@@ -40,9 +40,49 @@ jobs:
           role-to-assume: ${{ env.AWS_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
         
-      - name: Deploy files to S3
+      - name: Deploy hashed assets to S3 (1 year immutable cache)
         run: |
-          aws s3 sync client/dist/ "s3://${S3_BUCKET}/" --delete
+          aws s3 sync client/dist/assets/ "s3://${S3_BUCKET}/assets/" \
+            --delete \
+            --cache-control "public, max-age=31536000, immutable"
+
+          for file in client/dist/workbox-*.js; do
+            [ -e "$file" ] && aws s3 cp "$file" "s3://${S3_BUCKET}/$(basename "$file")" \
+              --cache-control "public, max-age=31536000, immutable" \
+              --content-type "application/javascript"
+          done
+
+      - name: Deploy non-hashed static files to S3
+        run: |
+          aws s3 sync client/dist/ "s3://${S3_BUCKET}/" \
+            --delete \
+            --exclude "assets/*" \
+            --exclude "workbox-*.js" \
+            --exclude "index.html" \
+            --exclude "sw.js" \
+            --exclude "registerSW.js" \
+            --exclude "manifest.webmanifest" \
+            --cache-control "public, max-age=86400"
+
+      - name: Deploy HTML, service worker, and manifest (no-cache)
+        run: |
+          aws s3 cp client/dist/index.html "s3://${S3_BUCKET}/index.html" \
+            --cache-control "no-cache, must-revalidate" \
+            --content-type "text/html; charset=utf-8"
+
+          for sw_file in sw.js registerSW.js; do
+            if [ -f "client/dist/${sw_file}" ]; then
+              aws s3 cp "client/dist/${sw_file}" "s3://${S3_BUCKET}/${sw_file}" \
+                --cache-control "no-cache, must-revalidate" \
+                --content-type "application/javascript"
+            fi
+          done
+
+          if [ -f "client/dist/manifest.webmanifest" ]; then
+            aws s3 cp client/dist/manifest.webmanifest "s3://${S3_BUCKET}/manifest.webmanifest" \
+              --cache-control "no-cache, must-revalidate" \
+              --content-type "application/manifest+json"
+          fi
 
       - name: Invalidate CloudFront cache
         run: |

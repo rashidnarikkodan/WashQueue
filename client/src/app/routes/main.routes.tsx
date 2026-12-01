@@ -32,7 +32,7 @@ const RootPathResolver = () => {
   const isLoading = useAuthStore((s) => s.isLoading)
   const activeViewMode = useAuthStore((s) => s.activeViewMode)
 
-  if (isLoading) {
+  if (isLoading && isAuthenticated) {
     return null
   }
 

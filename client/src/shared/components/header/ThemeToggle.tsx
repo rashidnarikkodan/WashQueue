@@ -6,6 +6,7 @@ export default function ThemeToggle() {
 
   return (
     <button
+      aria-label="theme-toggler"
       onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
       className="rounded-full border border-border bg-card p-2"
     >

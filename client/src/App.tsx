@@ -1,15 +1,29 @@
+import { lazy, Suspense, useEffect } from "react"
 import { RouterProvider } from "react-router-dom"
 import { router } from "./app/routes"
 import ThemeProvider from "./shared/providers/ThemeProvider"
 import { Toaster } from "sonner"
 import { useAuthStore } from "./features/auth/store/auth.store"
-import { useEffect } from "react"
 import { authApi } from "./shared/apis/auth.api"
 import { TOASTER } from "./shared/constants/toaster.const"
-import { RateExperienceModal } from "./features/review/components/RateExperienceModal"
-import { AccentColorModal } from "./shared/components/modals/AccentColorModal"
+import { useReviewModalStore } from "./features/review/store/review-modal.store"
+import { useAccentThemeStore } from "./shared/store/accent-theme.store"
+
+const RateExperienceModal = lazy(() =>
+  import("./features/review/components/RateExperienceModal").then((m) => ({
+    default: m.RateExperienceModal,
+  }))
+)
+const AccentColorModal = lazy(() =>
+  import("./shared/components/modals/AccentColorModal").then((m) => ({
+    default: m.AccentColorModal,
+  }))
+)
 
 function App() {
+  const isReviewModalOpen = useReviewModalStore((s) => s.isOpen)
+  const isAccentModalOpen = useAccentThemeStore((s) => s.isModalOpen)
+
   useEffect(() => {
     authApi
       .me()
@@ -24,8 +38,16 @@ function App() {
   return (
     <ThemeProvider>
       <RouterProvider router={router} />
-      <RateExperienceModal />
-      <AccentColorModal />
+      {isReviewModalOpen && (
+        <Suspense fallback={null}>
+          <RateExperienceModal />
+        </Suspense>
+      )}
+      {isAccentModalOpen && (
+        <Suspense fallback={null}>
+          <AccentColorModal />
+        </Suspense>
+      )}
       <Toaster
         className="toaster group"
         position={TOASTER.POSITION}
