@@ -4,7 +4,6 @@ import { router } from "./app/routes"
 import ThemeProvider from "./shared/providers/ThemeProvider"
 import { Toaster } from "sonner"
 import { useAuthStore } from "./features/auth/store/auth.store"
-import { authApi } from "./shared/apis/auth.api"
 import { TOASTER } from "./shared/constants/toaster.const"
 import { useReviewModalStore } from "./features/review/store/review-modal.store"
 import { useAccentThemeStore } from "./shared/store/accent-theme.store"
@@ -25,13 +24,19 @@ function App() {
   const isAccentModalOpen = useAccentThemeStore((s) => s.isModalOpen)
 
   useEffect(() => {
-    authApi
-      .me()
+    // Only verify session when a local session hint exists; avoids 401 console errors for guests
+    if (!useAuthStore.getState().isAuthenticated) {
+      useAuthStore.setState({ isLoading: false })
+      return
+    }
+
+    import("./shared/apis/auth.api")
+      .then(({ authApi }) => authApi.me())
       .then((user) => {
         useAuthStore.setState({ user, isAuthenticated: true, isLoading: false })
       })
       .catch(() => {
-        useAuthStore.setState({ isLoading: false })
+        useAuthStore.setState({ user: null, isAuthenticated: false, isLoading: false })
       })
   }, [])
 
