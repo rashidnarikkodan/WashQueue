@@ -16,6 +16,7 @@ export interface StationCardProps {
   operatingHours?: string
   services?: string[]
   distanceKm?: number
+  durationMinutes?: number
   startingPrice?: number
   halfWashPrice?: number
   fullWashPrice?: number
@@ -83,6 +84,7 @@ const StationCard: React.FC<StationCardProps> = ({
   baysCount,
   services = [],
   distanceKm,
+  durationMinutes,
   halfWashPrice,
   fullWashPrice,
   selectedVehicleName,
@@ -228,12 +230,18 @@ const StationCard: React.FC<StationCardProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-1 sm:gap-1.5 text-muted-foreground text-[10px] sm:text-xs leading-tight">
-          <MapPin className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-muted-foreground shrink-0" />
-          <span className="line-clamp-1">
-            {address}
-            {` • ${(distanceKm || 0.0).toFixed(1)} km`}
-          </span>
+        <div className="flex items-center justify-between gap-2 text-muted-foreground text-[10px] sm:text-xs leading-tight">
+          <div className="flex items-center gap-1 sm:gap-1.5 min-w-0">
+            <MapPin className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-muted-foreground shrink-0" />
+            <span className="truncate">{address}</span>
+          </div>
+          {(typeof distanceKm === "number" || typeof durationMinutes === "number") && (
+            <span className="shrink-0 font-semibold text-primary whitespace-nowrap">
+              {typeof distanceKm === "number" && `${distanceKm.toFixed(1)} km`}
+              {typeof distanceKm === "number" && typeof durationMinutes === "number" && " • "}
+              {typeof durationMinutes === "number" && `${durationMinutes} min`}
+            </span>
+          )}
         </div>
 
         {selectedVehicleName && (halfWashPrice !== undefined || fullWashPrice !== undefined) && (

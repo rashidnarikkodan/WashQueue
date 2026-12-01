@@ -5,6 +5,7 @@ import { StationDetailResponseDto } from "../dtos/get-station.dto"
 
 export interface StationDTOExtras {
   distanceKm?: number
+  durationMinutes?: number
   startingPrice?: number
   halfWashPrice?: number
   fullWashPrice?: number
@@ -84,7 +85,12 @@ export class StationDTOMapper {
       verifiedAt: props.verifiedAt,
       createdAt: props.createdAt,
       updatedAt: props.updatedAt,
-      distanceKm: extras?.distanceKm ?? (stationExtras.distanceKm as number | undefined),
+      distanceKm:
+        extras?.distanceKm ?? props.distanceKm ?? (stationExtras.distanceKm as number | undefined),
+      durationMinutes:
+        extras?.durationMinutes ??
+        props.durationMinutes ??
+        (stationExtras.durationMinutes as number | undefined),
       startingPrice: extras?.startingPrice ?? (stationExtras.startingPrice as number | undefined),
       halfWashPrice: extras?.halfWashPrice ?? (stationExtras.halfWashPrice as number | undefined),
       fullWashPrice: extras?.fullWashPrice ?? (stationExtras.fullWashPrice as number | undefined),

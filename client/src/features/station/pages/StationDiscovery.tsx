@@ -23,6 +23,7 @@ import { StationFilterModal } from "../components/station-discovery/StationFilte
 import StationDiscoveryMap from "../components/station-discovery/StationDiscoveryMap"
 import LocationAutocomplete from "../components/station-discovery/LocationAutocomplete"
 import { DEFAULT_FILTERS, type FilterOptions, type Station } from "@/features/station/types"
+import { resolveUserCoordinates } from "@/shared/utils/geolocation"
 import { useDebounce } from "@/shared/hooks/useDebounce"
 import Pagination from "@/shared/components/ui/Pagination"
 import { useAuthStore } from "@/features/auth/store/auth.store"
@@ -100,34 +101,23 @@ const StationDiscovery = () => {
     }
   }, [debouncedSearch, localSearch, searchQuery, updateParams])
 
-  const handleGetLocation = useCallback(() => {
-    if (!navigator.geolocation) {
-      setLocationError("Geolocation is not supported by your browser.")
-      return
-    }
+  const handleGetLocation = useCallback(async () => {
     setIsLocating(true)
     setLocationError(null)
 
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const lat = parseFloat(position.coords.latitude.toFixed(6))
-        const lng = parseFloat(position.coords.longitude.toFixed(6))
-        setUserLocation({ latitude: lat, longitude: lng })
-        setIsLocating(false)
-        updateParams({ page: null }, { resetPage: false })
-      },
-      (err) => {
-        setIsLocating(false)
-        if (err.code === 1) {
-          setLocationError(
-            "Location permission denied. Please allow location access for nearest station results."
-          )
-        } else {
-          setLocationError("Could not retrieve your location. Try again.")
-        }
-      },
-      { timeout: 5000, enableHighAccuracy: true }
-    )
+    try {
+      const coords = await resolveUserCoordinates()
+      setUserLocation(coords)
+      updateParams({ page: null }, { resetPage: false })
+    } catch (err) {
+      setLocationError(
+        err instanceof Error
+          ? err.message
+          : "Location is currently unavailable. Try searching your area manually."
+      )
+    } finally {
+      setIsLocating(false)
+    }
   }, [updateParams])
 
   const loadData = useCallback(async () => {
@@ -506,6 +496,7 @@ const StationDiscovery = () => {
               baysCount={station.slotConfig?.bays || 0}
               services={station.amenities || ["Basic Wash", "Full Wash", "Interior Clean"]}
               distanceKm={station.distanceKm}
+              durationMinutes={station.durationMinutes}
               startingPrice={station.startingPrice}
               halfWashPrice={station.halfWashPrice}
               fullWashPrice={station.fullWashPrice}
@@ -570,8 +561,12 @@ const StationDiscovery = () => {
                 ? newFilters.maxDistanceKm
                 : null,
           })
-          if (newFilters.sortBy === "nearest" && !userLocation) {
-            handleGetLocation()
+          if (
+            (newFilters.sortBy === "nearest" ||
+              newFilters.maxDistanceKm !== DEFAULT_FILTERS.maxDistanceKm) &&
+            !userLocation
+          ) {
+            void handleGetLocation()
           }
         }}
         onResetFilters={handleResetFilters}

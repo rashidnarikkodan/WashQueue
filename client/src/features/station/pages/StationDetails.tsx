@@ -10,6 +10,8 @@ import { useAuthStore } from "@/features/auth/store/auth.store"
 import { ROLE, type RoleType } from "@/shared/constants/role.const"
 import { STATION_STATUS } from "../types"
 import { managerApi, type ManagerPermission } from "@/shared/apis/manager.api"
+import { stationApi } from "@/shared/apis/station.api"
+import { resolveUserCoordinates } from "@/shared/utils/geolocation"
 import { StationHeroGallery } from "../components/station-details/StationHeroGallery"
 import { StationAboutSection } from "../components/station-details/StationAboutSection"
 import { StationPricingSection } from "../components/station-details/StationPricingSection"
@@ -44,6 +46,10 @@ export function StationDetails({ role }: CommonStationDetailProps) {
 
   const [managerPermissions, setManagerPermissions] = useState<ManagerPermission[]>([])
   const [noManagedStation, setNoManagedStation] = useState(false)
+  const [drivingInfo, setDrivingInfo] = useState<{
+    distanceKm: number
+    durationMinutes: number
+  } | null>(null)
 
   let currentRole: RoleType = ROLE.CUSTOMER
   if (role) {
@@ -125,6 +131,39 @@ export function StationDetails({ role }: CommonStationDetailProps) {
       clearSelected()
     }
   }, [id, currentRole, fetchStationById, clearSelected])
+
+  const activeStationId = selectedStation?.station.id
+  const activeStationLat = selectedStation?.station.location?.latitude
+  const activeStationLng = selectedStation?.station.location?.longitude
+
+  useEffect(() => {
+    if (
+      currentRole === ROLE.ADMIN ||
+      !activeStationId ||
+      (!activeStationLat && !activeStationLng)
+    ) {
+      return
+    }
+
+    let cancelled = false
+
+    resolveUserCoordinates()
+      .then((coords) => stationApi.getStationById(activeStationId, coords))
+      .then((detail) => {
+        if (cancelled) return
+        const { distanceKm, durationMinutes } = detail.station
+        if (typeof distanceKm === "number" && typeof durationMinutes === "number") {
+          setDrivingInfo({ distanceKm, durationMinutes })
+        }
+      })
+      .catch(() => {
+        // Silently ignore when user location or driving route is unavailable
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [currentRole, activeStationId, activeStationLat, activeStationLng])
 
   if (noManagedStation) {
     return (
@@ -329,6 +368,8 @@ export function StationDetails({ role }: CommonStationDetailProps) {
             stationName={station.name}
             description={station.description}
             address={station.address}
+            distanceKm={drivingInfo?.distanceKm}
+            durationMinutes={drivingInfo?.durationMinutes}
           />
 
           <div className="block lg:hidden">
@@ -378,6 +419,8 @@ export function StationDetails({ role }: CommonStationDetailProps) {
               address={station.address}
               location={station.location}
               stationName={station.name}
+              distanceKm={drivingInfo?.distanceKm}
+              durationMinutes={drivingInfo?.durationMinutes}
             />
           )}
         </div>

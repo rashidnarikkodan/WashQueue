@@ -8,6 +8,7 @@ import { ConfigureSlotConfigInput, SlotConfigResponseDTO } from "../dtos/slot-co
 import { TimeWindowInstance } from "../../domain/entities/TimeWindowInstance"
 import { AvailableTimeWindowsResponseDTO } from "../dtos/available-time-windows.dto"
 import { BookingCalendarResponseDTO } from "../dtos/booking-calendar.dto"
+import { GeoCoordinates } from "../../domain/services/route-distance-provider.interface"
 
 export interface ICreateStationUseCase {
   execute(userId: string, input: CreateStationInput): Promise<Station>
@@ -22,7 +23,7 @@ export interface IUpdateStationUseCase {
 }
 
 export interface IGetStationUseCase {
-  execute(stationId: string): Promise<StationDetailResponseDto>
+  execute(stationId: string, origin?: GeoCoordinates): Promise<StationDetailResponseDto>
 }
 
 export interface IGetStationsUseCase {
