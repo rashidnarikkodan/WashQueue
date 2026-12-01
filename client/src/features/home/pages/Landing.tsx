@@ -11,16 +11,28 @@ const TechCapabilitiesSection = lazy(
 )
 const CTASection = lazy(() => import("../components/landingSections/CTASection"))
 
+const offscreenSectionClass = "[content-visibility:auto] [contain-intrinsic-size:auto_560px]"
+
 export default function Landing() {
   return (
     <div className="min-h-screen bg-background text-foreground transition-colors duration-300">
       <HeroSection />
       <Suspense fallback={<div className="min-h-[320px]" />}>
-        <FeaturesSection />
-        <HowItWorksSection />
-        <ProductPreviewSection />
-        <TechCapabilitiesSection />
-        <CTASection />
+        <div className={offscreenSectionClass}>
+          <FeaturesSection />
+        </div>
+        <div className={offscreenSectionClass}>
+          <HowItWorksSection />
+        </div>
+        <div className={offscreenSectionClass}>
+          <ProductPreviewSection />
+        </div>
+        <div className={offscreenSectionClass}>
+          <TechCapabilitiesSection />
+        </div>
+        <div className={offscreenSectionClass}>
+          <CTASection />
+        </div>
       </Suspense>
     </div>
   )
