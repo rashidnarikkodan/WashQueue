@@ -87,12 +87,21 @@ export const stationApi = {
     }
   },
 
-  getStationById: async (id: string): Promise<StationDetail> => {
+  getStationById: async (
+    id: string,
+    origin?: { latitude: number; longitude: number }
+  ): Promise<StationDetail> => {
     try {
+      const cacheKey = origin
+        ? `stations:detail:${id}:${origin.latitude.toFixed(3)}:${origin.longitude.toFixed(3)}`
+        : `stations:detail:${id}`
+
       return await cachedRequest(
-        `stations:detail:${id}`,
+        cacheKey,
         async () => {
-          const response = await api.get<{ data: StationDetail }>(API_ROUTES.STATIONS.BY_ID(id))
+          const response = await api.get<{ data: StationDetail }>(API_ROUTES.STATIONS.BY_ID(id), {
+            params: origin ? { latitude: origin.latitude, longitude: origin.longitude } : undefined,
+          })
           return response.data.data
         },
         30_000

@@ -84,12 +84,12 @@ const Sidebar = ({ items }: Props) => {
           [@media(max-height:800px)]:max-h-[calc(100vh-80px)]
           sm:[@media(max-height:800px)]:max-h-[calc(100vh-100px)]
           flex-col
-          rounded-r-[2rem]
+          rounded-r-[1.5rem]
           border
           border-border
           bg-card/95
           backdrop-blur-md
-          p-3
+          p-2
           [@media(max-height:800px)]:p-2
           transition-all
           duration-300

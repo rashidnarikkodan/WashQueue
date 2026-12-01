@@ -76,6 +76,7 @@ export interface Station {
   status: StationStatus
   isActive: boolean
   distanceKm?: number
+  durationMinutes?: number
   startingPrice?: number
   halfWashPrice?: number
   fullWashPrice?: number

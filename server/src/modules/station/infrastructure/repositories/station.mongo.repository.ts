@@ -217,7 +217,7 @@ export class StationMongoRepository
       const domainObj = this.mapper.toDomain(doc as IStation)
       if (typeof doc.distance === "number") {
         const distanceKm = parseFloat((doc.distance / 1000).toFixed(1))
-        ;(domainObj as unknown as Record<string, unknown>).distanceKm = distanceKm
+        domainObj.setTravelMetrics(distanceKm)
       }
       return domainObj
     })
@@ -310,7 +310,7 @@ export class StationMongoRepository
 
       const item: HydratedStationItem & { halfWashPrice?: number; fullWashPrice?: number } = {
         station,
-        distanceKm: (station as unknown as { distanceKm?: number }).distanceKm,
+        distanceKm: station.distanceKm,
         startingPrice,
         halfWashPrice,
         fullWashPrice,
@@ -333,8 +333,10 @@ export class StationMongoRepository
 
     const resultStations = paginatedItems.map((item) => {
       const domainObj = item.station
+      if (typeof item.distanceKm === "number") {
+        domainObj.setTravelMetrics(item.distanceKm)
+      }
       const rec = domainObj as unknown as Record<string, unknown>
-      rec.distanceKm = item.distanceKm
       rec.startingPrice = item.startingPrice
       rec.halfWashPrice = item.halfWashPrice
       rec.fullWashPrice = item.fullWashPrice

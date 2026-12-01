@@ -10,7 +10,25 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: "autoUpdate",
+      injectRegister: "script-defer",
       includeAssets: ["favicon.svg", "icons/apple-touch-icon.png"],
+      workbox: {
+        navigateFallbackDenylist: [/^\/sitemap\.xml$/, /^\/robots\.txt$/],
+        globIgnores: ["**/map-vendor-*.js", "**/charts-vendor-*.js", "**/CheckInPage-*.js"],
+        runtimeCaching: [
+          {
+            urlPattern: /\/assets\/.*\.(?:js|css)$/i,
+            handler: "CacheFirst",
+            options: {
+              cacheName: "hashed-assets",
+              expiration: {
+                maxEntries: 80,
+                maxAgeSeconds: 60 * 60 * 24 * 365,
+              },
+            },
+          },
+        ],
+      },
       manifest: {
         name: "WashQueue",
         short_name: "WashQueue",
@@ -58,23 +76,21 @@ export default defineConfig({
     include: ["recharts"],
   },
   build: {
+    chunkSizeWarningLimit: 1100,
     rollupOptions: {
       output: {
         manualChunks(id) {
           if (
-            id.includes("node_modules/react/") ||
-            id.includes("node_modules/react-dom/") ||
-            id.includes("node_modules/react-router")
+            /[\\/]node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/.test(
+              id
+            )
           ) {
             return "react-vendor"
           }
-          if (id.includes("node_modules/recharts")) {
-            return "charts-vendor"
-          }
-          if (id.includes("node_modules/maplibre-gl")) {
+          if (/[\\/]node_modules[\\/]maplibre-gl[\\/]/.test(id)) {
             return "map-vendor"
           }
-          if (id.includes("node_modules/socket.io-client")) {
+          if (/[\\/]node_modules[\\/](socket\.io-client|engine\.io-client)[\\/]/.test(id)) {
             return "socket-vendor"
           }
         },

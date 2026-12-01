@@ -1,17 +1,21 @@
 import { useState } from "react"
-import { ShieldCheck, Leaf, Clock, Info, MapPin, Copy, Check } from "lucide-react"
+import { ShieldCheck, Clock, Info, MapPin, Copy, Check, Car, QrCode, Activity } from "lucide-react"
 import type { Station } from "../../types"
 
 interface StationAboutSectionProps {
   stationName: string
   description?: string
   address?: Station["address"]
+  distanceKm?: number
+  durationMinutes?: number
 }
 
 export function StationAboutSection({
   stationName,
   description,
   address,
+  distanceKm,
+  durationMinutes,
 }: StationAboutSectionProps) {
   const [copied, setCopied] = useState(false)
 
@@ -68,6 +72,23 @@ export function StationAboutSection({
             </button>
           </div>
         )}
+
+        {(typeof distanceKm === "number" || typeof durationMinutes === "number") && (
+          <div className="flex flex-wrap items-center gap-5 pt-2 text-sm sm:text-base font-bold text-foreground">
+            {typeof distanceKm === "number" && (
+              <span className="inline-flex items-center gap-2">
+                <Car size={18} className="text-primary shrink-0" />
+                <span>{distanceKm.toFixed(1)} km drive</span>
+              </span>
+            )}
+            {typeof durationMinutes === "number" && (
+              <span className="inline-flex items-center gap-2">
+                <Clock size={18} className="text-primary shrink-0" />
+                <span>{durationMinutes} min away</span>
+              </span>
+            )}
+          </div>
+        )}
       </div>
 
       <div className="flex flex-wrap items-center gap-8 pt-4 border-t border-border/60 relative z-10">
@@ -76,25 +97,25 @@ export function StationAboutSection({
             <ShieldCheck size={18} />
           </div>
           <span className="text-xs font-bold uppercase tracking-wider text-foreground">
-            Certified Pro
+            Verified Station
           </span>
         </div>
 
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-lg bg-success/10 border border-success/20 text-success flex items-center justify-center shrink-0">
-            <Leaf size={18} />
+            <Activity size={18} />
           </div>
           <span className="text-xs font-bold uppercase tracking-wider text-foreground">
-            Eco-Friendly
+            Live Queue Tracking
           </span>
         </div>
 
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-lg bg-success/10 border border-success/20 text-success flex items-center justify-center shrink-0">
-            <Clock size={18} />
+            <QrCode size={18} />
           </div>
           <span className="text-xs font-bold uppercase tracking-wider text-foreground">
-            24/7 Access
+            QR Check-In
           </span>
         </div>
       </div>

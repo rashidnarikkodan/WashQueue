@@ -315,7 +315,9 @@ export default function StationDiscoveryMap({
                   <span>{selectedStation.slotConfig?.bays || 4} Bays</span>
                   {selectedStation.distanceKm !== undefined && (
                     <span className="text-muted-foreground">
-                      • {selectedStation.distanceKm} km away
+                      • {selectedStation.distanceKm.toFixed(1)} km away
+                      {selectedStation.durationMinutes !== undefined &&
+                        ` • ${selectedStation.durationMinutes} min`}
                     </span>
                   )}
                 </div>

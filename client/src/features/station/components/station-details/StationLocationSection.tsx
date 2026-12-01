@@ -1,4 +1,4 @@
-import { MapPin, Navigation } from "lucide-react"
+import { MapPin, Navigation, Clock, Car } from "lucide-react"
 import LocationPickerMap from "@/shared/components/map/LocationPickerMap"
 
 interface StationLocationSectionProps {
@@ -13,12 +13,16 @@ interface StationLocationSectionProps {
     longitude?: number
   }
   stationName?: string
+  distanceKm?: number
+  durationMinutes?: number
 }
 
 export function StationLocationSection({
   address,
   location,
   stationName,
+  distanceKm,
+  durationMinutes,
 }: StationLocationSectionProps) {
   const fullAddress = address?.street ? `${address.street}, ${address.city}` : "Station Address"
 
@@ -56,6 +60,22 @@ export function StationLocationSection({
             <div>
               <h4 className="text-base sm:text-lg font-bold text-foreground">{fullAddress}</h4>
               <p className="text-xs sm:text-sm font-semibold text-muted-foreground">{cityState}</p>
+              {(typeof distanceKm === "number" || typeof durationMinutes === "number") && (
+                <div className="flex flex-wrap items-center gap-3 mt-2 text-xs font-bold text-primary">
+                  {typeof distanceKm === "number" && (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-primary/10 border border-primary/20">
+                      <Car size={13} />
+                      {distanceKm.toFixed(1)} km drive
+                    </span>
+                  )}
+                  {typeof durationMinutes === "number" && (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-primary/10 border border-primary/20">
+                      <Clock size={13} />
+                      {durationMinutes} min
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
           </div>
 

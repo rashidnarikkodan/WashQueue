@@ -4,8 +4,8 @@ import { useAuthStore } from "../../features/auth/store/auth.store"
 import { ROLE, VIEW_MODE } from "../../shared/constants/role.const"
 import { APP_ROUTES } from "../../shared/constants/appRoutes.const"
 import { Navigate } from "react-router-dom"
-const MainLayout = lazy(() => import("../layouts/MainLayout"))
-const Landing = lazy(() => import("../../features/home/pages/Landing"))
+import MainLayout from "../layouts/MainLayout"
+import Landing from "../../features/home/pages/Landing"
 const Home = lazy(() => import("../../features/home/pages/Home"))
 const StationDetails = lazy(() => import("../../features/station/pages/StationDetails"))
 const StationDiscovery = lazy(() => import("../../features/station/pages/StationDiscovery"))
@@ -32,7 +32,7 @@ const RootPathResolver = () => {
   const isLoading = useAuthStore((s) => s.isLoading)
   const activeViewMode = useAuthStore((s) => s.activeViewMode)
 
-  if (isLoading) {
+  if (isLoading && isAuthenticated) {
     return null
   }
 

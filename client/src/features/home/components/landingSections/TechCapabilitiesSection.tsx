@@ -19,7 +19,7 @@ export default function TechCapabilitiesSection() {
                     <Cpu className="h-6 w-6" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-foreground text-lg">Redis-Based Queue Engine</h4>
+                    <h3 className="font-bold text-foreground text-lg">Redis-Based Queue Engine</h3>
                     <p className="text-sm text-muted-foreground mt-1">
                       Sub-millisecond queue priority handling using low-latency in-memory data
                       structures.

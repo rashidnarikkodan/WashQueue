@@ -1,17 +1,41 @@
+import { lazy, Suspense, useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { ArrowRight } from "lucide-react"
-import HeroAnimation from "./HeroAnimation"
+
+const HeroAnimation = lazy(() => import("./HeroAnimation"))
 
 export default function HeroSection() {
   const navigate = useNavigate()
+  const [showAnimation, setShowAnimation] = useState(false)
+
+  useEffect(() => {
+    // Skip heavy decorative motion/SVG animation on mobile viewports to preserve CPU & TBT
+    const mq = window.matchMedia("(min-width: 768px)")
+    if (!mq.matches) return
+
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number
+      cancelIdleCallback?: (id: number) => void
+    }
+    if (typeof win.requestIdleCallback === "function") {
+      const id = win.requestIdleCallback(() => setShowAnimation(true), { timeout: 600 })
+      return () => win.cancelIdleCallback?.(id)
+    }
+    const timer = window.setTimeout(() => setShowAnimation(true), 150)
+    return () => window.clearTimeout(timer)
+  }, [])
 
   return (
     <section className="relative min-h-[calc(100svh-4rem)] overflow-hidden bg-background">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-16 z-0 opacity-30 sm:inset-x-auto sm:-right-6 sm:-bottom-20 sm:w-[56%] lg:opacity-100 xl:-right-10 xl:top-24"
+        className="pointer-events-none hidden md:block absolute inset-x-0 top-16 z-0 opacity-30 sm:inset-x-auto sm:-right-6 sm:-bottom-20 sm:w-[56%] lg:opacity-100 xl:-right-10 xl:top-24"
       >
-        <HeroAnimation />
+        {showAnimation && (
+          <Suspense fallback={null}>
+            <HeroAnimation />
+          </Suspense>
+        )}
       </div>
       {/* Readability gradient: left side only, so the scene stays clean */}
       <div className="pointer-events-none absolute inset-y-0 left-0 z-[1] w-full bg-gradient-to-r from-background via-background/70 to-transparent lg:w-1/2" />

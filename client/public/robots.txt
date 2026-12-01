@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://washqueue.rashidnarikkodan.online/sitemap.xml

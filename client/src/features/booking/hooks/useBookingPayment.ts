@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect } from "react"
 import { toast } from "sonner"
 import { paymentApi } from "@/shared/apis/payment.api"
+import { loadRazorpayScript } from "@/shared/utils/loadRazorpay"
 import { walletApi } from "@/shared/apis/wallet.api"
 import type { BookingResponse } from "@/shared/apis/booking.api"
 import { PAYMENT_METHOD } from "@/shared/constants/payment.constants"
@@ -186,7 +187,8 @@ export function useBookingPayment(isModalOpen = false) {
 
         const razorpayKey = import.meta.env.VITE_RAZORPAY_KEY_ID || "rzp_test_TMRUfl1mCLmihQ"
 
-        if (typeof window.Razorpay === "undefined") {
+        const isSdkLoaded = await loadRazorpayScript()
+        if (!isSdkLoaded || typeof window.Razorpay === "undefined") {
           throw new Error(
             "Razorpay SDK is loading or unavailable. Please check your internet connection and try again."
           )

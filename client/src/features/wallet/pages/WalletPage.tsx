@@ -3,6 +3,7 @@ import { Wallet as WalletIcon, PlusCircle } from "lucide-react"
 import { toast } from "sonner"
 import { walletApi } from "@/shared/apis/wallet.api"
 import type { WalletData, WalletTransactionItem } from "@/shared/apis/wallet.api"
+import { loadRazorpayScript } from "@/shared/utils/loadRazorpay"
 
 import { WalletHeroCard } from "../components/WalletHeroCard"
 import { RefundTrackerCard } from "../components/RefundTrackerCard"
@@ -130,20 +131,6 @@ export default function WalletPage() {
     } finally {
       setIsExporting(false)
     }
-  }
-
-  const loadRazorpayScript = (): Promise<boolean> => {
-    return new Promise((resolve) => {
-      if (window.Razorpay) {
-        resolve(true)
-        return
-      }
-      const script = document.createElement("script")
-      script.src = "https://checkout.razorpay.com/v1/checkout.js"
-      script.onload = () => resolve(true)
-      script.onerror = () => resolve(false)
-      document.body.appendChild(script)
-    })
   }
 
   const handleTopUpSubmit = async () => {
