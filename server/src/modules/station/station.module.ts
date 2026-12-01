@@ -32,6 +32,7 @@ import { VehicleClassMongoRepository } from "../vehicle-catalog/infrastructure/r
 import { RedisCacheService } from "@/shared/infrastructure/cache/redis-cache.service"
 import { UserRepository } from "../user/infrastructure/repository/user.mongo.repository"
 import { notificationDispatcherService } from "../notification/notification.module"
+import { MapboxMatrixService } from "./infrastructure/services/mapbox-matrix.service"
 
 export const stationRepository = new StationMongoRepository()
 export const ownerRepository = new OwnerMongoRepository()
@@ -110,12 +111,20 @@ const updateStationUseCase = new UpdateStationUseCase(
   transactionRunner,
   notificationDispatcherService
 )
+const routeDistanceProvider = new MapboxMatrixService()
+
 const getStationUseCase = new GetStationUseCase(
   stationRepository,
   stationPricingRepository,
-  extraServiceRepository
+  extraServiceRepository,
+  routeDistanceProvider
 )
-const getStationsUseCase = new GetStationsUseCase(stationRepository, userRepository)
+
+const getStationsUseCase = new GetStationsUseCase(
+  stationRepository,
+  userRepository,
+  routeDistanceProvider
+)
 
 const submitStationUseCase = new SubmitStationUseCase(
   stationRepository,

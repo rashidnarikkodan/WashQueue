@@ -79,7 +79,17 @@ export class StationController {
 
   getById = async (req: Request, res: Response) => {
     const stationId = this.stationMapper.extractStationId(req)
-    const result = await this.getStationUseCase.execute(stationId)
+    const latitude = Number(req.query.latitude)
+    const longitude = Number(req.query.longitude)
+    const origin =
+      req.query.latitude !== undefined &&
+      req.query.longitude !== undefined &&
+      Number.isFinite(latitude) &&
+      Number.isFinite(longitude)
+        ? { latitude, longitude }
+        : undefined
+
+    const result = await this.getStationUseCase.execute(stationId, origin)
 
     success(res, result, HTTP_STATUS.OK, "Station retrieved successfully")
   }

@@ -240,7 +240,13 @@ export const getStationsQuery = z.object({
   status: z.enum([...Object.values(StationStatus), "all"]).optional(),
   sortBy: z.string().optional(),
   search: z.string().optional(),
-  latitude: z.string().optional(),
-  longitude: z.string().optional(),
+  latitude: z.preprocess(
+    (val) => (val === "" || val === undefined ? undefined : Number(val)),
+    z.number().finite().optional()
+  ),
+  longitude: z.preprocess(
+    (val) => (val === "" || val === undefined ? undefined : Number(val)),
+    z.number().finite().optional()
+  ),
   ownerId: z.string().optional(),
 })

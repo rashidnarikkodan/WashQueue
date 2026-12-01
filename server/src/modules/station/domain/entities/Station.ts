@@ -86,6 +86,8 @@ export interface StationProps {
   status: StationStatus
   isActive: boolean
   isFavorite?: boolean
+  distanceKm?: number
+  durationMinutes?: number
 
   createdAt: Date
   updatedAt: Date
@@ -116,6 +118,21 @@ export class Station {
 
   setFavorite(isFav: boolean): void {
     this.props.isFavorite = isFav
+  }
+
+  get distanceKm(): number | undefined {
+    return this.props.distanceKm
+  }
+
+  get durationMinutes(): number | undefined {
+    return this.props.durationMinutes
+  }
+
+  setTravelMetrics(distanceKm: number, durationMinutes?: number): void {
+    this.props.distanceKm = distanceKm
+    if (durationMinutes !== undefined) {
+      this.props.durationMinutes = durationMinutes
+    }
   }
 
   get operatingHours() {
