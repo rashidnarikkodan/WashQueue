@@ -47,9 +47,11 @@ jobs:
             --cache-control "public, max-age=31536000, immutable"
 
           for file in client/dist/workbox-*.js; do
-            [ -e "$file" ] && aws s3 cp "$file" "s3://${S3_BUCKET}/$(basename "$file")" \
-              --cache-control "public, max-age=31536000, immutable" \
-              --content-type "application/javascript"
+            if [ -e "$file" ]; then
+              aws s3 cp "$file" "s3://${S3_BUCKET}/$(basename "$file")" \
+                --cache-control "public, max-age=31536000, immutable" \
+                --content-type "application/javascript"
+            fi
           done
 
       - name: Deploy non-hashed static files to S3
