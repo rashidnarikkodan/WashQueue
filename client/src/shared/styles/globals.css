@@ -1,25 +1,30 @@
 @import "tailwindcss";
 
-* {
+html,
+body {
   scrollbar-width: thin;
   scrollbar-color: rgb(var(--primary) / 0.25) transparent;
 }
 
-*::-webkit-scrollbar {
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
-*::-webkit-scrollbar-track {
+html::-webkit-scrollbar-track,
+body::-webkit-scrollbar-track {
   background: transparent;
 }
 
-*::-webkit-scrollbar-thumb {
+html::-webkit-scrollbar-thumb,
+body::-webkit-scrollbar-thumb {
   background: rgb(var(--muted-foreground) / 0.25);
   border-radius: 9999px;
 }
 
-*::-webkit-scrollbar-thumb:hover {
+html::-webkit-scrollbar-thumb:hover,
+body::-webkit-scrollbar-thumb:hover {
   background: rgb(var(--primary) / 0.5);
 }
 

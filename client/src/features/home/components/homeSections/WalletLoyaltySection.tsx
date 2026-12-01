@@ -11,6 +11,7 @@ import {
 import { toast } from "sonner"
 import { useAuthStore } from "@/features/auth/store/auth.store"
 import { walletApi, type WalletData } from "@/shared/apis/wallet.api"
+import { loadRazorpayScript } from "@/shared/utils/loadRazorpay"
 import TopUpModal from "@/features/wallet/components/TopUpModal"
 import FeatureLock from "@/shared/components/ui/FeatureLock"
 
@@ -47,20 +48,6 @@ export default function WalletLoyaltySection() {
   const tierTarget = 2500
   const tierProgress = 0
   const pointsToNextTier = tierTarget
-
-  const loadRazorpayScript = (): Promise<boolean> => {
-    return new Promise((resolve) => {
-      if (window.Razorpay) {
-        resolve(true)
-        return
-      }
-      const script = document.createElement("script")
-      script.src = "https://checkout.razorpay.com/v1/checkout.js"
-      script.onload = () => resolve(true)
-      script.onerror = () => resolve(false)
-      document.body.appendChild(script)
-    })
-  }
 
   const handleTopUpSubmit = async () => {
     if (!topUpAmount || topUpAmount < 1) {

@@ -23,7 +23,13 @@ export default function FeaturesSection() {
           <div className="md:col-span-8 p-8 rounded-3xl border border-border bg-card/40 backdrop-blur-sm overflow-hidden flex flex-col justify-between relative group hover:border-primary/45 transition-colors duration-300">
             <div className="absolute -bottom-8 -right-8 w-1/2 h-[60%] opacity-20 pointer-events-none group-hover:scale-105 transition-transform duration-500">
               <img
-                src="https://api.builder.io/api/v1/image/assets/TEMP/aa66c86536f6d1760602c2a35449cf7ce79ac9cd?width=1068"
+                src="https://api.builder.io/api/v1/image/assets/TEMP/aa66c86536f6d1760602c2a35449cf7ce79ac9cd?width=640&format=webp"
+                srcSet="https://api.builder.io/api/v1/image/assets/TEMP/aa66c86536f6d1760602c2a35449cf7ce79ac9cd?width=400&format=webp 400w, https://api.builder.io/api/v1/image/assets/TEMP/aa66c86536f6d1760602c2a35449cf7ce79ac9cd?width=640&format=webp 640w, https://api.builder.io/api/v1/image/assets/TEMP/aa66c86536f6d1760602c2a35449cf7ce79ac9cd?width=1068&format=webp 1068w"
+                sizes="(max-width: 768px) 180px, 420px"
+                width={534}
+                height={168}
+                loading="lazy"
+                decoding="async"
                 alt="Telemetry tracker"
                 className="w-full h-full object-cover rounded-tl-2xl border-l border-t border-border/40"
               />
