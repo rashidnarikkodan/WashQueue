@@ -96,7 +96,7 @@ export default function MobileBottomNav({ items, showMenuSheet = true }: MobileB
       {/* Fixed Bottom Navigation Bar (mobile only) */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-card/95 backdrop-blur-md border-t rounded-t-3xl border-border pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(0,0,0,0.08)]"
+        className="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-card/95 backdrop-blur-md border-t rounded-t-2xl border-border pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(0,0,0,0.08)]"
       >
         <div
           className="grid items-center h-16 px-1"
