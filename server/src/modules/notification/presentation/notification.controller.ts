@@ -44,7 +44,7 @@ export class NotificationController {
       throw new UnauthorizedError(ERROR_MESSAGES.UNAUTHORIZED)
     }
 
-    const id = req.params.id as string
+    const id = req.params.notificationId as string
     if (!id) {
       throw new AppError("Notification ID is required", HTTP_STATUS.BAD_REQUEST)
     }
@@ -77,7 +77,7 @@ export class NotificationController {
       throw new UnauthorizedError(ERROR_MESSAGES.UNAUTHORIZED)
     }
 
-    const id = req.params.id as string
+    const id = req.params.notificationId as string
     if (!id) {
       throw new AppError("Notification ID is required", HTTP_STATUS.BAD_REQUEST)
     }
@@ -102,7 +102,7 @@ export class NotificationController {
       throw new UnauthorizedError(ERROR_MESSAGES.UNAUTHORIZED)
     }
 
-    const id = req.params.id as string
+    const id = req.params.notificationId as string
     if (!id) {
       throw new AppError("Notification ID is required", HTTP_STATUS.BAD_REQUEST)
     }
@@ -117,7 +117,7 @@ export class NotificationController {
       throw new UnauthorizedError(ERROR_MESSAGES.UNAUTHORIZED)
     }
 
-    const id = req.params.id as string
+    const id = req.params.notificationId as string
     if (!id) {
       throw new AppError("Notification ID is required", HTTP_STATUS.BAD_REQUEST)
     }

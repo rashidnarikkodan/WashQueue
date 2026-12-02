@@ -4,6 +4,7 @@ import { Issue } from "../../domain/entities/Issue"
 import { IssueStatus } from "../../domain/value-objects/issue-status.vo"
 import { IssuePriority } from "../../domain/value-objects/issue-priority.vo"
 import { IssueCategory } from "../../domain/value-objects/issue-category.vo"
+import { CaseIdService } from "../../domain/services/case-id.service"
 import { IIssueRepository } from "../../domain/repositories/issue.repository.interface"
 import { IBookingRepository } from "@/modules/booking/domain/repositories/booking.repository"
 import { INotificationDispatcherService } from "@/modules/notification/notification.module"
@@ -37,11 +38,12 @@ export class CreateIssueUseCase implements ICreateIssueUseCase {
       existingIssue.status !== IssueStatus.RESOLVED
     ) {
       throw new ConflictError(
-        `An active issue (#${existingIssue.id}) is already ${existingIssue.status} for this booking`
+        `An active issue (#${existingIssue.caseId || existingIssue.id}) is already ${existingIssue.status} for this booking`
       )
     }
 
     const issue = new Issue({
+      caseId: CaseIdService.generate(),
       bookingId: dto.bookingId,
       customerId: dto.customerId,
       stationId: booking.stationId,
@@ -73,8 +75,8 @@ export class CreateIssueUseCase implements ICreateIssueUseCase {
           defaultPayload: {
             type: "SYSTEM",
             title: "New Issue Reported",
-            message: `Customer reported an issue for booking #${booking.bookingNumber ?? booking.id}`,
-            data: { issueId: createdIssue.id, bookingId: booking.id },
+            message: `Customer reported an issue (${createdIssue.caseId || createdIssue.id}) for booking #${booking.bookingNumber ?? booking.id}`,
+            data: { issueId: createdIssue.id, caseId: createdIssue.caseId, bookingId: booking.id },
           },
         })
         .catch(() => {})

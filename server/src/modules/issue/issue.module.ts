@@ -11,8 +11,8 @@ import { AssignIssueUseCase } from "./application/use-cases/assign-issue.use-cas
 import { ResolveIssueUseCase } from "./application/use-cases/resolve-issue.use-case"
 import { EscalateIssueUseCase } from "./application/use-cases/escalate-issue.use-case"
 import { CloseIssueUseCase } from "./application/use-cases/close-issue.use-case"
-import { IssueController } from "./presentation/controllers/issue.controller"
-import { createIssueRouter } from "./presentation/routers/issue.routes"
+import { IssueController } from "./presentation/issue.controller"
+import { createIssueRouter } from "./presentation/issue.routes"
 
 // Repository (Data Access)
 export const issueRepository = new IssueMongoRepository()

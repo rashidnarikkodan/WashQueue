@@ -52,7 +52,7 @@ export class ReviewController {
       throw new UnauthorizedError(ERROR_MESSAGES.UNAUTHORIZED)
     }
 
-    const reviewId = req.params.id as string
+    const reviewId = req.params.reviewId as string
     if (!reviewId) {
       throw new AppError("Review ID is required", HTTP_STATUS.BAD_REQUEST)
     }
@@ -62,7 +62,7 @@ export class ReviewController {
   }
 
   getById = async (req: Request, res: Response) => {
-    const reviewId = req.params.id as string
+    const reviewId = req.params.reviewId as string
     if (!reviewId) {
       throw new AppError("Review ID is required", HTTP_STATUS.BAD_REQUEST)
     }
@@ -115,7 +115,7 @@ export class ReviewController {
       throw new UnauthorizedError(ERROR_MESSAGES.UNAUTHORIZED)
     }
 
-    const reviewId = req.params.id as string
+    const reviewId = req.params.reviewId as string
     if (!reviewId) {
       throw new AppError("Review ID is required", HTTP_STATUS.BAD_REQUEST)
     }
@@ -167,7 +167,7 @@ export class ReviewController {
       )
     }
 
-    const reviewId = req.params.id as string
+    const reviewId = req.params.reviewId as string
     if (!reviewId) {
       throw new AppError("Review ID is required", HTTP_STATUS.BAD_REQUEST)
     }
@@ -188,7 +188,7 @@ export class ReviewController {
       throw new AppError("Report review use case not configured", HTTP_STATUS.INTERNAL_SERVER_ERROR)
     }
 
-    const reviewId = req.params.id as string
+    const reviewId = req.params.reviewId as string
     if (!reviewId) {
       throw new AppError("Review ID is required", HTTP_STATUS.BAD_REQUEST)
     }
@@ -207,7 +207,7 @@ export class ReviewController {
       )
     }
 
-    const reviewId = req.params.id as string
+    const reviewId = req.params.reviewId as string
     if (!reviewId) {
       throw new AppError("Review ID is required", HTTP_STATUS.BAD_REQUEST)
     }

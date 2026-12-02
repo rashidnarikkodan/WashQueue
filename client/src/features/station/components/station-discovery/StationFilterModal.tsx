@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useRef, useCallback } from "react"
 import { X, Star, Bike, Car, Truck, SlidersHorizontal, Check, Sparkles } from "lucide-react"
-import { vehicleCatelogApi } from "@/shared/apis/catelog.api"
+import { vehicleCatalogApi } from "@/shared/apis/catalog.api"
 import { stationApi } from "@/shared/apis/station.api"
 import { useVehicleStore } from "@/features/vehicle/store/vehicle.store"
 import { useAuthStore } from "@/features/auth/store/auth.store"
-import type { VehicleCategory } from "@/features/vehicle-catelog/types"
+import type { VehicleCategory } from "@/features/vehicle-catalog/types"
 import { DEFAULT_FILTERS, type FilterOptions, type FilterMetadata } from "../../types"
 
 interface StationFilterModalProps {
@@ -157,7 +157,7 @@ export const StationFilterModal: React.FC<StationFilterModalProps> = ({
       setLoadingMetadata(true)
       try {
         const [catData, metaData] = await Promise.all([
-          vehicleCatelogApi.getCategories().catch(() => []),
+          vehicleCatalogApi.getCategories().catch(() => []),
           stationApi.getFilterOptions().catch(() => null),
         ])
 

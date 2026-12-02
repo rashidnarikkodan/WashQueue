@@ -5,8 +5,8 @@ import { ERROR_MESSAGES } from "@/shared/constants/error.constants"
 import success from "@/shared/utils/success"
 import { UnauthorizedError } from "@/shared/domain/errors/unauthorized-error"
 import { AppError } from "@/shared/domain/errors/app-error"
-import { IssueStatus } from "../../domain/value-objects/issue-status.vo"
-import { IssuePriority } from "../../domain/value-objects/issue-priority.vo"
+import { IssueStatus } from "../domain/value-objects/issue-status.vo"
+import { IssuePriority } from "../domain/value-objects/issue-priority.vo"
 import {
   ICreateIssueUseCase,
   IGetIssueByIdUseCase,
@@ -18,8 +18,8 @@ import {
   IResolveIssueUseCase,
   IEscalateIssueUseCase,
   ICloseIssueUseCase,
-} from "../../application/interfaces/issue-usecases.interface"
-import { IssueDTOMapper } from "../../application/mappers/issue-dto.mapper"
+} from "../application/interfaces/issue-usecases.interface"
+import { IssueDTOMapper } from "../application/mappers/issue-dto.mapper"
 
 interface IssueQueryParams {
   page?: number
@@ -156,7 +156,7 @@ export class IssueController {
   }
 
   getById = async (req: AuthenticatedRequest, res: Response) => {
-    const issueId = req.params.id as string
+    const issueId = req.params.issueId as string
     const userId = req.user?.userId
     const role = req.user?.role
     if (!userId || !role) {
@@ -168,7 +168,7 @@ export class IssueController {
   }
 
   updateStatus = async (req: AuthenticatedRequest, res: Response) => {
-    const issueId = req.params.id as string
+    const issueId = req.params.issueId as string
     const actionBy = req.user?.userId
     if (!actionBy) {
       throw new UnauthorizedError(ERROR_MESSAGES.UNAUTHORIZED)
@@ -184,7 +184,7 @@ export class IssueController {
   }
 
   assign = async (req: AuthenticatedRequest, res: Response) => {
-    const issueId = req.params.id as string
+    const issueId = req.params.issueId as string
     const assignedBy = req.user?.userId
     if (!assignedBy) {
       throw new UnauthorizedError(ERROR_MESSAGES.UNAUTHORIZED)
@@ -200,7 +200,7 @@ export class IssueController {
   }
 
   escalate = async (req: AuthenticatedRequest, res: Response) => {
-    const issueId = req.params.id as string
+    const issueId = req.params.issueId as string
     const escalatedBy = req.user?.userId
     if (!escalatedBy) {
       throw new UnauthorizedError(ERROR_MESSAGES.UNAUTHORIZED)
@@ -216,7 +216,7 @@ export class IssueController {
   }
 
   resolve = async (req: AuthenticatedRequest, res: Response) => {
-    const issueId = req.params.id as string
+    const issueId = req.params.issueId as string
     const resolvedBy = req.user?.userId
     if (!resolvedBy) {
       throw new UnauthorizedError(ERROR_MESSAGES.UNAUTHORIZED)
@@ -234,7 +234,7 @@ export class IssueController {
   }
 
   close = async (req: AuthenticatedRequest, res: Response) => {
-    const issueId = req.params.id as string
+    const issueId = req.params.issueId as string
     const closedBy = req.user?.userId
     if (!closedBy) {
       throw new UnauthorizedError(ERROR_MESSAGES.UNAUTHORIZED)

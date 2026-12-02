@@ -61,7 +61,7 @@ export class PaymentController {
       throw new UnauthorizedError(ERROR_MESSAGES.UNAUTHORIZED)
     }
 
-    const { id: reservationId } = req.params as { id: string }
+    const { reservationId } = req.params as { reservationId: string }
 
     await this.cancelBookingReservationUseCase.execute(reservationId, userId)
 

@@ -6,15 +6,15 @@ import {
   IUpdateKnowledgeDocumentUseCase,
   IDeleteKnowledgeDocumentUseCase,
   ISearchKnowledgeDocumentUseCase,
-} from "../application/interfaces/knowledge-document-usecases.interface"
+} from "../../application/interfaces/knowledge-document-usecases.interface"
 import success from "@/shared/utils/success"
 import { HTTP_STATUS } from "@/shared/constants/http.constants"
 import {
   CreateKnowledgeDocumentDto,
   UpdateKnowledgeDocumentDto,
   GetKnowledgeDocumentsQuery,
-} from "../application/dto/knowledge-document.dto"
-import { KnowledgeDocumentDTOMapper } from "../application/mappers/knowledge-document-dto.mapper"
+} from "../../application/dto/knowledge-document.dto"
+import { KnowledgeDocumentDTOMapper } from "../../application/mappers/knowledge-document-dto.mapper"
 
 export class KnowledgeDocumentController {
   constructor(
@@ -52,8 +52,8 @@ export class KnowledgeDocumentController {
   }
 
   getById = async (req: Request, res: Response) => {
-    const id = req.params.id as string
-    const data = await this.getByIdUseCase.execute(id)
+    const documentId = req.params.documentId as string
+    const data = await this.getByIdUseCase.execute(documentId)
     success(
       res,
       KnowledgeDocumentDTOMapper.toDTO(data),
@@ -63,8 +63,11 @@ export class KnowledgeDocumentController {
   }
 
   update = async (req: Request, res: Response) => {
-    const id = req.params.id as string
-    const data = await this.updateUseCase.execute(id, req.body as UpdateKnowledgeDocumentDto)
+    const documentId = req.params.documentId as string
+    const data = await this.updateUseCase.execute(
+      documentId,
+      req.body as UpdateKnowledgeDocumentDto
+    )
     success(
       res,
       KnowledgeDocumentDTOMapper.toDTO(data),
@@ -74,8 +77,8 @@ export class KnowledgeDocumentController {
   }
 
   delete = async (req: Request, res: Response) => {
-    const id = req.params.id as string
-    await this.deleteUseCase.execute(id)
+    const documentId = req.params.documentId as string
+    await this.deleteUseCase.execute(documentId)
     success(res, null, HTTP_STATUS.OK, "Knowledge document deleted successfully")
   }
 

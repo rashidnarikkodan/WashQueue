@@ -25,5 +25,5 @@ export const verifyPaymentSchema = z.object({
 })
 
 export const reservationIdParamSchema = z.object({
-  id: z.string().min(1, "Reservation ID is required"),
+  reservationId: z.string().min(1, "Reservation ID is required"),
 })
