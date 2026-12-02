@@ -6,6 +6,7 @@ export class IssueDTOMapper {
     const data = issue.data
     return {
       id: data.id || "",
+      caseId: data.caseId || "",
       bookingId: data.bookingId,
       customerId: data.customerId,
       stationId: data.stationId,

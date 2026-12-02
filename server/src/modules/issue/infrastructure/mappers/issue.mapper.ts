@@ -152,6 +152,7 @@ export class IssueMapper implements IMapper<Issue, IIssueDocument> {
 
     const props: IssueProps = {
       id: rawObj._id ? rawObj._id.toString() : rawObj.id?.toString(),
+      caseId: rawObj.caseId,
       bookingId: bookingIdStr,
       customerId: customerIdStr,
       stationId: stationIdStr,
@@ -219,6 +220,7 @@ export class IssueMapper implements IMapper<Issue, IIssueDocument> {
     const data = entity instanceof Issue ? entity.data : (entity as IssueProps)
     const persistence: Record<string, unknown> = {}
 
+    if (data.caseId) persistence.caseId = data.caseId
     if (data.bookingId) persistence.bookingId = new Types.ObjectId(data.bookingId)
     if (data.customerId) persistence.customerId = new Types.ObjectId(data.customerId)
     if (data.stationId) persistence.stationId = new Types.ObjectId(data.stationId)
