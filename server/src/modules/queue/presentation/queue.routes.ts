@@ -1,5 +1,5 @@
 import { Router } from "express"
-import { QueueController } from "../controllers/queue.controller"
+import { QueueController } from "./queue.controller"
 import asyncHandler from "@/shared/utils/async-handler"
 import { authenticate } from "@/shared/infrastructure/http/middleware/authenticate"
 import { authorize } from "@/shared/infrastructure/http/middleware/authorize"
@@ -17,7 +17,7 @@ import {
   stallBookingSchema,
   resolveStalledSchema,
   updateBookingStatusSchema,
-} from "../schema/queue.schema"
+} from "./schema/queue.schema"
 
 export const createQueueRouter = (queueController: QueueController): Router => {
   const router = Router()

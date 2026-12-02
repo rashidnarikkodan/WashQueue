@@ -19,9 +19,8 @@ import { RetrySettlementUseCase } from "./application/use-cases/retry-settlement
 import { ManageSettlementHoldUseCase } from "./application/use-cases/manage-settlement-hold.use-case"
 import { ProcessPendingSettlementsUseCase } from "./application/use-cases/process-pending-settlements.use-case"
 import { HandlePayoutWebhookUseCase } from "./application/use-cases/handle-payout-webhook.use-case"
-import { SettlementController } from "./presentation/controllers/settlement.controller"
-import { PayoutWebhookController } from "./presentation/controllers/payout-webhook.controller"
-import { createSettlementRouter } from "./presentation/routers/settlement.routes"
+import { SettlementController } from "./presentation/settlement.controller"
+import { createSettlementRouter } from "./presentation/settlement.routes"
 
 // Repositories
 export const settlementRepository = new SettlementRepository()
@@ -92,15 +91,12 @@ export const settlementController = new SettlementController(
   getAdminSettlementMetricsUseCase,
   getSettlementByIdUseCase,
   retrySettlementUseCase,
-  manageSettlementHoldUseCase
+  manageSettlementHoldUseCase,
+  handlePayoutWebhookUseCase
 )
-export const payoutWebhookController = new PayoutWebhookController(handlePayoutWebhookUseCase)
 
 // Router
-export const settlementRouter = createSettlementRouter(
-  settlementController,
-  payoutWebhookController
-)
+export const settlementRouter = createSettlementRouter(settlementController)
 
 export * from "./domain/entities/Settlement"
 export * from "./domain/entities/Payout"

@@ -1,5 +1,5 @@
 import { Router } from "express"
-import { BookingController } from "../controllers/booking.controller"
+import { BookingController } from "./booking.controller"
 import asyncHandler from "@/shared/utils/async-handler"
 import { authenticate } from "@/shared/infrastructure/http/middleware/authenticate"
 import { validateRequest } from "@/shared/infrastructure/http/middleware/validation.middleware"
@@ -10,7 +10,7 @@ import {
   createWalkInBookingSchema,
   getBookingListQuerySchema,
   bookingIdParamSchema,
-} from "../schema/booking.schema"
+} from "./schema/booking.schema"
 import { ROLE } from "@/shared/constants/role.constants"
 import { authorize } from "@/shared/infrastructure/http/middleware/authorize"
 

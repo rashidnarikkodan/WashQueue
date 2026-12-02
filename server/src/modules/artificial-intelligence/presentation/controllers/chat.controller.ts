@@ -1,7 +1,7 @@
 import { Request, Response } from "express"
 import success from "@/shared/utils/success"
 import { HTTP_STATUS } from "@/shared/constants/http.constants"
-import { IAskKnowledgeUseCase } from "../application/interfaces/chat.usecases"
+import { IAskKnowledgeUseCase } from "../../application/interfaces/chat.usecases"
 
 export class ChatController {
   constructor(private readonly askUseCase: IAskKnowledgeUseCase) {}

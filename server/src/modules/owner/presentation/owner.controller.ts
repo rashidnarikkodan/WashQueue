@@ -129,7 +129,7 @@ export class OwnerController {
   }
 
   approveOwner = async (req: AuthenticatedRequest, res: Response) => {
-    const rawId = req.params.id
+    const rawId = req.params.ownerId
     const candidateId = Array.isArray(rawId) ? rawId[0] : rawId
     if (!candidateId || typeof candidateId !== "string" || !candidateId.trim()) {
       throw new AppError("Owner ID or User ID is required", HTTP_STATUS.BAD_REQUEST)

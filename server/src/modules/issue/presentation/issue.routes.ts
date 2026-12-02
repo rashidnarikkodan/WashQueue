@@ -1,5 +1,5 @@
 import { Router } from "express"
-import { IssueController } from "../controllers/issue.controller"
+import { IssueController } from "./issue.controller"
 import asyncHandler from "@/shared/utils/async-handler"
 import { authenticate } from "@/shared/infrastructure/http/middleware/authenticate"
 import { authorize } from "@/shared/infrastructure/http/middleware/authorize"
@@ -14,7 +14,7 @@ import {
   resolveIssueSchema,
   closeIssueSchema,
   issueQuerySchema,
-} from "../schemas/issue.schema"
+} from "./schemas/issue.schema"
 
 export const createIssueRouter = (issueController: IssueController): Router => {
   const router = Router()

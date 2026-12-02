@@ -19,8 +19,8 @@ import {
   IStallBookingUseCase,
   IValidateQRForCheckInUseCase,
   IAdvanceBookingStatusUseCase,
-} from "../../application/interfaces/queue-usecases.interface"
-import { QueueDTOMapper } from "../../application/mappers/queue-dto.mapper"
+} from "../application/interfaces/queue-usecases.interface"
+import { QueueDTOMapper } from "../application/mappers/queue-dto.mapper"
 
 export class QueueController {
   constructor(

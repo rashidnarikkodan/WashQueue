@@ -11,9 +11,9 @@ import {
   ICreateWalkInBookingUseCase,
   IGetBookingUseCase,
   IGetUserBookingsUseCase,
-} from "../../application/interfaces/booking-usecases.interface"
-import { getBookingListQuerySchema } from "../schema/booking.schema"
-import { BookingStatus } from "../../domain/entities/Booking"
+} from "../application/interfaces/booking-usecases.interface"
+import { getBookingListQuerySchema } from "./schema/booking.schema"
+import { BookingStatus } from "../domain/entities/Booking"
 
 export class BookingController {
   constructor(
