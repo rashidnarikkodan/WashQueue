@@ -14,7 +14,7 @@ import {
 } from "lucide-react"
 import FormInput from "@/shared/components/form/FormInput"
 import FormSwitch from "@/shared/components/form/FormSwitch"
-import { useVehicleCatelogStore } from "@/features/vehicle-catelog/store/catelog.store"
+import { useVehicleCatalogStore } from "@/features/vehicle-catalog/store/catalog.store"
 import type { ExtraServiceInput } from "../../types"
 
 const PRESET_AMENITIES = [
@@ -59,7 +59,7 @@ export default function ExtraServicesForm({
   onCancel,
   isLoading = false,
 }: ExtraServicesFormProps) {
-  const { categories, classes, loadData } = useVehicleCatelogStore()
+  const { categories, classes, loadData } = useVehicleCatalogStore()
 
   const activeClassIds = useMemo(() => {
     if (!pricing || pricing.length === 0) return null

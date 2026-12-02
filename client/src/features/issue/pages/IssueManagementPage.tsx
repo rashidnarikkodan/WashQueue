@@ -409,7 +409,7 @@ export default function IssueManagementPage({ role: explicitRole }: IssueManagem
                 to={getIssueDetailPath(issue.id)}
                 className="font-mono text-xs font-bold text-foreground hover:text-primary transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
               >
-                #{issue.id}
+                #{issue.caseId || issue.id}
               </Link>
               {issue.customerEvidence && issue.customerEvidence.length > 0 && (
                 <span className="px-1.5 py-0.5 rounded text-[10px] bg-primary/10 text-primary font-bold">
@@ -521,7 +521,7 @@ export default function IssueManagementPage({ role: explicitRole }: IssueManagem
       const csvRows = issues
         .map(
           (i) =>
-            `"${i.id}","${i.bookingId}","${i.status}","${i.priority || "MEDIUM"}","${
+            `"${i.caseId || i.id}","${i.bookingId}","${i.status}","${i.priority || "MEDIUM"}","${
               i.category || "Vehicle Damage"
             }","${i.customerDescription.replace(/"/g, '""')}","${i.createdAt}"`
         )

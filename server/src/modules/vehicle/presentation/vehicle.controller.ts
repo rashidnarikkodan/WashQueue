@@ -54,7 +54,7 @@ export class VehicleController {
       throw new UnauthorizedError(ERROR_MESSAGES.UNAUTHORIZED)
     }
 
-    const { id } = req.params
+    const { vehicleId: id } = req.params
     if (!id || typeof id !== "string") {
       throw new AppError("Vehicle ID is required", HTTP_STATUS.BAD_REQUEST)
     }
@@ -80,7 +80,7 @@ export class VehicleController {
       throw new UnauthorizedError(ERROR_MESSAGES.UNAUTHORIZED)
     }
 
-    const { id } = req.params
+    const { vehicleId: id } = req.params
     if (!id || typeof id !== "string") {
       throw new AppError("Vehicle ID is required", HTTP_STATUS.BAD_REQUEST)
     }
@@ -95,7 +95,7 @@ export class VehicleController {
       throw new UnauthorizedError(ERROR_MESSAGES.UNAUTHORIZED)
     }
 
-    const { id } = req.params
+    const { vehicleId: id } = req.params
     if (!id || typeof id !== "string") {
       throw new AppError("Vehicle ID is required", HTTP_STATUS.BAD_REQUEST)
     }
@@ -120,7 +120,7 @@ export class VehicleController {
       throw new UnauthorizedError(ERROR_MESSAGES.UNAUTHORIZED)
     }
 
-    const { id } = req.params
+    const { vehicleId: id } = req.params
     if (!id || typeof id !== "string") {
       throw new AppError("Vehicle ID is required", HTTP_STATUS.BAD_REQUEST)
     }

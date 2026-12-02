@@ -1,0 +1,211 @@
+analytics.routes.ts
+1. GET /api/analytics/admin
+2. GET /api/analytics/owner
+3. GET /api/analytics/owner/export
+4. GET /api/analytics/manager
+
+
+auth.routes.ts
+1. POST /api/auth/signup
+2. POST /api/auth/login
+3. POST /api/auth/verify-otp
+4. POST /api/auth/google
+5. POST /api/auth/refresh-token
+6. GET /api/auth/me
+7. POST /api/auth/logout
+8. POST /api/auth/forgot-password
+9. POST /api/auth/reset-password
+10. PATCH /api/auth/change-password
+11. POST /api/auth/resend-otp
+
+
+booking.routes.ts
+1. POST /api/bookings/
+2. GET /api/bookings/
+3. GET /api/bookings/:bookingId
+4. PATCH /api/bookings/:bookingId/cancel
+5. PATCH /api/bookings/:bookingId/reschedule
+6. POST /api/bookings/walk-in
+
+
+chat.routes.ts
+1. POST /api/ai/chat/
+
+
+health.routes.ts
+1. GET /health/ (also /api/health/)
+2. GET /health/live (also /api/health/live)
+3. GET /health/ready (also /api/health/ready)
+4. GET /health/metrics (also /api/health/metrics)
+
+
+invoice.routes.ts
+1. GET /api/bookings/:bookingId/invoice
+
+
+issue.routes.ts
+1. POST /api/issues/
+2. GET /api/issues/my-issues
+3. GET /api/issues/station/:stationId
+4. GET /api/issues/admin/all
+5. GET /api/issues/:issueId
+6. PATCH /api/issues/:issueId/status
+7. PATCH /api/issues/:issueId/assign
+8. POST /api/issues/:issueId/escalate
+9. POST /api/issues/:issueId/resolve
+10. POST /api/issues/:issueId/close
+
+
+knowledge-document.routes.ts
+1. POST /api/ai/knowledge-documents/search
+2. POST /api/ai/knowledge-documents/
+3. GET /api/ai/knowledge-documents/
+4. GET /api/ai/knowledge-documents/:documentId
+5. PUT /api/ai/knowledge-documents/:documentId
+6. DELETE /api/ai/knowledge-documents/:documentId
+
+
+manager.routes.ts
+1. GET /api/managers/invitations/verify
+2. POST /api/managers/invitations/accept
+3. POST /api/managers/invitations/reject
+4. POST /api/managers/self-assign
+5. POST /api/managers/invite
+6. GET /api/managers/station
+7. GET /api/managers/
+8. GET /api/managers/invitations
+9. PATCH /api/managers/:assignmentId/permissions
+10. PATCH /api/managers/:assignmentId/suspend
+11. PATCH /api/managers/:assignmentId/reactivate
+12. DELETE /api/managers/:assignmentId
+13. POST /api/managers/invitations/:invitationId/resend
+14. DELETE /api/managers/invitations/:invitationId
+
+
+notification.routes.ts
+1. GET /api/notifications/unread-count
+2. PATCH /api/notifications/read-all
+3. GET /api/notifications/
+4. POST /api/notifications/
+5. GET /api/notifications/:notificationId
+6. PATCH /api/notifications/:notificationId/read
+7. PATCH /api/notifications/:notificationId/actioned
+8. DELETE /api/notifications/:notificationId
+
+
+owner.routes.ts
+1. GET /api/owner/onboarding/status
+2. POST /api/owner/onboarding/submit
+3. POST /api/owner/
+4. GET /api/owner/me
+5. PATCH /api/owner/me
+6. PATCH /api/owner/:ownerId/approval
+
+
+payment.routes.ts
+1. POST /api/payment/webhook
+2. POST /api/payment/create-order
+3. POST /api/payment/verify-payment
+4. POST /api/payment/reservations/:reservationId/cancel
+
+
+queue.routes.ts
+1. GET /api/bookings/stations/:stationId/public-queue
+2. GET /api/bookings/stations/:stationId/queue
+3. POST /api/bookings/validate-qr
+4. GET /api/bookings/inspection-photos/upload-signature
+5. POST /api/bookings/:bookingId/pre-inspection
+6. POST /api/bookings/:bookingId/start-service
+7. POST /api/bookings/:bookingId/post-inspection
+8. POST /api/bookings/:bookingId/handover
+9. POST /api/bookings/:bookingId/stall
+10. POST /api/bookings/:bookingId/resolve-stalled
+11. PATCH /api/bookings/:bookingId/status
+
+
+review.routes.ts
+1. GET /api/reviews/station/:stationId
+2. GET /api/reviews/booking/:bookingId
+3. GET /api/reviews/admin/moderation
+4. PATCH /api/reviews/:reviewId/visibility
+5. PATCH /api/reviews/:reviewId/reports/dismiss
+6. GET /api/reviews/provider/feedback
+7. POST /api/reviews/:reviewId/report
+8. GET /api/reviews/:reviewId
+9. GET /api/reviews/my-reviews
+10. POST /api/reviews/
+11. PUT /api/reviews/:reviewId
+12. DELETE /api/reviews/:reviewId
+
+
+settlement.routes.ts
+1. POST /api/settlements/webhook/razorpayx
+2. GET /api/settlements/owner/summary
+3. GET /api/settlements/owner/earnings
+4. GET /api/settlements/owner
+5. GET /api/settlements/owner/:settlementId
+6. GET /api/settlements/admin
+7. GET /api/settlements/admin/metrics
+8. GET /api/settlements/admin/:settlementId
+9. POST /api/settlements/admin/:settlementId/retry
+10. POST /api/settlements/admin/:settlementId/hold
+11. POST /api/settlements/admin/:settlementId/release
+
+
+station.routes.ts
+1. GET /api/stations/
+2. GET /api/stations/filter-options
+3. GET /api/stations/:stationId/booking-calendar
+4. GET /api/stations/:stationId/time-windows
+5. GET /api/stations/:stationId/slot-config
+6. GET /api/stations/:stationId
+7. PUT /api/stations/:stationId/slot-config
+8. POST /api/stations/
+9. PATCH /api/stations/:stationId
+10. POST /api/stations/:stationId/submit
+11. PATCH /api/stations/:stationId/toggle-active
+12. PATCH /api/stations/:stationId/review
+13. DELETE /api/stations/:stationId
+
+
+user.routes.ts
+1. GET /api/users/
+2. GET /api/users/me/profile
+3. GET /api/users/bookmarks
+4. GET /api/users/export
+5. POST /api/users/bookmarks/toggle
+6. GET /api/users/:userId
+7. PATCH /api/users/:userId
+
+
+vehicle-catalog.routes.ts
+1. GET /api/vehicle-catalog/categories
+2. GET /api/vehicle-catalog/categories/:categoryId
+3. POST /api/vehicle-catalog/categories
+4. PATCH /api/vehicle-catalog/categories/:categoryId
+5. DELETE /api/vehicle-catalog/categories/:categoryId
+6. GET /api/vehicle-catalog/classes
+7. GET /api/vehicle-catalog/classes/:classId
+8. POST /api/vehicle-catalog/classes
+9. PUT /api/vehicle-catalog/classes/:classId
+10. DELETE /api/vehicle-catalog/classes/:classId
+
+
+vehicle.routes.ts
+1. POST /api/vehicles/
+2. GET /api/vehicles/
+3. GET /api/vehicles/:vehicleId
+4. PATCH /api/vehicles/:vehicleId
+5. DELETE /api/vehicles/:vehicleId
+6. PATCH /api/vehicles/:vehicleId/primary
+
+
+wallet.routes.ts
+1. GET /api/wallet/
+2. GET /api/wallet/transactions
+3. GET /api/wallet/export
+4. POST /api/wallet/topup/order
+5. POST /api/wallet/topup/verify
+6. POST /api/wallet/pay
+7. POST /api/wallet/credit
+8. POST /api/wallet/debit

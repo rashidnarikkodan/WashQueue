@@ -19,7 +19,7 @@ import {
   Hash,
 } from "lucide-react"
 import { useVehicleStore } from "../store/vehicle.store"
-import { useVehicleCatelogStore } from "@/features/vehicle-catelog/store/catelog.store"
+import { useVehicleCatalogStore } from "@/features/vehicle-catalog/store/catalog.store"
 import { useAuthStore } from "@/features/auth/store/auth.store"
 import AddVehicleModal from "../components/AddVehicleModal"
 import ConfirmationModal from "@/shared/components/modals/ConfirmationModal"
@@ -42,7 +42,7 @@ export default function VehicleDetails() {
     setPrimary,
   } = useVehicleStore()
 
-  const { categories, classes, loadData } = useVehicleCatelogStore()
+  const { categories, classes, loadData } = useVehicleCatalogStore()
 
   const [isEditModalOpen, setIsEditModalOpen] = useState(false)
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)

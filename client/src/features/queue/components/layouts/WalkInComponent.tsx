@@ -4,9 +4,9 @@ import { Car, Sparkles, CheckCircle2, Clock, Printer, Check, Loader2 } from "luc
 import { toast } from "sonner"
 import { managerApi } from "@/shared/apis/manager.api"
 import { bookingApi } from "@/shared/apis/booking.api"
-import { vehicleCatelogApi, stationApi } from "@/shared/apis"
+import { vehicleCatalogApi, stationApi } from "@/shared/apis"
 import type { BookingResponse } from "@/shared/apis/booking.api"
-import type { VehicleCategory, VehicleClass } from "@/features/vehicle-catelog/types"
+import type { VehicleCategory, VehicleClass } from "@/features/vehicle-catalog/types"
 import type { StationDetail } from "@/features/station/types"
 import type { Window as TimeWindowSlot } from "@/features/booking/types/booking.types"
 import { useQueueBasePath } from "@/features/queue/hooks/useQueueBasePath"
@@ -25,7 +25,7 @@ export default function WalkInComponent() {
 
   const [allCategories, setAllCategories] = useState<VehicleCategory[]>([])
   const [allClasses, setAllClasses] = useState<VehicleClass[]>([])
-  const [isLoadingCatelog, setIsLoadingCatelog] = useState<boolean>(true)
+  const [isLoadingCatalog, setIsLoadingCatalog] = useState<boolean>(true)
 
   const [timeWindows, setTimeWindows] = useState<TimeWindowSlot[]>([])
   const [isLoadingSlots, setIsLoadingSlots] = useState<boolean>(false)
@@ -46,11 +46,11 @@ export default function WalkInComponent() {
   useEffect(() => {
     let isMounted = true
     void Promise.resolve().then(async () => {
-      setIsLoadingCatelog(true)
+      setIsLoadingCatalog(true)
       try {
         const [catsData, classesData] = await Promise.all([
-          vehicleCatelogApi.getCategories(),
-          vehicleCatelogApi.getClasses(),
+          vehicleCatalogApi.getCategories(),
+          vehicleCatalogApi.getClasses(),
         ])
         if (!isMounted) return
         setAllCategories((catsData ?? []).filter((c) => c.isActive !== false))
@@ -58,7 +58,7 @@ export default function WalkInComponent() {
       } catch (err) {
         console.error("Failed to load vehicle catalog:", err)
       } finally {
-        if (isMounted) setIsLoadingCatelog(false)
+        if (isMounted) setIsLoadingCatalog(false)
       }
     })
     return () => {
@@ -311,9 +311,9 @@ export default function WalkInComponent() {
                 label="CATEGORY"
                 value={effectiveCategory}
                 onChange={(val) => setCategory(val)}
-                disabled={isLoadingCatelog}
+                disabled={isLoadingCatalog}
                 placeholder={
-                  isLoadingCatelog
+                  isLoadingCatalog
                     ? "Loading categories..."
                     : availableCategories.length === 0
                       ? "No categories available"
@@ -331,7 +331,7 @@ export default function WalkInComponent() {
                 CLASS
               </label>
 
-              {isLoadingCatelog ? (
+              {isLoadingCatalog ? (
                 <div className="flex items-center gap-2 p-4 rounded-2xl bg-muted/40 border border-border text-xs text-muted-foreground">
                   <Loader2 className="h-4 w-4 animate-spin text-primary" />
                   <span>Loading vehicle classes...</span>

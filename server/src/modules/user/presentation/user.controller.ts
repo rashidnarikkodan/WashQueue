@@ -54,7 +54,7 @@ export class UserController {
   }
 
   private extractUserId(req: Request): string {
-    const rawId = req.params.id
+    const rawId = req.params.userId
     const candidateId = Array.isArray(rawId) ? rawId[0] : rawId
     if (!candidateId || typeof candidateId !== "string" || !candidateId.trim()) {
       throw new NotFoundError(ERROR_MESSAGES.USER_ID_REQUIRED)

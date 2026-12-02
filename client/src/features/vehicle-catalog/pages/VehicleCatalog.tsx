@@ -9,7 +9,7 @@ import type {
   CreateClassInput,
   UpdateClassInput,
 } from "../types"
-import { useVehicleCatelogStore } from "../store/catelog.store"
+import { useVehicleCatalogStore } from "../store/catalog.store"
 
 import CategoryCard from "../components/ui/CategoryCard"
 import ClassCard from "../components/ui/ClassCard"
@@ -24,7 +24,7 @@ import { DataTable, DataTableToolbar, type PaginationMeta } from "@/shared/compo
 import { getClassColumns } from "../table/columns"
 import Loading from "@/shared/components/ui/Loading"
 
-export default function VehicleCatelog() {
+export default function VehicleCatalog() {
   const { getParam, getPageParam, getLimitParam, updateParams } = useUrlListingParams()
   const {
     categories,
@@ -39,7 +39,7 @@ export default function VehicleCatelog() {
     deleteClass,
     saveCategory,
     saveClass,
-  } = useVehicleCatelogStore()
+  } = useVehicleCatalogStore()
 
   const viewMode = getParam("view", "tree") === "table" ? "table" : "tree"
   const searchQuery = getParam("q", "")

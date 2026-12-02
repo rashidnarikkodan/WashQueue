@@ -20,8 +20,8 @@ import { GetUserBookingsUseCase } from "./application/use-cases/get-user-booking
 import { CancelBookingUseCase } from "./application/use-cases/cancel-booking.use-case"
 import { RescheduleBookingUseCase } from "./application/use-cases/reschedule-booking.use-case"
 
-import { BookingController } from "./presentation/controllers/booking.controller"
-import { createBookingRouter } from "./presentation/routers/booking.routes"
+import { BookingController } from "./presentation/booking.controller"
+import { createBookingRouter } from "./presentation/booking.routes"
 
 import type { IBookingQueueService } from "@/modules/queue/application/interfaces/booking-queue.interface"
 import type { IEvaluateAndProcessRefundUseCase } from "@/modules/payment/application/interfaces/payment-usecases.interface"

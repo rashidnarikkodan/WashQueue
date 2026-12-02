@@ -29,7 +29,7 @@ export const createPaymentRouter = (paymentController: PaymentController): Route
   )
 
   router.post(
-    "/reservations/:id/cancel",
+    "/reservations/:reservationId/cancel",
     validateRequest(reservationIdParamSchema, "params"),
     asyncHandler(paymentController.cancelReservation)
   )

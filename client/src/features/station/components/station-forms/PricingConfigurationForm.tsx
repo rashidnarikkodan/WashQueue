@@ -2,7 +2,7 @@ import { useState, useEffect } from "react"
 import { ArrowLeft, ArrowRight, Car, Bike, Truck } from "lucide-react"
 import FormInput from "@/shared/components/form/FormInput"
 import FormSwitch from "@/shared/components/form/FormSwitch"
-import { useVehicleCatelogStore } from "@/features/vehicle-catelog/store/catelog.store"
+import { useVehicleCatalogStore } from "@/features/vehicle-catalog/store/catalog.store"
 
 export interface PricingItem {
   vehicleClassId: string
@@ -26,7 +26,7 @@ export default function PricingConfigurationForm({
   onCancel,
   isLoading = false,
 }: PricingConfigurationFormProps) {
-  const { categories, classes, loadData } = useVehicleCatelogStore()
+  const { categories, classes, loadData } = useVehicleCatalogStore()
   const [pricingState, setPricingState] = useState<Record<string, PricingItem>>({})
   const [categoryActive, setCategoryActive] = useState<Record<string, boolean>>({})
 

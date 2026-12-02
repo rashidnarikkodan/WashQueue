@@ -1,18 +1,14 @@
 import { Router } from "express"
-import { SettlementController } from "../controllers/settlement.controller"
-import { PayoutWebhookController } from "../controllers/payout-webhook.controller"
+import { SettlementController } from "./settlement.controller"
 import asyncHandler from "@/shared/utils/async-handler"
 import { authenticate } from "@/shared/infrastructure/http/middleware/authenticate"
 import { authorize } from "@/shared/infrastructure/http/middleware/authorize"
 import { ROLE } from "@/shared/constants/role.constants"
 
-export const createSettlementRouter = (
-  settlementController: SettlementController,
-  payoutWebhookController: PayoutWebhookController
-): Router => {
+export const createSettlementRouter = (settlementController: SettlementController): Router => {
   const router = Router()
 
-  router.post("/webhook/razorpayx", asyncHandler(payoutWebhookController.handleWebhook))
+  router.post("/webhook/razorpayx", asyncHandler(settlementController.handleWebhook))
 
   router.use(authenticate)
 
@@ -33,7 +29,7 @@ export const createSettlementRouter = (
     asyncHandler(settlementController.getOwnerSettlements)
   )
   router.get(
-    "/owner/:id",
+    "/owner/:settlementId",
     authorize(ROLE.OWNER, ROLE.ADMIN),
     asyncHandler(settlementController.getSettlementById)
   )
@@ -50,22 +46,22 @@ export const createSettlementRouter = (
     asyncHandler(settlementController.getAdminMetrics)
   )
   router.get(
-    "/admin/:id",
+    "/admin/:settlementId",
     authorize(ROLE.ADMIN),
     asyncHandler(settlementController.getSettlementById)
   )
   router.post(
-    "/admin/:id/retry",
+    "/admin/:settlementId/retry",
     authorize(ROLE.ADMIN),
     asyncHandler(settlementController.retrySettlement)
   )
   router.post(
-    "/admin/:id/hold",
+    "/admin/:settlementId/hold",
     authorize(ROLE.ADMIN),
     asyncHandler(settlementController.holdSettlement)
   )
   router.post(
-    "/admin/:id/release",
+    "/admin/:settlementId/release",
     authorize(ROLE.ADMIN),
     asyncHandler(settlementController.releaseSettlement)
   )

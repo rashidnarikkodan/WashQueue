@@ -8,12 +8,12 @@ import type {
   CreateClassInput,
   UpdateClassInput,
 } from "../types"
-import { vehicleCatelogApi } from "@/shared/apis"
+import { vehicleCatalogApi } from "@/shared/apis"
 
 const CATALOG_STALE_MS = 5 * 60 * 1000
 let inFlightCatalogLoad: Promise<void> | null = null
 
-interface VehicleCatelogStore {
+interface VehicleCatalogStore {
   categories: VehicleCategory[]
   classes: VehicleClass[]
   isLoading: boolean
@@ -40,7 +40,7 @@ interface VehicleCatelogStore {
   ) => Promise<void>
 }
 
-export const useVehicleCatelogStore = create<VehicleCatelogStore>((set, get) => ({
+export const useVehicleCatalogStore = create<VehicleCatalogStore>((set, get) => ({
   categories: [],
   classes: [],
   isLoading: true,
@@ -68,8 +68,8 @@ export const useVehicleCatelogStore = create<VehicleCatelogStore>((set, get) => 
       set({ isLoading: categories.length === 0 })
       try {
         const [catsData, classesData] = await Promise.all([
-          vehicleCatelogApi.getCategories(),
-          vehicleCatelogApi.getClasses(),
+          vehicleCatalogApi.getCategories(),
+          vehicleCatalogApi.getClasses(),
         ])
 
         const sortedCats = (catsData || []).sort((a, b) => a.order - b.order)
@@ -118,7 +118,7 @@ export const useVehicleCatelogStore = create<VehicleCatelogStore>((set, get) => 
           c.id === id ? { ...c, isActive: !currentStatus } : c
         ),
       }))
-      await vehicleCatelogApi.updateCategory(id, { isActive: !currentStatus })
+      await vehicleCatalogApi.updateCategory(id, { isActive: !currentStatus })
     } catch {
       set((state) => ({
         categories: state.categories.map((c) =>
@@ -136,7 +136,7 @@ export const useVehicleCatelogStore = create<VehicleCatelogStore>((set, get) => 
           cls.id === id ? { ...cls, isActive: !currentStatus } : cls
         ),
       }))
-      await vehicleCatelogApi.updateClass(id, { isActive: !currentStatus })
+      await vehicleCatalogApi.updateClass(id, { isActive: !currentStatus })
     } catch {
       set((state) => ({
         classes: state.classes.map((cls) =>
@@ -149,7 +149,7 @@ export const useVehicleCatelogStore = create<VehicleCatelogStore>((set, get) => 
 
   deleteCategory: async (id) => {
     try {
-      await vehicleCatelogApi.deleteCategory(id)
+      await vehicleCatalogApi.deleteCategory(id)
       set((state) => ({
         categories: state.categories.filter((c) => c.id !== id),
         classes: state.classes.filter((cls) => cls.categoryId !== id),
@@ -162,7 +162,7 @@ export const useVehicleCatelogStore = create<VehicleCatelogStore>((set, get) => 
 
   deleteClass: async (id) => {
     try {
-      await vehicleCatelogApi.deleteClass(id)
+      await vehicleCatalogApi.deleteClass(id)
       set((state) => ({
         classes: state.classes.filter((cls) => cls.id !== id),
       }))
@@ -174,7 +174,7 @@ export const useVehicleCatelogStore = create<VehicleCatelogStore>((set, get) => 
 
   saveCategory: async (editingCategoryId, data) => {
     if (editingCategoryId) {
-      const updated = await vehicleCatelogApi.updateCategory(
+      const updated = await vehicleCatalogApi.updateCategory(
         editingCategoryId,
         data as UpdateCategoryInput
       )
@@ -184,7 +184,7 @@ export const useVehicleCatelogStore = create<VehicleCatelogStore>((set, get) => 
         ),
       }))
     } else {
-      const created = await vehicleCatelogApi.createCategory(data as CreateCategoryInput)
+      const created = await vehicleCatalogApi.createCategory(data as CreateCategoryInput)
       set((state) => ({
         categories: [...state.categories, created].sort((a, b) => a.order - b.order),
       }))
@@ -193,14 +193,14 @@ export const useVehicleCatelogStore = create<VehicleCatelogStore>((set, get) => 
 
   saveClass: async (editingClassId, data) => {
     if (editingClassId) {
-      const updated = await vehicleCatelogApi.updateClass(editingClassId, data as UpdateClassInput)
+      const updated = await vehicleCatalogApi.updateClass(editingClassId, data as UpdateClassInput)
       set((state) => ({
         classes: state.classes.map((cls) =>
           cls.id === editingClassId ? { ...cls, ...updated } : cls
         ),
       }))
     } else {
-      const created = await vehicleCatelogApi.createClass(data as CreateClassInput)
+      const created = await vehicleCatalogApi.createClass(data as CreateClassInput)
       set((state) => ({
         classes: [...state.classes, created].sort((a, b) => a.order - b.order),
       }))

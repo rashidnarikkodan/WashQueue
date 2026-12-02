@@ -138,6 +138,7 @@ describe("Issue Module Unit Tests", () => {
 
       expect(result.status).toBe(IssueStatus.OPEN)
       expect(result.bookingId).toBe("booking-1")
+      expect(result.caseId).toMatch(/^CASE-\d{8}-\d{6}$/)
       expect(mockNotificationDispatcher.dispatchToStationStakeholders).toHaveBeenCalled()
     })
 

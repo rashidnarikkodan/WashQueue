@@ -20,8 +20,8 @@ import { ResolveStalledBookingUseCase } from "./application/use-cases/resolve-st
 import { ProcessNoShowBookingsUseCase } from "./application/use-cases/process-no-show-bookings.use-case"
 import { AdvanceBookingStatusUseCase } from "./application/use-cases/advance-booking-status.use-case"
 
-import { QueueController } from "./presentation/controllers/queue.controller"
-import { createQueueRouter } from "./presentation/routers/queue.routes"
+import { QueueController } from "./presentation/queue.controller"
+import { createQueueRouter } from "./presentation/queue.routes"
 
 export const bookingRedisQueueService = new BookingRedisQueueService(
   bookingStatusLogRepository,

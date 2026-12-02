@@ -1,7 +1,8 @@
-import { Response } from "express"
+import { Request, Response } from "express"
 import { AuthenticatedRequest } from "@/shared/infrastructure/http/middleware/authenticate"
 import { HTTP_STATUS } from "@/shared/constants/http.constants"
 import { ERROR_MESSAGES } from "@/shared/constants/error.constants"
+import { BadRequestError } from "@/shared/domain/errors/bad-request-error"
 import { UnauthorizedError } from "@/shared/domain/errors/unauthorized-error"
 import success from "@/shared/utils/success"
 import {
@@ -13,9 +14,10 @@ import {
   IGetSettlementByIdUseCase,
   IManageSettlementHoldUseCase,
   IRetrySettlementUseCase,
-} from "../../application/interfaces/settlement-usecases.interface"
-import { SettlementStatus } from "../../domain/entities/Settlement"
-import { SettlementDTOMapper } from "../../application/mappers/settlement-dto.mapper"
+} from "../application/interfaces/settlement-usecases.interface"
+import { IHandlePayoutWebhookUseCase } from "../application/interfaces/payout-usecases.interface"
+import { SettlementStatus } from "../domain/entities/Settlement"
+import { SettlementDTOMapper } from "../application/mappers/settlement-dto.mapper"
 
 export class SettlementController {
   constructor(
@@ -26,7 +28,8 @@ export class SettlementController {
     private readonly getAdminSettlementMetricsUseCase: IGetAdminSettlementMetricsUseCase,
     private readonly getSettlementByIdUseCase: IGetSettlementByIdUseCase,
     private readonly retrySettlementUseCase: IRetrySettlementUseCase,
-    private readonly manageSettlementHoldUseCase: IManageSettlementHoldUseCase
+    private readonly manageSettlementHoldUseCase: IManageSettlementHoldUseCase,
+    private readonly handlePayoutWebhookUseCase: IHandlePayoutWebhookUseCase
   ) {}
 
   // Provider: Earnings Summary
@@ -109,8 +112,8 @@ export class SettlementController {
       throw new UnauthorizedError(ERROR_MESSAGES.UNAUTHORIZED)
     }
 
-    const { id } = req.params as { id: string }
-    const result = await this.getSettlementByIdUseCase.execute(id, userId, role)
+    const { settlementId } = req.params as { settlementId: string }
+    const result = await this.getSettlementByIdUseCase.execute(settlementId, userId, role)
 
     success(res, result, HTTP_STATUS.OK, "Settlement details retrieved successfully")
   }
@@ -158,8 +161,8 @@ export class SettlementController {
 
   // Admin: Retry Settlement
   retrySettlement = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
-    const { id } = req.params as { id: string }
-    const settlement = await this.retrySettlementUseCase.execute(id)
+    const { settlementId } = req.params as { settlementId: string }
+    const settlement = await this.retrySettlementUseCase.execute(settlementId)
 
     success(
       res,
@@ -171,18 +174,42 @@ export class SettlementController {
 
   // Admin: Hold Settlement
   holdSettlement = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
-    const { id } = req.params as { id: string }
+    const { settlementId } = req.params as { settlementId: string }
     const { reason = "Manual admin hold" } = req.body as { reason?: string }
 
-    const settlement = await this.manageSettlementHoldUseCase.hold(id, reason)
+    const settlement = await this.manageSettlementHoldUseCase.hold(settlementId, reason)
     success(res, SettlementDTOMapper.toDTO(settlement), HTTP_STATUS.OK, "Settlement placed on hold")
   }
 
   // Admin: Release Settlement
   releaseSettlement = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
-    const { id } = req.params as { id: string }
-    const settlement = await this.manageSettlementHoldUseCase.release(id)
+    const { settlementId } = req.params as { settlementId: string }
+    const settlement = await this.manageSettlementHoldUseCase.release(settlementId)
 
     success(res, SettlementDTOMapper.toDTO(settlement), HTTP_STATUS.OK, "Settlement hold released")
+  }
+
+  // Webhook: RazorpayX Payout Events
+  handleWebhook = async (req: Request, res: Response): Promise<void> => {
+    const signature = req.headers["x-razorpay-signature"] as string
+    if (!signature) {
+      throw new BadRequestError("Missing x-razorpay-signature header")
+    }
+
+    const capturedRawBody = (req as Request & { rawBody?: Buffer }).rawBody
+    const rawBody =
+      typeof req.body === "string"
+        ? req.body
+        : capturedRawBody
+          ? capturedRawBody.toString("utf-8")
+          : JSON.stringify(req.body)
+
+    const result = await this.handlePayoutWebhookUseCase.execute(rawBody, signature)
+
+    if (!result.success) {
+      throw new BadRequestError(result.message || "Payout webhook processing failed")
+    }
+
+    success(res, result, HTTP_STATUS.OK, "Payout webhook processed")
   }
 }

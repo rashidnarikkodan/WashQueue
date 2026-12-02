@@ -8,7 +8,7 @@ import type {
   VehicleClass,
   CreateClassInput,
   UpdateClassInput,
-} from "@/features/vehicle-catelog/types"
+} from "@/features/vehicle-catalog/types"
 
 interface ApiResponse<T> {
   success: boolean
@@ -16,11 +16,11 @@ interface ApiResponse<T> {
   data: T
 }
 
-export const vehicleCatelogApi = {
+export const vehicleCatalogApi = {
   getCategories: async (): Promise<VehicleCategory[]> => {
     try {
       return await cachedRequest(
-        "catelog:categories",
+        "catalog:categories",
         async () => {
           const response = await api.get<ApiResponse<VehicleCategory[]>>(
             "/vehicle-catalog/categories"
@@ -54,7 +54,7 @@ export const vehicleCatelogApi = {
           successToast: "Category created successfully",
         }
       )
-      invalidateCache("catelog:")
+      invalidateCache("catalog:")
       return response.data.data
     } catch (error: unknown) {
       handleApiError(error, "Failed to create category")
@@ -70,7 +70,7 @@ export const vehicleCatelogApi = {
           successToast: "Category updated successfully",
         }
       )
-      invalidateCache("catelog:")
+      invalidateCache("catalog:")
       return response.data.data
     } catch (error: unknown) {
       handleApiError(error, "Failed to update category")
@@ -82,7 +82,7 @@ export const vehicleCatelogApi = {
       await api.delete(`/vehicle-catalog/categories/${id}`, {
         successToast: "Category deleted successfully",
       })
-      invalidateCache("catelog:")
+      invalidateCache("catalog:")
     } catch (error: unknown) {
       handleApiError(error, "Failed to delete category")
     }
@@ -90,7 +90,7 @@ export const vehicleCatelogApi = {
 
   getClasses: async (filters?: { categoryId?: string }): Promise<VehicleClass[]> => {
     try {
-      const key = filters?.categoryId ? `catelog:classes:${filters.categoryId}` : "catelog:classes"
+      const key = filters?.categoryId ? `catalog:classes:${filters.categoryId}` : "catalog:classes"
       return await cachedRequest(
         key,
         async () => {
@@ -120,7 +120,7 @@ export const vehicleCatelogApi = {
       const response = await api.post<ApiResponse<VehicleClass>>("/vehicle-catalog/classes", data, {
         successToast: "Class created successfully",
       })
-      invalidateCache("catelog:")
+      invalidateCache("catalog:")
       return response.data.data
     } catch (error: unknown) {
       handleApiError(error, "Failed to create class")
@@ -136,7 +136,7 @@ export const vehicleCatelogApi = {
           successToast: "Class updated successfully",
         }
       )
-      invalidateCache("catelog:")
+      invalidateCache("catalog:")
       return response.data.data
     } catch (error: unknown) {
       handleApiError(error, "Failed to update class")
@@ -148,7 +148,7 @@ export const vehicleCatelogApi = {
       await api.delete(`/vehicle-catalog/classes/${id}`, {
         successToast: "Class deleted successfully",
       })
-      invalidateCache("catelog:")
+      invalidateCache("catalog:")
     } catch (error: unknown) {
       handleApiError(error, "Failed to delete class")
     }

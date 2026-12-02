@@ -56,5 +56,5 @@ export const createNotificationSchema = z.object({
 })
 
 export const notificationIdParamSchema = z.object({
-  id: z.string().regex(/^[0-9a-fA-F]{24}$/, "Invalid Notification ID"),
+  notificationId: z.string().regex(/^[0-9a-fA-F]{24}$/, "Invalid Notification ID"),
 })

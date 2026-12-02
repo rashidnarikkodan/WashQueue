@@ -8,7 +8,7 @@ import {
   AlertCircle,
   Edit2,
 } from "lucide-react"
-import { useVehicleCatelogStore } from "@/features/vehicle-catelog/store/catelog.store"
+import { useVehicleCatalogStore } from "@/features/vehicle-catalog/store/catalog.store"
 import type { StationDetailsFormData, AvailabilityFormData } from "../../schemas/station.schema"
 import type { PricingItem } from "./PricingConfigurationForm"
 import type { ExtraServiceInput, StationImage } from "../../types"
@@ -47,7 +47,7 @@ export default function ReviewSubmit({
   isLoading = false,
   error,
 }: ReviewSubmitProps) {
-  const { classes } = useVehicleCatelogStore()
+  const { classes } = useVehicleCatalogStore()
 
   const activeExtraServices = (extraServicesData?.extraServices || []).filter((s) => !s.isDeleted)
   const totalPhotosCount = existingImages.length + imageFiles.length
