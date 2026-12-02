@@ -10,8 +10,8 @@ import { GetClassUseCase } from "./application/use-cases/get-class.use-case"
 import { GetClassesUseCase } from "./application/use-cases/get-classes.use-case"
 import { UpdateClassUseCase } from "./application/use-cases/update-class.use-case"
 import { DeleteClassUseCase } from "./application/use-cases/delete-class.use-case"
-import { VehicleCatelogController } from "./presentation/vehicle-catelog.controller"
-import { createVehicleCatelogRouter } from "./presentation/vehicle-catelog.routes"
+import { VehicleCatalogController } from "./presentation/vehicle-catalog.controller"
+import { createVehicleCatalogRouter } from "./presentation/vehicle-catalog.routes"
 
 export const vehicleCategoryRepository = new VehicleCategoryMongoRepository()
 export const vehicleClassRepository = new VehicleClassMongoRepository()
@@ -31,7 +31,7 @@ const getClassesUseCase = new GetClassesUseCase(vehicleClassRepository)
 const updateClassUseCase = new UpdateClassUseCase(vehicleClassRepository, vehicleCategoryRepository)
 const deleteClassUseCase = new DeleteClassUseCase(vehicleClassRepository)
 
-const vehicleCatelogController = new VehicleCatelogController(
+const vehicleCatalogController = new VehicleCatalogController(
   createCategoryUseCase,
   getCategoryUseCase,
   getCategoriesUseCase,
@@ -44,6 +44,6 @@ const vehicleCatelogController = new VehicleCatelogController(
   deleteClassUseCase
 )
 
-const vehicleCatelogRouter = createVehicleCatelogRouter(vehicleCatelogController)
+const vehicleCatalogRouter = createVehicleCatalogRouter(vehicleCatalogController)
 
-export default vehicleCatelogRouter
+export default vehicleCatalogRouter

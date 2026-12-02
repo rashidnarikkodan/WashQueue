@@ -7,7 +7,7 @@ import errorMiddleware from "./shared/infrastructure/http/middleware/error.middl
 import authRouter from "./modules/auth/auth.module"
 import userRouter from "@/modules/user/user.module"
 import ownerRouter from "@/modules/owner/owner.module"
-import vehicleCatelogRouter from "@/modules/vehicle-catalog/vehicle.module"
+import vehicleCatalogRouter from "@/modules/vehicle-catalog/vehicle.module"
 import stationRouter from "@/modules/station/station.module"
 import vehicleRouter from "@/modules/vehicle/vehicle.module"
 import managerRouter from "@/modules/manager/manager.module"
@@ -46,7 +46,7 @@ app.use(API_ROUTES.HEALTH.ROOT, healthRouter)
 app.use(API_ROUTES.AUTH.ROOT, authRouter)
 app.use(API_ROUTES.USERS.ROOT, userRouter)
 app.use(API_ROUTES.OWNER.ROOT, ownerRouter)
-app.use(API_ROUTES.VEHICLE_CATALOG.ROOT, vehicleCatelogRouter)
+app.use(API_ROUTES.VEHICLE_CATALOG.ROOT, vehicleCatalogRouter)
 app.use(API_ROUTES.STATIONS.ROOT, stationRouter)
 app.use(API_ROUTES.VEHICLES.ROOT, vehicleRouter)
 app.use(API_ROUTES.MANAGERS.ROOT, managerRouter)

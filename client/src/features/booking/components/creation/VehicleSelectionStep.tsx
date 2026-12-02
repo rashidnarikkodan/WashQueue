@@ -1,6 +1,6 @@
 import { Plus, Car } from "lucide-react"
 import type { Vehicle } from "@/features/vehicle/types"
-import type { VehicleCategory, VehicleClass } from "@/features/vehicle-catelog/types"
+import type { VehicleCategory, VehicleClass } from "@/features/vehicle-catalog/types"
 import VehicleCard from "@/features/vehicle/components/VehicleCard"
 
 interface VehicleSelectionStepProps {

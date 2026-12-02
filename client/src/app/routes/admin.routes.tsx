@@ -5,7 +5,7 @@ const AdminLayout = lazy(() => import("../layouts/AdminLayout"))
 const UserManagement = lazy(() => import("../../features/users/pages/UserManagement"))
 const UserDetails = lazy(() => import("../../features/users/pages/UserDetails"))
 const OwnerApproval = lazy(() => import("../../features/users/pages/OwnerApproval"))
-const VehicleCatelog = lazy(() => import("@/features/vehicle-catelog/pages/VehicleCatelog"))
+const VehicleCatalog = lazy(() => import("@/features/vehicle-catalog/pages/VehicleCatalog"))
 const StationManagement = lazy(() => import("../../features/station/pages/StationManagement"))
 const StationDetailsAdmin = lazy(() => import("../../features/station/pages/StationDetails"))
 const BookingManagement = lazy(() => import("@/features/booking/pages/BookingList"))
@@ -62,7 +62,7 @@ export const adminRoutes = {
     },
     {
       path: "categories",
-      element: <VehicleCatelog />,
+      element: <VehicleCatalog />,
     },
     {
       path: "bookings",

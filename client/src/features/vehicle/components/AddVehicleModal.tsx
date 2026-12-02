@@ -3,9 +3,9 @@ import { X, Loader2, Car, Info, ImagePlus, Trash2 } from "lucide-react"
 import FormInput from "@/shared/components/form/FormInput"
 import FormSelect from "@/shared/components/form/FormSelect"
 import FormSwitch from "@/shared/components/form/FormSwitch"
-import { useVehicleCatelogStore } from "@/features/vehicle-catelog/store/catelog.store"
-import { vehicleCatelogApi } from "@/shared/apis/catelog.api"
-import type { VehicleCategory, VehicleClass } from "@/features/vehicle-catelog/types"
+import { useVehicleCatalogStore } from "@/features/vehicle-catalog/store/catalog.store"
+import { vehicleCatalogApi } from "@/shared/apis/catalog.api"
+import type { VehicleCategory, VehicleClass } from "@/features/vehicle-catalog/types"
 import type { Vehicle, CreateVehicleInput } from "../types"
 
 interface InfoBadgeProps {
@@ -76,7 +76,7 @@ export default function AddVehicleModal({
 }: AddVehicleModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
 
-  const { categories, loadData } = useVehicleCatelogStore()
+  const { categories, loadData } = useVehicleCatalogStore()
 
   const [categoryClasses, setCategoryClasses] = useState<VehicleClass[]>([])
   const [isLoadingClasses, setIsLoadingClasses] = useState(false)
@@ -132,7 +132,7 @@ export default function AddVehicleModal({
 
       if (initialVehicle.categoryId) {
         setIsLoadingClasses(true)
-        vehicleCatelogApi
+        vehicleCatalogApi
           .getClasses({ categoryId: initialVehicle.categoryId })
           .then((data) => {
             if (active) setCategoryClasses(data ?? [])
@@ -455,7 +455,7 @@ export default function AddVehicleModal({
                   return
                 }
                 setIsLoadingClasses(true)
-                vehicleCatelogApi
+                vehicleCatalogApi
                   .getClasses({ categoryId: newCategoryId })
                   .then((data) => {
                     setCategoryClasses(data ?? [])

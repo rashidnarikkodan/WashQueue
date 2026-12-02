@@ -1,5 +1,5 @@
 import { Router } from "express"
-import { VehicleCatelogController } from "./vehicle-catelog.controller"
+import { VehicleCatalogController } from "./vehicle-catalog.controller"
 import asyncHandler from "@/shared/utils/async-handler"
 import { authenticate } from "@/shared/infrastructure/http/middleware/authenticate"
 import { authorize } from "@/shared/infrastructure/http/middleware/authorize"
@@ -9,18 +9,18 @@ import { validateRequest } from "@/shared/infrastructure/http/middleware/validat
 import { createCategorySchema, updateCategorySchema } from "./schema/category.schema"
 import { createClassSchema, updateClassSchema } from "./schema/class.schema"
 
-export const createVehicleCatelogRouter = (
-  vehicleCatelogController: VehicleCatelogController
+export const createVehicleCatalogRouter = (
+  vehicleCatalogController: VehicleCatalogController
 ): Router => {
   const router = Router()
 
   router.get(
     API_ROUTES.VEHICLE_CATALOG.CATEGORIES,
-    asyncHandler(vehicleCatelogController.getCategories)
+    asyncHandler(vehicleCatalogController.getCategories)
   )
   router.get(
     API_ROUTES.VEHICLE_CATALOG.CATEGORY_BY_ID,
-    asyncHandler(vehicleCatelogController.getCategory)
+    asyncHandler(vehicleCatalogController.getCategory)
   )
 
   router.post(
@@ -28,26 +28,26 @@ export const createVehicleCatelogRouter = (
     authenticate,
     authorize(ROLE.ADMIN),
     validateRequest(createCategorySchema),
-    asyncHandler(vehicleCatelogController.createCategory)
+    asyncHandler(vehicleCatalogController.createCategory)
   )
   router.patch(
     API_ROUTES.VEHICLE_CATALOG.CATEGORY_BY_ID,
     authenticate,
     authorize(ROLE.ADMIN),
     validateRequest(updateCategorySchema),
-    asyncHandler(vehicleCatelogController.updateCategory)
+    asyncHandler(vehicleCatalogController.updateCategory)
   )
   router.delete(
     API_ROUTES.VEHICLE_CATALOG.CATEGORY_BY_ID,
     authenticate,
     authorize(ROLE.ADMIN),
-    asyncHandler(vehicleCatelogController.deleteCategory)
+    asyncHandler(vehicleCatalogController.deleteCategory)
   )
 
-  router.get(API_ROUTES.VEHICLE_CATALOG.CLASSES, asyncHandler(vehicleCatelogController.getClasses))
+  router.get(API_ROUTES.VEHICLE_CATALOG.CLASSES, asyncHandler(vehicleCatalogController.getClasses))
   router.get(
     API_ROUTES.VEHICLE_CATALOG.CLASS_BY_ID,
-    asyncHandler(vehicleCatelogController.getClass)
+    asyncHandler(vehicleCatalogController.getClass)
   )
 
   router.post(
@@ -55,20 +55,20 @@ export const createVehicleCatelogRouter = (
     authenticate,
     authorize(ROLE.ADMIN),
     validateRequest(createClassSchema),
-    asyncHandler(vehicleCatelogController.createClass)
+    asyncHandler(vehicleCatalogController.createClass)
   )
   router.put(
     API_ROUTES.VEHICLE_CATALOG.CLASS_BY_ID,
     authenticate,
     authorize(ROLE.ADMIN),
     validateRequest(updateClassSchema),
-    asyncHandler(vehicleCatelogController.updateClass)
+    asyncHandler(vehicleCatalogController.updateClass)
   )
   router.delete(
     API_ROUTES.VEHICLE_CATALOG.CLASS_BY_ID,
     authenticate,
     authorize(ROLE.ADMIN),
-    asyncHandler(vehicleCatelogController.deleteClass)
+    asyncHandler(vehicleCatalogController.deleteClass)
   )
 
   return router

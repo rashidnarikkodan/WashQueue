@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from "react"
 import { Car, Bike, Truck, Sparkles } from "lucide-react"
 import type { StationPricing } from "../../types"
-import { useVehicleCatelogStore } from "@/features/vehicle-catelog/store/catelog.store"
+import { useVehicleCatalogStore } from "@/features/vehicle-catalog/store/catalog.store"
 import FormSelect from "@/shared/components/form/FormSelect"
 
 interface StationPricingSectionProps {
@@ -9,7 +9,7 @@ interface StationPricingSectionProps {
 }
 
 export function StationPricingSection({ pricing = [] }: StationPricingSectionProps) {
-  const { categories, classes, loadData } = useVehicleCatelogStore()
+  const { categories, classes, loadData } = useVehicleCatalogStore()
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>("all")
 
   useEffect(() => {

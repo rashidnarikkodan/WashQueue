@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from "react"
 import { useStationStore } from "@/features/station/store/station.store"
-import { useVehicleCatelogStore } from "@/features/vehicle-catelog/store/catelog.store"
+import { useVehicleCatalogStore } from "@/features/vehicle-catalog/store/catalog.store"
 import { useAuthStore } from "@/features/auth/store/auth.store"
 import { bookingApi, type BookingResponse } from "@/shared/apis/booking.api"
 import { PAYMENT_METHOD } from "@/shared/constants/payment.constants"
@@ -11,7 +11,7 @@ import { useBookingPayment } from "./useBookingPayment"
 export function useBookingFlow(stationId: string | null) {
   const { isAuthenticated, user } = useAuthStore()
   const { fetchStationById, selectedStation } = useStationStore()
-  const { categories, classes, loadData: loadCatalogData } = useVehicleCatelogStore()
+  const { categories, classes, loadData: loadCatalogData } = useVehicleCatalogStore()
 
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false)
   const [authModalConfig, setAuthModalConfig] = useState<{
