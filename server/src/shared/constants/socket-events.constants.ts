@@ -5,6 +5,7 @@ export const SOCKET_EVENTS = {
   JOIN_STATION: "join_station",
   LEAVE_STATION: "leave_station",
   JOIN_BOOKING: "join_booking",
+  LEAVE_BOOKING: "leave_booking",
 
   // Real-Time System & User Events
   NOTIFICATION_RECEIVED: "NOTIFICATION_RECEIVED",

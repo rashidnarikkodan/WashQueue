@@ -1,29 +1,60 @@
 import { Server as HttpServer } from "http"
-import { Server as SocketIOServer, Socket } from "socket.io"
-import jwt from "jsonwebtoken"
+import { Server as SocketIOServer } from "socket.io"
 import env from "@/shared/config/env.config"
 import logger from "@/shared/config/logger.config"
-
-export interface SocketUserPayload {
-  userId: string
-  role?: string
-}
-
 import { SOCKET_EVENTS } from "@/shared/constants/socket-events.constants"
+import { authenticateSocket } from "./socket-auth.middleware"
+import { AuthenticatedSocket, RoomSubscriptionRule, SocketUserPayload } from "./socket.types"
 
-function readCookie(cookieHeader: string | undefined, name: string): string {
-  if (!cookieHeader) return ""
-  for (const pair of cookieHeader.split(";")) {
-    const separatorIndex = pair.indexOf("=")
-    if (separatorIndex === -1) continue
-    const key = pair.slice(0, separatorIndex).trim()
-    if (key === name) {
-      return decodeURIComponent(pair.slice(separatorIndex + 1).trim())
-    }
+export type { SocketUserPayload }
+
+const ROOM_SUBSCRIPTIONS: readonly RoomSubscriptionRule[] = [
+  {
+    joinEvent: SOCKET_EVENTS.JOIN_USER,
+    leaveEvent: SOCKET_EVENTS.LEAVE_USER,
+    idField: "userId",
+    roomPrefix: "user",
+  },
+  {
+    joinEvent: SOCKET_EVENTS.JOIN_STATION,
+    leaveEvent: SOCKET_EVENTS.LEAVE_STATION,
+    idField: "stationId",
+    roomPrefix: "station",
+  },
+  {
+    joinEvent: SOCKET_EVENTS.JOIN_BOOKING,
+    leaveEvent: SOCKET_EVENTS.LEAVE_BOOKING,
+    idField: "bookingId",
+    roomPrefix: "booking",
+  },
+]
+
+function registerRoomHandlers(socket: AuthenticatedSocket): void {
+  if (socket.user?.userId) {
+    socket.join(`user:${socket.user.userId}`)
   }
-  return ""
+
+  for (const rule of ROOM_SUBSCRIPTIONS) {
+    socket.on(rule.joinEvent, (data: Record<string, unknown>) => {
+      const id = data?.[rule.idField]
+      if (typeof id === "string" && id) {
+        socket.join(`${rule.roomPrefix}:${id}`)
+      }
+    })
+
+    socket.on(rule.leaveEvent, (data: Record<string, unknown>) => {
+      const id = data?.[rule.idField]
+      if (typeof id === "string" && id) {
+        socket.leave(`${rule.roomPrefix}:${id}`)
+      }
+    })
+  }
 }
 
+/**
+ * Manages the single Socket.IO server instance attached to the HTTP server
+ * and exposes room-scoped event emitters for application services.
+ */
 export class SocketServerService {
   private static instance: SocketServerService
   private io: SocketIOServer | null = null
@@ -48,90 +79,18 @@ export class SocketServerService {
       pingInterval: 10000,
     })
 
-    // middleware for socket, for auth user
-    this.io.use((socket: Socket, next) => {
-      try {
-        const token =
-          (socket.handshake.auth?.token as string) ||
-          (socket.handshake.headers?.authorization?.replace("Bearer ", "") as string) ||
-          (socket.handshake.query?.token as string) ||
-          readCookie(socket.handshake.headers?.cookie, "accessToken")
+    this.io.use(authenticateSocket)
 
-        if (token) {
-          try {
-            const decoded = jwt.verify(token, env.ACCESS_TOKEN_SECRET) as {
-              userId?: string
-              id?: string
-              role?: string
-            }
-            const userId = decoded.userId || decoded.id
-            if (userId) {
-              ;(socket as Socket & { user?: SocketUserPayload }).user = {
-                userId,
-                role: decoded.role,
-              }
-            }
-          } catch {}
-        }
-        next()
-      } catch (err) {
-        next(err as Error)
-      }
-    })
-
-    this.io.on("connection", (socket: Socket) => {
-      const user = (socket as Socket & { user?: SocketUserPayload }).user
-      logger.info({ socketId: socket.id, userId: user?.userId }, "[SocketIO] Client connected")
-
-      if (user?.userId) {
-        const userRoom = `user:${user.userId}`
-        socket.join(userRoom)
-        logger.info({ socketId: socket.id, userRoom }, "[SocketIO] Socket joined user room")
-      }
-
-      socket.on(SOCKET_EVENTS.JOIN_USER, (data: { userId: string }) => {
-        if (data?.userId) {
-          const userRoom = `user:${data.userId}`
-          socket.join(userRoom)
-          logger.info(
-            { socketId: socket.id, userRoom },
-            "[SocketIO] Socket joined user room via join_user"
-          )
-        }
-      })
-
-      socket.on(SOCKET_EVENTS.LEAVE_USER, (data: { userId: string }) => {
-        if (data?.userId) {
-          socket.leave(`user:${data.userId}`)
-        }
-      })
-
-      socket.on(SOCKET_EVENTS.JOIN_STATION, (data: { stationId: string }) => {
-        if (data?.stationId) {
-          const stationRoom = `station:${data.stationId}`
-          socket.join(stationRoom)
-          logger.info({ socketId: socket.id, stationRoom }, "[SocketIO] Joined station room")
-        }
-      })
-
-      socket.on(SOCKET_EVENTS.LEAVE_STATION, (data: { stationId: string }) => {
-        if (data?.stationId) {
-          socket.leave(`station:${data.stationId}`)
-        }
-      })
-
-      socket.on(SOCKET_EVENTS.JOIN_BOOKING, (data: { bookingId: string }) => {
-        if (data?.bookingId) {
-          socket.join(`booking:${data.bookingId}`)
-        }
-      })
+    this.io.on("connection", (socket: AuthenticatedSocket) => {
+      logger.info({ socketId: socket.id, userId: socket.user?.userId }, "[SocketIO] Connected")
+      registerRoomHandlers(socket)
 
       socket.on("disconnect", (reason) => {
-        logger.info({ socketId: socket.id, reason }, "[SocketIO] Client disconnected")
+        logger.info({ socketId: socket.id, reason }, "[SocketIO] Disconnected")
       })
     })
 
-    logger.info("[SocketIO] Real-time Socket.IO server initialized successfully")
+    logger.info("[SocketIO] Real-time Socket.IO server initialized")
     return this.io
   }
 
@@ -139,24 +98,21 @@ export class SocketServerService {
     return this.io
   }
 
-  public emitToStation(stationId: string, event: string, payload: unknown): void {
-    if (!this.io || !stationId) return
-    const room = `station:${stationId}`
+  private emitToRoom(room: string, event: string, payload: unknown): void {
+    if (!this.io) return
     this.io.to(room).emit(event, payload)
-    logger.debug({ room, event }, "[SocketIO] Emitted event to station room")
+    logger.debug({ room, event }, "[SocketIO] Emitted event")
+  }
+
+  public emitToStation(stationId: string, event: string, payload: unknown): void {
+    if (stationId) this.emitToRoom(`station:${stationId}`, event, payload)
   }
 
   public emitToUser(userId: string, event: string, payload: unknown): void {
-    if (!this.io || !userId) return
-    const room = `user:${userId}`
-    this.io.to(room).emit(event, payload)
-    logger.debug({ room, event }, "[SocketIO] Emitted event to user room")
+    if (userId) this.emitToRoom(`user:${userId}`, event, payload)
   }
 
   public emitToBooking(bookingId: string, event: string, payload: unknown): void {
-    if (!this.io || !bookingId) return
-    const room = `booking:${bookingId}`
-    this.io.to(room).emit(event, payload)
-    logger.debug({ room, event }, "[SocketIO] Emitted event to booking room")
+    if (bookingId) this.emitToRoom(`booking:${bookingId}`, event, payload)
   }
 }
