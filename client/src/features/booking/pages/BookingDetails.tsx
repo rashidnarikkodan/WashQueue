@@ -7,7 +7,8 @@ import { bookingApi, type BookingResponse } from "@/shared/apis/booking.api"
 import { CancellationModal, RescheduleModal, UnifiedBookingDetailsView } from "../components"
 import Breadcrumbs from "@/shared/components/ui/Breadcrumbs"
 import Loading from "@/shared/components/ui/Loading"
-import { getSocketClient } from "@/shared/services/socket.client"
+import { subscribeToBooking, unsubscribeFromBooking } from "@/shared/services/socket.client"
+import { useSocketEvents } from "@/shared/hooks/useSocketEvents"
 import { SOCKET_EVENTS } from "@/shared/constants/socket.const"
 
 import { BOOKING_STAGES, getBookingStageIndex } from "../utils/booking-status-stage.utils"
@@ -87,19 +88,24 @@ export default function BookingDetails({ role }: BookingDetailsProps = {}) {
     }
   }, [id])
 
+  const syncBookingFromRealtime = useCallback(() => {
+    if (!id) return
+    bookingApi
+      .getBookingById(id)
+      .then((data) => setBooking(data))
+      .catch((err) => console.error("Failed to sync booking from real-time event:", err))
+  }, [id])
+
   useEffect(() => {
     if (!id) return
-    const socket = getSocketClient()
-    socket.emit("join_booking", { bookingId: id })
-
-    const handleRealTimeUpdate = () => {
-      bookingApi
-        .getBookingById(id)
-        .then((data) => setBooking(data))
-        .catch((err) => console.error("Failed to sync booking from real-time event:", err))
+    subscribeToBooking(id)
+    return () => {
+      unsubscribeFromBooking(id)
     }
+  }, [id])
 
-    const realTimeEvents = [
+  useSocketEvents(
+    [
       SOCKET_EVENTS.CHECKIN_SUCCESS,
       SOCKET_EVENTS.BOOKING_CHECKED_IN,
       SOCKET_EVENTS.WASH_STARTED,
@@ -116,16 +122,10 @@ export default function BookingDetails({ role }: BookingDetailsProps = {}) {
       SOCKET_EVENTS.QUEUE_POSITION_CHANGED,
       SOCKET_EVENTS.PAYMENT_UPDATED,
       SOCKET_EVENTS.REFUND_PROCESSED,
-    ]
-
-    realTimeEvents.forEach((evt) => socket.on(evt, handleRealTimeUpdate))
-    socket.on("reconnect", handleRealTimeUpdate)
-
-    return () => {
-      realTimeEvents.forEach((evt) => socket.off(evt, handleRealTimeUpdate))
-      socket.off("reconnect", handleRealTimeUpdate)
-    }
-  }, [id])
+    ],
+    syncBookingFromRealtime,
+    { enabled: Boolean(id), onReconnect: syncBookingFromRealtime }
+  )
 
   const handleAdvanceStatus = async (targetStatus: string) => {
     if (!booking) return

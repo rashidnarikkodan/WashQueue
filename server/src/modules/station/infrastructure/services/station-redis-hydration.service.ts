@@ -1,6 +1,5 @@
 import redis from "@/shared/infrastructure/cache/redis.client"
 import { Station } from "../../domain/entities/Station"
-
 import { StationLiveState } from "../../domain/types/station.types"
 
 export class StationRedisHydrationService {
@@ -8,29 +7,23 @@ export class StationRedisHydrationService {
     const resultMap = new Map<string, StationLiveState>()
     if (stations.length === 0) return resultMap
 
-    const keys = stations.map((s) => `station:live:${s.id}`)
-
     try {
-      const rawResults = await redis.mget(...keys)
+      const pipeline = redis.pipeline()
+      for (const station of stations) {
+        pipeline.hgetall(`queue:station:${station.id}:meta`)
+      }
+      const rawResults = await pipeline.exec()
 
       stations.forEach((station, index) => {
-        const raw = rawResults[index]
-        if (raw) {
-          try {
-            const parsed = JSON.parse(raw) as Partial<StationLiveState>
-            resultMap.set(station.id, {
-              queueDepth: parsed.queueDepth ?? 0,
-              estimatedWaitMins: parsed.estimatedWaitMins ?? 0,
-              isOpen: parsed.isOpen ?? this.checkIsOpen(station),
-            })
-            return
-          } catch {}
-        }
+        const entry = rawResults?.[index]
+        const meta =
+          entry && !entry[0] ? (entry[1] as Record<string, string> | undefined) : undefined
+        const parsedDepth = meta?.queueDepth ? Number.parseInt(meta.queueDepth, 10) : 0
+        const queueDepth = Number.isFinite(parsedDepth) && parsedDepth > 0 ? parsedDepth : 0
 
         const props = station.getProps()
         const bays = Math.max(1, props.slotConfig?.bays || 1)
         const duration = Math.max(15, props.slotConfig?.windowDurationMins || 30)
-        const queueDepth = Math.floor(Math.random() * 2)
         const estimatedWaitMins = Math.round((queueDepth * duration) / bays)
 
         resultMap.set(station.id, {

@@ -4,6 +4,7 @@ import { cleanupExpiredReservationsUseCase } from "@/modules/payment/payment.mod
 
 let task: ScheduledTask | null = null
 
+// Schedule: Every 1 minute ("* * * * *") — cleans up expired booking reservations and releases their held slot capacity.
 export function startReservationCleanupJob(cronExpression: string = "* * * * *"): void {
   if (task) return
 

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react"
 import { Sun, CloudSun, CloudRain, CloudLightning, Snowflake } from "lucide-react"
+import { resolveUserCoordinates } from "@/shared/utils/geolocation"
 interface WeatherState {
   temp: number
   code: number
@@ -12,8 +13,9 @@ interface WeatherState {
 export default function SidebarWidgetsSection() {
   const [weather, setWeather] = useState<WeatherState | null>(null)
   const [isWeatherLoading, setIsWeatherLoading] = useState<boolean>(true)
+  const [locationError, setLocationError] = useState<string | null>(null)
 
-  // Fetch Live Weather based on Geolocation / Defaults
+  // Fetch Live Weather using the shared geolocation resolver (GPS -> coarse -> IP fallback)
   useEffect(() => {
     let ignore = false
 
@@ -22,6 +24,9 @@ export default function SidebarWidgetsSection() {
         const response = await fetch(
           `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,relative_humidity_2m,precipitation,wind_speed_10m`
         )
+        if (!response.ok) {
+          throw new Error(`Weather API responded with ${response.status}`)
+        }
         const data = await response.json()
         if (ignore || !data.current) return
 
@@ -82,19 +87,24 @@ export default function SidebarWidgetsSection() {
       }
     }
 
-    if ("geolocation" in navigator) {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          fetchWeather(pos.coords.latitude, pos.coords.longitude)
-        },
-        () => {
-          setIsWeatherLoading(false)
-        },
-        { timeout: 5000 }
-      )
-    } else {
-      setTimeout(() => setIsWeatherLoading(false), 0)
+    const loadWeather = async () => {
+      try {
+        const { latitude, longitude } = await resolveUserCoordinates()
+        if (ignore) return
+        setLocationError(null)
+        await fetchWeather(latitude, longitude)
+      } catch (err) {
+        if (ignore) return
+        setLocationError(
+          err instanceof Error
+            ? err.message
+            : "Allow location access to get localized weather insights and recommendations for your detailing."
+        )
+        setIsWeatherLoading(false)
+      }
     }
+
+    void loadWeather()
 
     return () => {
       ignore = true
@@ -140,6 +150,7 @@ export default function SidebarWidgetsSection() {
           </p>
           <p className="text-xs md:text-sm text-muted-foreground leading-relaxed font-medium">
             {weather?.alertDetails ||
+              locationError ||
               "Allow location access to get localized weather insights and recommendations for your detailing."}
           </p>
         </div>

@@ -4,11 +4,8 @@ import { toast } from "sonner"
 import { managerApi } from "@/shared/apis/manager.api"
 import { bookingApi } from "@/shared/apis/booking.api"
 import type { BookingResponse } from "@/shared/apis/booking.api"
-import {
-  getSocketClient,
-  subscribeToStation,
-  unsubscribeFromStation,
-} from "@/shared/services/socket.client"
+import { subscribeToStation, unsubscribeFromStation } from "@/shared/services/socket.client"
+import { useSocketEvents } from "@/shared/hooks/useSocketEvents"
 import { SOCKET_EVENTS } from "@/shared/constants/socket.const"
 import { QueuePageHeader } from "@/features/queue/components/queue-management/QueuePageHeader"
 import { KpiCardsGrid } from "@/features/queue/components/queue-management/KpiCardsGrid"
@@ -202,19 +199,14 @@ export default function ManagerQueuePage() {
 
   useEffect(() => {
     if (!stationInfo?.stationId) return
-
     subscribeToStation(stationInfo.stationId)
-    const socket = getSocketClient()
-
-    const handleRealTimeUpdate = (payload?: { bookingId?: string }) => {
-      void applyRealtimeBookingUpdate(payload?.bookingId)
+    return () => {
+      unsubscribeFromStation(stationInfo.stationId)
     }
+  }, [stationInfo?.stationId])
 
-    const handleReconnect = () => {
-      void fetchStationAndQueue(true)
-    }
-
-    const realTimeEvents = [
+  useSocketEvents<{ bookingId?: string }>(
+    [
       SOCKET_EVENTS.QUEUE_UPDATED,
       SOCKET_EVENTS.QUEUE_POSITION_CHANGED,
       SOCKET_EVENTS.CHECKIN_SUCCESS,
@@ -231,17 +223,17 @@ export default function ManagerQueuePage() {
       SOCKET_EVENTS.BOOKING_NO_SHOW,
       SOCKET_EVENTS.BOOKING_STALLED,
       SOCKET_EVENTS.REFUND_COMPLETED,
-    ]
-
-    realTimeEvents.forEach((evt) => socket.on(evt, handleRealTimeUpdate))
-    socket.on("reconnect", handleReconnect)
-
-    return () => {
-      realTimeEvents.forEach((evt) => socket.off(evt, handleRealTimeUpdate))
-      socket.off("reconnect", handleReconnect)
-      unsubscribeFromStation(stationInfo.stationId)
+    ],
+    (payload) => {
+      void applyRealtimeBookingUpdate(payload?.bookingId)
+    },
+    {
+      enabled: Boolean(stationInfo?.stationId),
+      onReconnect: () => {
+        void fetchStationAndQueue(true)
+      },
     }
-  }, [stationInfo?.stationId, applyRealtimeBookingUpdate, fetchStationAndQueue])
+  )
 
   const queueList = useMemo(() => {
     const filtered = bookings.filter((b) => {

@@ -4,6 +4,7 @@ import { processPendingSettlementsUseCase } from "@/modules/settlement/settlemen
 
 let task: ScheduledTask | null = null
 
+// Schedule: Every 1 minute ("* * * * *") — processes pending owner settlements and triggers payouts.
 export function startProcessPendingSettlementsJob(cronExpression: string = "* * * * *"): void {
   if (task) return
 

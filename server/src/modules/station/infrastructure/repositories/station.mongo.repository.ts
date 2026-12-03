@@ -144,15 +144,6 @@ export class StationMongoRepository
     const doc = await this.model.findOne(query).exec()
     return doc ? this.mapper.toDomain(doc) : null
   }
-
-  async findById(id: string): Promise<Station | null> {
-    if (Types.ObjectId.isValid(id)) {
-      const doc = await this.model.findById(id).exec()
-      if (doc) return this.mapper.toDomain(doc)
-    }
-    return this.findByName(id)
-  }
-
   async findByIds(ids: string[]): Promise<Station[]> {
     if (!ids || ids.length === 0) return []
 

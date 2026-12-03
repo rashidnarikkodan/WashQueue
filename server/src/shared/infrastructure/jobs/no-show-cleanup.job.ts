@@ -4,6 +4,7 @@ import { processNoShowBookingsUseCase } from "@/modules/queue/queue.module"
 
 let task: ScheduledTask | null = null
 
+// Schedule: Every 5 minutes ("*/5 * * * *") — marks missed bookings as no-show after a 10-minute grace period.
 export function startNoShowCleanupJob(cronExpression: string = "*/5 * * * *"): void {
   if (task) return
 

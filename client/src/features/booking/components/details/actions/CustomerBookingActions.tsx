@@ -7,7 +7,7 @@ import {
   Download,
   Loader2,
   Phone,
-  MessageSquare,
+  // MessageSquare,
   LifeBuoy,
   ChevronRight,
 } from "lucide-react"
@@ -215,20 +215,19 @@ export function CustomerSupportSidebarWidget({ booking }: { booking: BookingResp
 
       <div className="space-y-3">
         {booking.stationDetails?.phone && (
-          <button
-            type="button"
-            onClick={() => toast.info(`Calling station at ${booking.stationDetails?.phone}`)}
-            className="w-full p-3.5 rounded-2xl bg-muted/40 border border-border text-foreground hover:bg-muted text-xs font-bold transition-all cursor-pointer flex items-center justify-between"
+          <a
+            href={`tel:${booking.stationDetails.phone}`}
+            className="w-full p-3.5 rounded-2xl bg-muted/40 border border-border text-foreground hover:bg-muted text-xs font-bold transition-all flex items-center justify-between"
           >
             <div className="flex items-center gap-3">
               <Phone size={16} className="text-primary" />
               <span>Contact Station ({booking.stationDetails.phone})</span>
             </div>
             <ChevronRight size={14} className="text-muted-foreground" />
-          </button>
+          </a>
         )}
 
-        <button
+        {/* <button
           type="button"
           onClick={() => toast.info("Opening Live Support Chat...")}
           className="w-full p-3.5 rounded-2xl bg-muted/40 border border-border text-foreground hover:bg-muted text-xs font-bold transition-all cursor-pointer flex items-center justify-between"
@@ -238,7 +237,7 @@ export function CustomerSupportSidebarWidget({ booking }: { booking: BookingResp
             <span>Live Chat Support</span>
           </div>
           <ChevronRight size={14} className="text-muted-foreground" />
-        </button>
+        </button> */}
 
         {activeIssue ? (
           <Link
