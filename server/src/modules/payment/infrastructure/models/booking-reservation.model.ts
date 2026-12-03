@@ -54,6 +54,13 @@ const bookingReservationSchema = new Schema<IBookingReservationDocument>(
 )
 
 bookingReservationSchema.index({ status: 1, expiresAt: 1 })
+bookingReservationSchema.index(
+  { createdAt: 1 },
+  {
+    expireAfterSeconds: 30 * 24 * 60 * 60, // 30 days
+    partialFilterExpression: { status: "RELEASED" },
+  }
+)
 
 export const BookingReservationModel = model<IBookingReservationDocument>(
   "BookingReservation",
